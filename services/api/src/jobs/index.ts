@@ -13,7 +13,7 @@ import { SOURCES } from './sources.ts'
  * own wallet finds jobs, scores them against a CV and writes cover letters,
  * paying CareerKit (a paid API, also here) per call in USDC, inside its mandate,
  * and asking the owner before anything bigger. The site is a separate static
- * app (github.com/m2moryne/oryne-job-hunt) that calls these routes.
+ * app at https://jobhunt.oryne.org (github.com/m2moryne/oryne-job-hunt) that calls these routes.
  *
  *   GET  /v1/jobs/config                          what the site needs to draw the form
  *   POST /v1/jobs/runs                            start a hunt
