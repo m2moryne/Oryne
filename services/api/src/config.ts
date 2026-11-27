@@ -77,6 +77,12 @@ export type Config = {
   sponsorDailyXlm: number
   /** More than one wallet per account. Default: allowed on testnet only. */
   multipleWallets: boolean
+  /**
+   * The job hunt sample (/v1/jobs), testnet only. Off without CareerKit's
+   * address. With the demo wallet and its owner's secret, visitors can try it
+   * without an Oryne account; without them, only with their own agent.
+   */
+  jobs?: { careerkitAddress: string; ownerSecret?: string; wallet?: string }
 }
 
 const pair = (id?: string, secret?: string) => (id && secret ? { clientId: id, clientSecret: secret } : undefined)
@@ -157,7 +163,17 @@ export function loadConfig(): Config {
     activationUsdc: amount('ACTIVATION_USDC', networkName === 'mainnet' ? '5' : '0'),
     sponsorDailyXlm: Number(amount('SPONSOR_DAILY_XLM', networkName === 'mainnet' ? '5' : '0')),
     multipleWallets: (env('MULTIPLE_WALLETS') ?? (networkName === 'mainnet' ? '0' : '1')) === '1',
+    jobs: jobsConfig(),
   }
+}
+
+function jobsConfig(): Config['jobs'] {
+  const careerkitAddress = env('JOBS_CAREERKIT_ADDRESS')
+  if (!careerkitAddress) return undefined
+  if (!StrKey.isValidEd25519PublicKey(careerkitAddress)) throw new Error('JOBS_CAREERKIT_ADDRESS must be a Stellar address (G…)')
+  const wallet = env('JOBS_WALLET')
+  if (wallet && !StrKey.isValidContract(wallet)) throw new Error('JOBS_WALLET must be an Oryne wallet contract (C…)')
+  return { careerkitAddress, ownerSecret: secret('JOBS_OWNER_SECRET'), wallet }
 }
 
 function accessMode(value: string): Config['access'] {

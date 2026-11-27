@@ -20,6 +20,7 @@
     "dev:merchant": "npm run dev -w @oryne/demo-merchant",
     "mcp": "npm start -w @oryne/mcp",
     "setup": "node scripts/setup.ts",
+    "jobs-setup": "node scripts/jobs-setup.ts",
     "e2e": "node scripts/e2e.ts",
     "packages": "node scripts/packages.ts",
     "mcp-check": "node scripts/mcp-check.ts"

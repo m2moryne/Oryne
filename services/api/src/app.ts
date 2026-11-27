@@ -26,6 +26,7 @@ import { newId, now, type Db } from './db.ts'
 import { adminApi } from './admin.ts'
 import { createAssistant } from './assistant.ts'
 import { createDebugger } from './debugger.ts'
+import { createJobs } from './jobs/index.ts'
 import { settle, verify } from './facilitator.ts'
 import { listRequests, logRequests } from './requests.ts'
 import { usage, usageRanges } from './usage.ts'
@@ -283,7 +284,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         email: emailCodes.enabled,
         dev: config.devLogin,
       },
-      features: { aiDebugger: aiDebugger.enabled, assistant: assistant.enabled },
+      features: { aiDebugger: aiDebugger.enabled, assistant: assistant.enabled, jobHunt: !!config.jobs && config.network.name === 'testnet' },
       /** What's running: the git commit it was built from (null outside Docker) and when it started (Unix seconds). */
       build: { commit: process.env.ORYNE_COMMIT || null, startedAt },
       /** Card top-ups with Paystack: the currency and how much one USDC costs in it. Null when off. */
@@ -1090,6 +1091,9 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
   // Before the owner routes, whose sign-in check would otherwise run on /v1/admin too.
   const admin = adminApi(config, db, chain)
   if (admin) app.route('/v1/admin', admin)
+  // The job hunt sample, testnet only. Public: it signs in to the API like any owner and agent.
+  const jobs = createJobs(config)
+  if (jobs) app.route('/v1/jobs', jobs)
   app.route('/v1', owner)
 
   return app
