@@ -16,7 +16,7 @@ npm install @oryne/core
 
 ## Links
 
-- [Oryne](https://oryne.org)
+- [Oryne](https://pay.oryne.org)
 - [Source](https://github.com/m2moryne/Oryne)
 
 MIT licensed.

@@ -8,7 +8,7 @@ allowed services, expiry) in a Soroban smart contract. The limits hold even if t
 prompt-injected, its key leaks, or Oryne's own servers are breached.
 
 > **Status: open on Stellar testnet; a small, invite-only pilot on mainnet.** Sign in at
-> [oryne.org](https://oryne.org) with Google, GitHub, an email code or Freighter, deploy your own
+> [pay.oryne.org](https://pay.oryne.org) with Google, GitHub, an email code or Freighter, deploy your own
 > agent-wallet contract (owned by your device's passkey or your Freighter account), connect
 > agents with on-chain mandates, and approve the payments they're not allowed to make alone. The
 > contract is **not yet audited**: on mainnet, use small amounts. See [What's real today](#whats-real-today).
@@ -118,7 +118,7 @@ sequenceDiagram
 *You use Claude for research. It keeps hitting paid APIs, and you want it to pay for them itself,
 without being able to drain your money.*
 
-1. **Sign in** at [oryne.org/app](https://oryne.org/app). With Google, GitHub or an email code,
+1. **Sign in** at [pay.oryne.org/app](https://pay.oryne.org/app). With Google, GitHub or an email code,
    your device creates a **passkey** that owns your new wallet contract: no seed phrase, no XLM,
    Oryne pays the network fees.
 2. **Add money.** On testnet: free test USDC. On mainnet: send USDC on Stellar to your wallet's
@@ -180,10 +180,10 @@ generateText({ model, tools: aiSdkTools(tools, { tool, jsonSchema }), prompt })
 tools = oryne_langchain_tools(agent)                  # pip install "oryne[langchain]"
 ```
 
-See [Framework integrations](https://oryne.org/docs#frameworks) for each one, and
+See [Framework integrations](https://pay.oryne.org/docs#frameworks) for each one, and
 [`examples/frameworks`](examples/frameworks) for the same research agent built with each framework.
 
-The **developer console** ([oryne.org/app/developers](https://oryne.org/app/developers)) has API
+The **developer console** ([pay.oryne.org/app/developers](https://pay.oryne.org/app/developers)) has API
 keys, a **Playground** that shows each step of a payment (and what a refusal looks like), logs,
 usage, an AI debugger, and **webhooks** for `payment.settled`, `payment.refused`,
 `approval.requested`, `approval.approved` and `approval.declined`, so your app can tell a user
@@ -279,7 +279,7 @@ agent secrets or owner keys.
 |---|---|
 | Agent-wallet contract ([`contracts/agent-wallet`](contracts/agent-wallet)) | ✅ 16 tests in CI; deployed on **testnet** and **mainnet**. ⏳ Not independently audited |
 | API ([`services/api`](services/api)): sign-in, wallets, agents, approvals, x402 facilitator, webhooks | ✅ Hosted on testnet ([testnet-apiv1.oryne.org](https://testnet-apiv1.oryne.org/v1/info)) and mainnet (invite-only) |
-| Dashboard and developer console ([oryne.org/app](https://oryne.org/app)) | ✅ Live, with a Test / Live switch |
+| Dashboard and developer console ([pay.oryne.org/app](https://pay.oryne.org/app)) | ✅ Live, with a Test / Live switch |
 | Sign-in: Google, GitHub, email code, Freighter; passkey-owned wallets | ✅ Working, including real device passkeys |
 | SDKs on npm: [`@oryne/agent`](https://www.npmjs.com/package/@oryne/agent), [`@oryne/merchant`](https://www.npmjs.com/package/@oryne/merchant), [`@oryne/mcp`](https://www.npmjs.com/package/@oryne/mcp), [`@oryne/core`](https://www.npmjs.com/package/@oryne/core) | ✅ Published |
 | Python SDK ([`packages/python`](packages/python), `oryne` on PyPI) | ✅ Unit tests checked against the TypeScript SDK's signatures; pays, is refused and gets approval on testnet. Published on [PyPI](https://pypi.org/project/oryne/) |

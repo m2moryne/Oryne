@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { Keypair, TransactionBuilder } from '@stellar/stellar-sdk'
 
 /**
- * The owner's side of the job hunt's demo wallet. On oryne.org an owner signs
+ * The owner's side of the job hunt's demo wallet. On pay.oryne.org an owner signs
  * with a passkey or Freighter; for the public demo the owner is a Stellar
  * account whose key this server holds (as Freighter would), so a visitor can
  * watch the whole flow without signing up: connect an agent with a mandate,

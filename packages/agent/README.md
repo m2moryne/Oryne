@@ -10,7 +10,7 @@ npm install @oryne/agent
 
 ## Use
 
-Connect an agent in the [Oryne dashboard](https://oryne.org/app). You get its secret key once.
+Connect an agent in the [Oryne dashboard](https://pay.oryne.org/app). You get its secret key once.
 
 ```ts
 import { OryneAgent, PaymentRefusedError } from '@oryne/agent'
@@ -118,7 +118,7 @@ Other methods: `agent.me()` (the agent, its mandate and what's left of its budge
 
 ## Links
 
-- [Oryne](https://oryne.org)
+- [Oryne](https://pay.oryne.org)
 - [@oryne/mcp](https://www.npmjs.com/package/@oryne/mcp): the same, as tools for MCP clients like Claude
 - [@oryne/merchant](https://www.npmjs.com/package/@oryne/merchant): charge agents for your API
 - [Source](https://github.com/m2moryne/Oryne)

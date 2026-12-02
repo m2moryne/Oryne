@@ -27,5 +27,5 @@ publish an advisory and credit you, unless you'd rather stay anonymous.
 ## Status
 
 The contract has **not been independently audited yet**. Mainnet is open by invitation only, with
-small amounts, until it is. See the [security page](https://oryne.org/security) for the design and
+small amounts, until it is. See the [security page](https://pay.oryne.org/security) for the design and
 its limits.

@@ -82,7 +82,7 @@ export function Footer() {
         <hr className="mb-6 mt-12 border-line md:mt-16" />
 
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-sm">
-          <p className="text-muted">© {new Date().getFullYear()} Oryne. All rights reserved.</p>
+          <p className="text-muted">© {new Date().getFullYear()} Oryne Northbridge Network Limited. Oryne Pay is a product of <a href="https://oryne.org" className="underline-offset-4 hover:underline">Oryne</a>.</p>
           <ul className="flex flex-wrap gap-x-7 gap-y-2">
             {legalLinks.map((link) => (
               <li key={link.label}>

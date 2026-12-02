@@ -24,7 +24,7 @@ type Result = { name: string; ok: boolean; detail: string; ms?: number }
 const TESTNET = process.env.ORYNE_TESTNET_API ?? 'https://testnet-apiv1.oryne.org'
 const MAINNET = process.env.ORYNE_MAINNET_API ?? 'https://apiv1.oryne.org'
 const DEMO = process.env.ORYNE_DEMO_URL ?? 'https://demo.oryne.org'
-const WEBSITE = process.env.ORYNE_WEBSITE ?? 'https://oryne.org'
+const WEBSITE = process.env.ORYNE_WEBSITE ?? 'https://pay.oryne.org'
 
 /** The latest master and when it was committed (Unix seconds), from the workflow's checkout. */
 const masterCommit = process.env.MASTER_COMMIT

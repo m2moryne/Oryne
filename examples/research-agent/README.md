@@ -29,7 +29,7 @@ It runs on **Stellar testnet** by default: test USDC, nothing real is spent.
 
 - **Node.js 22.18 or newer** (`node --version`)
 - A **DeepSeek API key**: [platform.deepseek.com](https://platform.deepseek.com) → API keys
-- An **Oryne account** at [oryne.org](https://oryne.org), in **Test** mode
+- An **Oryne account** at [pay.oryne.org](https://pay.oryne.org), in **Test** mode
 
 ## Run it (5 minutes)
 

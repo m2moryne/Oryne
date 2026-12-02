@@ -13,7 +13,7 @@ gitignored `env/` files, so `master` always fast-forwards.
 | `api-testnet` | 8787 | `https://testnet-apiv1.oryne.org` |
 | `demo-merchant` | 8788 | `https://demo.oryne.org` |
 | `api-mainnet` | 8789 | `https://apiv1.oryne.org` (only with the `mainnet` profile) |
-| `web` | 8790 | not yet: `oryne.org` stays on Vercel until its DNS moves |
+| `web` | 8790 | not yet: `pay.oryne.org` stays on Vercel (oryne.org is now the company site) |
 
 | File | What it is |
 |---|---|

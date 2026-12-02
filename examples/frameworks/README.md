@@ -29,7 +29,7 @@ They run on **Stellar testnet** by default: test USDC, nothing real is spent.
 
 ## What you need
 
-- An **Oryne account** at [oryne.org](https://oryne.org), in **Test** mode
+- An **Oryne account** at [pay.oryne.org](https://pay.oryne.org), in **Test** mode
 - A key for a model with tool calling. **DeepSeek** by default ([platform.deepseek.com](https://platform.deepseek.com)
   → API keys); any OpenAI-compatible API works (OpenAI, Groq, Together, a local Ollama…).
 - **Node.js 22.18+** for TypeScript, **Python 3.10+** for Python (3.10 to 3.13 for CrewAI)

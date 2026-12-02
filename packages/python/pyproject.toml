@@ -33,7 +33,7 @@ flask = ["flask>=3.0"]
 dev = ["pytest>=8", "fastapi>=0.110", "flask>=3.0"]
 
 [project.urls]
-Homepage = "https://oryne.org"
+Homepage = "https://pay.oryne.org"
 Source = "https://github.com/m2moryne/Oryne/tree/master/packages/python"
 Issues = "https://github.com/m2moryne/Oryne/issues"
 

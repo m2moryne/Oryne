@@ -13,7 +13,7 @@ import type { Owner } from './owner.ts'
  *   demo  a fresh agent is connected to the demo wallet with the limits the visitor
  *         chose, and disconnected afterwards. The visitor approves on the page; the
  *         server signs approve_once as the demo wallet's owner.
- *   own   the visitor pastes the secret of an agent they connected at oryne.org (Test
+ *   own   the visitor pastes the secret of an agent they connected at pay.oryne.org (Test
  *         mode). It's used for this run only and never stored. They approve in their
  *         Oryne dashboard, with their own passkey or Freighter.
  * Runs live in memory and are forgotten (with the CV in them) an hour after they start.

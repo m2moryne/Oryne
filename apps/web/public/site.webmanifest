@@ -1,6 +1,6 @@
 {
-  "name": "Oryne",
-  "short_name": "Oryne",
+  "name": "Oryne Pay",
+  "short_name": "Oryne Pay",
   "description": "Wallets for AI agents, with limits they can't break.",
   "start_url": "/",
   "display": "standalone",

@@ -14,7 +14,7 @@ Needs Python 3.10 or later.
 
 ## Use
 
-Connect an agent in the [Oryne dashboard](https://oryne.org/app). You get its secret key once.
+Connect an agent in the [Oryne dashboard](https://pay.oryne.org/app). You get its secret key once.
 
 ```python
 import os
@@ -181,7 +181,7 @@ The unit tests compare signatures and encodings with fixtures produced by the Ty
 
 ## Links
 
-- [Oryne](https://oryne.org)
+- [Oryne](https://pay.oryne.org)
 - [@oryne/agent](https://www.npmjs.com/package/@oryne/agent): the TypeScript SDK
 - [@oryne/mcp](https://www.npmjs.com/package/@oryne/mcp): the same as tools for MCP clients like Claude
 - [Source](https://github.com/m2moryne/Oryne/tree/master/packages/python)

@@ -7,6 +7,15 @@
 
 export class PasskeyError extends Error {}
 
+/**
+ * The passkey's relying party. On oryne.org and any of its subdomains this is the
+ * registrable domain "oryne.org", so passkeys made when the app lived on oryne.org keep
+ * working on pay.oryne.org (and anywhere else under oryne.org). Elsewhere, e.g. localhost
+ * or a preview deploy, it is the page's own host.
+ */
+const RP_ID =
+  location.hostname === 'oryne.org' || location.hostname.endsWith('.oryne.org') ? 'oryne.org' : location.hostname
+
 const toBase64url = (input: ArrayBuffer | Uint8Array) => {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input)
   let binary = ''
@@ -37,7 +46,7 @@ export async function createPasskey(user: { name: string; displayName: string })
     credential = (await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: 'Oryne', id: location.hostname },
+        rp: { name: 'Oryne', id: RP_ID },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: user.name, displayName: user.displayName },
         // ES256 (P-256): the curve Soroban verifies natively.
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
@@ -63,7 +72,7 @@ export async function signWithPasskey(challenge: string, credentialIds: string[]
     credential = (await navigator.credentials.get({
       publicKey: {
         challenge: fromBase64url(challenge),
-        rpId: location.hostname,
+        rpId: RP_ID,
         allowCredentials: credentialIds.map((id) => ({ type: 'public-key' as const, id: fromBase64url(id) })),
         userVerification: 'preferred',
         timeout: 120_000,
