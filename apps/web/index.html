@@ -6,39 +6,39 @@
 
     <!-- The home page's tags. scripts/seo.ts writes a copy per public page with its own
          title, description and URL (from src/lib/seo.ts); usePageMeta updates them in the app. -->
-    <title>Oryne — AI agent wallets with limits they can’t break</title>
+    <title>Oryne Pay — AI agent wallets with limits they can’t break</title>
     <meta
       name="description"
       content="Give your AI agent a wallet it can spend from, with a budget, a cap per payment and approved services enforced by a smart contract on Stellar. Not a promise: code."
     />
-    <link rel="canonical" href="https://oryne.org/" />
+    <link rel="canonical" href="https://pay.oryne.org/" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#202020" />
 
     <!-- Open Graph -->
-    <meta property="og:image" content="https://oryne.org/og-image.png" />
+    <meta property="og:image" content="https://pay.oryne.org/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Oryne" />
+    <meta property="og:image:alt" content="Oryne Pay" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Oryne" />
+    <meta property="og:site_name" content="Oryne Pay" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Oryne — AI agent wallets with limits they can’t break" />
+    <meta property="og:title" content="Oryne Pay — AI agent wallets with limits they can’t break" />
     <meta
       property="og:description"
       content="Give your AI agent a wallet it can spend from, with a budget, a cap per payment and approved services enforced by a smart contract on Stellar. Not a promise: code."
     />
-    <meta property="og:url" content="https://oryne.org/" />
+    <meta property="og:url" content="https://pay.oryne.org/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@oryneorg" />
-    <meta name="twitter:image" content="https://oryne.org/og-image.png" />
-    <meta name="twitter:title" content="Oryne — AI agent wallets with limits they can’t break" />
+    <meta name="twitter:image" content="https://pay.oryne.org/og-image.png" />
+    <meta name="twitter:title" content="Oryne Pay — AI agent wallets with limits they can’t break" />
     <meta
       name="twitter:description"
       content="Give your AI agent a wallet it can spend from, with a budget, a cap per payment and approved services enforced by a smart contract on Stellar. Not a promise: code."
     />
 
-    <!-- Who Oryne is, for search engines. -->
+    <!-- For search engines: Oryne Pay is a product of Oryne (oryne.org), the company site. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -47,34 +47,42 @@
             "@type": "Organization",
             "@id": "https://oryne.org/#organization",
             "name": "Oryne",
+            "legalName": "Oryne Northbridge Network Limited",
             "url": "https://oryne.org/",
-            "logo": "https://oryne.org/brand/oryne-mark.svg",
+            "logo": "https://oryne.org/assets/brand/oryne-logo-512.png",
             "email": "info@oryne.org",
-            "sameAs": ["https://x.com/oryneorg"],
-            "description": "The mandate layer for AI agent payments on Stellar."
+            "sameAs": ["https://x.com/oryneorg", "https://github.com/m2moryne/Oryne"]
           },
           {
             "@type": "WebSite",
-            "@id": "https://oryne.org/#website",
-            "name": "Oryne",
-            "url": "https://oryne.org/",
+            "@id": "https://pay.oryne.org/#website",
+            "name": "Oryne Pay",
+            "url": "https://pay.oryne.org/",
             "publisher": { "@id": "https://oryne.org/#organization" }
           },
           {
             "@type": "SoftwareApplication",
-            "name": "Oryne",
-            "url": "https://oryne.org/",
+            "@id": "https://pay.oryne.org/#app",
+            "name": "Oryne Pay",
+            "url": "https://pay.oryne.org/",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Web",
             "description": "Wallets for AI agents with spending limits enforced by a Soroban smart contract on Stellar: budgets, per-payment caps, allowed services, expiry and ask-first approvals.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
             "publisher": { "@id": "https://oryne.org/#organization" }
           }
         ]
       }
     </script>
 
+    <!-- Icons. Google's search results use a square icon of 48px or a multiple of it,
+         so the PNG and .ico come before the SVG for crawlers that don't read SVG. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- The loader shown before the app starts; React replaces it. Same design as .loader in index.css. -->
     <style>
       .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }

@@ -4,7 +4,7 @@ An MCP server that lets any MCP client (Claude, Cursor and others) pay for thing
 
 ## Set up
 
-Connect an agent in the [Oryne dashboard](https://oryne.org/app) and copy its secret key. Then add the server to your client, e.g. Claude Desktop's `claude_desktop_config.json`:
+Connect an agent in the [Oryne dashboard](https://pay.oryne.org/app) and copy its secret key. Then add the server to your client, e.g. Claude Desktop's `claude_desktop_config.json`:
 
 ```json
 {
@@ -47,7 +47,7 @@ Needs Node 20 or later.
 
 ## Links
 
-- [Oryne](https://oryne.org)
+- [Oryne](https://pay.oryne.org)
 - [@oryne/agent](https://www.npmjs.com/package/@oryne/agent): the same from code
 - [Source](https://github.com/m2moryne/Oryne)
 

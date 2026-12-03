@@ -49,7 +49,7 @@ app.get('/search', pay('0.01'), (req, res) => res.json({ results: [] }))
 
 ## Links
 
-- [Oryne](https://oryne.org)
+- [Oryne](https://pay.oryne.org)
 - [@oryne/agent](https://www.npmjs.com/package/@oryne/agent): the paying side
 - [Source](https://github.com/m2moryne/Oryne)
 

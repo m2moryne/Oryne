@@ -8,7 +8,7 @@ allowed services, expiry) in a Soroban smart contract. The limits hold even if t
 prompt-injected, its key leaks, or Oryne's own servers are breached.
 
 > **Status: open on Stellar testnet; a small, invite-only pilot on mainnet.** Sign in at
-> [oryne.org](https://oryne.org) with Google, GitHub, an email code or Freighter, deploy your own
+> [pay.oryne.org](https://pay.oryne.org) with Google, GitHub, an email code or Freighter, deploy your own
 > agent-wallet contract (owned by your device's passkey or your Freighter account), connect
 > agents with on-chain mandates, and approve the payments they're not allowed to make alone. The
 > contract is **not yet audited**: on mainnet, use small amounts. See [What's real today](#whats-real-today).
@@ -118,7 +118,7 @@ sequenceDiagram
 *You use Claude for research. It keeps hitting paid APIs, and you want it to pay for them itself,
 without being able to drain your money.*
 
-1. **Sign in** at [oryne.org/app](https://oryne.org/app). With Google, GitHub or an email code,
+1. **Sign in** at [pay.oryne.org/app](https://pay.oryne.org/app). With Google, GitHub or an email code,
    your device creates a **passkey** that owns your new wallet contract: no seed phrase, no XLM,
    Oryne pays the network fees.
 2. **Add money.** On testnet: free test USDC. On mainnet: send USDC on Stellar to your wallet's
@@ -166,7 +166,24 @@ agent = OryneAgent(os.environ["ORYNE_AGENT_SECRET"])
 res = agent.fetch("https://demo.oryne.org/search", params={"q": "stellar"})
 ```
 
-The **developer console** ([oryne.org/app/developers](https://oryne.org/app/developers)) has API
+**In your agent framework**, hand the model the same four tools the MCP server has (`fetch_paid`,
+`wallet_status`, `request_approval`, `find_service`), ready-made for the **Vercel AI SDK**, the
+**OpenAI Agents SDK**, **LangChain / LangGraph**, **CrewAI**, and plain OpenAI-style or Claude tool
+calling:
+
+```ts
+const tools = oryneTools(agent)                       // @oryne/agent
+generateText({ model, tools: aiSdkTools(tools, { tool, jsonSchema }), prompt })
+```
+
+```python
+tools = oryne_langchain_tools(agent)                  # pip install "oryne[langchain]"
+```
+
+See [Framework integrations](https://pay.oryne.org/docs#frameworks) for each one, and
+[`examples/frameworks`](examples/frameworks) for the same research agent built with each framework.
+
+The **developer console** ([pay.oryne.org/app/developers](https://pay.oryne.org/app/developers)) has API
 keys, a **Playground** that shows each step of a payment (and what a refusal looks like), logs,
 usage, an AI debugger, and **webhooks** for `payment.settled`, `payment.refused`,
 `approval.requested`, `approval.approved` and `approval.declined`, so your app can tell a user
@@ -190,7 +207,19 @@ const pay = paywall({ payTo: process.env.STELLAR_ADDRESS, facilitator: 'https://
 app.get('/search', pay('0.05', 'Search results'), (c) => c.json(results)) // 0.05 USDC per call
 ```
 
-Express works too, with `expressPaywall`. Unpaid requests get `402 Payment Required`; paid ones go
+Express works too, with `expressPaywall`. In Python, `pip install "oryne[fastapi]"` (or `[flask]`):
+
+```python
+from oryne.merchant.fastapi import paywall
+
+pay = paywall(pay_to=os.environ["STELLAR_ADDRESS"], facilitator="https://testnet-apiv1.oryne.org/v1/x402")
+
+@app.get("/search")
+@pay("0.05", "Search results")
+async def search(q: str): ...
+```
+
+Unpaid requests get `402 Payment Required`; paid ones go
 through once the USDC settles, in about 5 seconds. Payments are final: no chargebacks. Any x402
 client can pay you, not only Oryne agents. The [demo merchant](examples/demo-merchant) is a complete
 example, about 70 lines.
@@ -250,13 +279,15 @@ agent secrets or owner keys.
 |---|---|
 | Agent-wallet contract ([`contracts/agent-wallet`](contracts/agent-wallet)) | ✅ 16 tests in CI; deployed on **testnet** and **mainnet**. ⏳ Not independently audited |
 | API ([`services/api`](services/api)): sign-in, wallets, agents, approvals, x402 facilitator, webhooks | ✅ Hosted on testnet ([testnet-apiv1.oryne.org](https://testnet-apiv1.oryne.org/v1/info)) and mainnet (invite-only) |
-| Dashboard and developer console ([oryne.org/app](https://oryne.org/app)) | ✅ Live, with a Test / Live switch |
+| Dashboard and developer console ([pay.oryne.org/app](https://pay.oryne.org/app)) | ✅ Live, with a Test / Live switch |
 | Sign-in: Google, GitHub, email code, Freighter; passkey-owned wallets | ✅ Working, including real device passkeys |
 | SDKs on npm: [`@oryne/agent`](https://www.npmjs.com/package/@oryne/agent), [`@oryne/merchant`](https://www.npmjs.com/package/@oryne/merchant), [`@oryne/mcp`](https://www.npmjs.com/package/@oryne/mcp), [`@oryne/core`](https://www.npmjs.com/package/@oryne/core) | ✅ Published |
-| Python SDK ([`packages/python`](packages/python), `oryne` on PyPI) | ✅ Unit tests checked against the TypeScript SDK's signatures; pays, is refused and gets approval on testnet. ⏳ Not yet on PyPI |
+| Python SDK ([`packages/python`](packages/python), `oryne` on PyPI) | ✅ Unit tests checked against the TypeScript SDK's signatures; pays, is refused and gets approval on testnet. Published on [PyPI](https://pypi.org/project/oryne/) |
+| Python paywalls for FastAPI and Flask (`oryne.merchant`) | ✅ Tested with each framework; a FastAPI paywall paid by an Oryne agent on testnet |
 | [Research agent example](examples/research-agent): DeepSeek + `@oryne/agent` from npm | ✅ Pays, refused over its limit, asks for approval, pays (testnet) |
 | [Demo merchant](examples/demo-merchant) | ✅ Hosted on testnet: demo.oryne.org |
 | End-to-end test ([`scripts/e2e.ts`](scripts/e2e.ts)) | ✅ Passes on testnet for both owner types: pay → refused over limit → approve once → pay |
+| Framework integrations: Vercel AI SDK, OpenAI Agents SDK, LangChain, CrewAI, OpenAI-style and Claude tool calling | ✅ Tested against each framework's current release (`oryneTools` in `@oryne/agent`, `oryne.integrations` in Python) |
 | MCP server ([`@oryne/mcp`](packages/mcp)) | ✅ Every tool checked over stdio, as Claude Desktop runs it, on testnet: source and the npm package (`npm run mcp-check`) |
 | Card top-ups (Paystack) | ✅ On testnet. ⏳ Mainnet needs a live Paystack account and a funded treasury |
 | Audit, open mainnet, anchors for fiat in and out | ⏳ Roadmap |
@@ -276,13 +307,14 @@ Circle's USDC. Mainnet is **invite-only** for now: request access from the dashb
 │   ├── agent/                 @oryne/agent: fetch() that pays from the agent wallet
 │   ├── merchant/              @oryne/merchant: paywall middleware (Hono, Express)
 │   ├── mcp/                   @oryne/mcp: MCP server for Claude, Cursor, …
-│   └── python/                oryne (PyPI): the agent SDK for Python
+│   └── python/                oryne (PyPI): the agent SDK for Python, and paywalls for FastAPI and Flask
 ├── examples/
 │   ├── demo-merchant/         A small paid API agents buy from (hosted on testnet)
-│   └── research-agent/        A DeepSeek agent with an Oryne wallet; installs the SDK from npm
+│   ├── research-agent/        A DeepSeek agent with an Oryne wallet; installs the SDK from npm
+│   └── frameworks/            The same agent with the AI SDK, OpenAI Agents, LangChain and CrewAI
 ├── contracts/                 Soroban workspace (Rust): the agent-wallet contract
 ├── scripts/                   setup.ts (testnet merchant), e2e.ts (whole flow), mcp-check.ts (MCP server), packages.ts (npm builds)
-├── deploy/                    Hosting: Docker on our server (deploy/docker), or systemd
+├── deploy/                    Hosting with Docker (deploy/docker) and the services' env templates
 └── .github/                   CI (contract tests and wasm, web build, npm publish), issue and PR templates
 ```
 
@@ -385,8 +417,8 @@ The testnet API (`testnet-apiv1.oryne.org`), the mainnet API (`apiv1.oryne.org`)
 merchant (`demo.oryne.org`) run on our own server with Docker, behind nginx with HTTPS, and are
 redeployed automatically within a minute of a push to `master`:
 [`deploy/docker/README.md`](deploy/docker/README.md). The website is on Vercel (`vercel.json`).
-[`deploy/README.md`](deploy/README.md) covers the same setup with systemd instead of Docker, the
-rules that keep it from failing, backups and monitoring.
+A scheduled workflow checks all of it from outside every 10 minutes and alerts when something
+breaks ([`scripts/monitor.ts`](scripts/monitor.ts)).
 
 ## Contributing
 
@@ -401,7 +433,7 @@ Found a security problem? Please report it privately: see [SECURITY.md](SECURITY
 | Stage | Focus | What ships |
 |---|---|---|
 | **Now** | The wallet | Contract on testnet and a mainnet pilot · dashboard and developer console · SDKs and MCP server on npm · first paid services |
-| **Next** | Open mainnet | Independent audit → mainnet for everyone · card and mobile-money top-ups · anchor funding and cash-out · more examples · more SDK languages after Python |
+| **Next** | Open mainnet | Independent audit → mainnet for everyone · card and mobile-money top-ups · anchor funding and cash-out · more examples · more SDK languages after Python (framework integrations ✅) |
 | **Then** | The network | Agent-searchable directory with ranking · team and company policies · verifiable agent identity and reputation |
 | **Later** | The economy | Agents paying agents with escrow · credit for agents with a track record · cross-border payouts in local money |
 

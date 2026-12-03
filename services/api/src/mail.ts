@@ -11,7 +11,7 @@ import type { Config } from './config.ts'
  */
 
 /** The public website, where the logo and links live. Always the real site, so emails sent from local runs look right too. */
-const SITE = 'https://oryne.org'
+const SITE = 'https://pay.oryne.org'
 const LOGO = `${SITE}/brand/email-logo.png`
 
 const color = {
@@ -111,7 +111,7 @@ ${note}
 </td></tr>
 <tr><td style="padding:24px 4px 0;font-family:${font};font-size:12px;line-height:19px;color:${color.muted}">
 Oryne · Wallets for AI agents, with limits enforced on Stellar.<br>
-<a href="${SITE}" target="_blank" style="color:${color.muted};text-decoration:underline">oryne.org</a> &nbsp;·&nbsp; <a href="${SITE}/security" target="_blank" style="color:${color.muted};text-decoration:underline">Security</a> &nbsp;·&nbsp; <a href="mailto:info@oryne.org" style="color:${color.muted};text-decoration:underline">info@oryne.org</a>
+<a href="${SITE}" target="_blank" style="color:${color.muted};text-decoration:underline">pay.oryne.org</a> &nbsp;·&nbsp; <a href="${SITE}/security" target="_blank" style="color:${color.muted};text-decoration:underline">Security</a> &nbsp;·&nbsp; <a href="mailto:info@oryne.org" style="color:${color.muted};text-decoration:underline">info@oryne.org</a>
 </td></tr>
 </table>
 </td></tr>

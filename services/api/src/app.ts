@@ -24,7 +24,9 @@ import { createSession, finish, providers, startUrl, type Provider } from './oau
 import type { Config } from './config.ts'
 import { newId, now, type Db } from './db.ts'
 import { adminApi } from './admin.ts'
+import { createAssistant } from './assistant.ts'
 import { createDebugger } from './debugger.ts'
+import { createJobs } from './jobs/index.ts'
 import { settle, verify } from './facilitator.ts'
 import { listRequests, logRequests } from './requests.ts'
 import { usage, usageRanges } from './usage.ts'
@@ -112,10 +114,14 @@ function addressOf(value: unknown, field: string) {
   return value
 }
 
+/** When this process started, in Unix seconds; /v1/info reports it. */
+const startedAt = Math.floor(Date.now() / 1000)
+
 export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhooks) {
   const app = new Hono()
   const decimals = chain.network.decimals
   const aiDebugger = createDebugger(config.deepseekApiKey, config.deepseekModel)
+  const assistant = createAssistant(config.deepseekApiKey, config.deepseekModel)
   const emailCodes = createEmailCodes(config, db)
   const wallets = createWallets(config, db, chain)
   const funding = createFunding(config, db, chain, wallets)
@@ -251,6 +257,13 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
 
   // ---------------------------------------------------------------- public
 
+  // OryneAI: answers visitors' questions about Oryne on the website. Public, limited per IP address.
+  app.post('/v1/assistant', async (c) => {
+    const { messages } = await body<{ messages: unknown }>(c)
+    const visitor = c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    return assistant.answer(c, visitor, messages)
+  })
+
   app.get('/v1/info', (c) =>
     c.json({
       network: networkId(chain.network),
@@ -271,7 +284,9 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         email: emailCodes.enabled,
         dev: config.devLogin,
       },
-      features: { aiDebugger: aiDebugger.enabled },
+      features: { aiDebugger: aiDebugger.enabled, assistant: assistant.enabled, jobHunt: !!config.jobs && config.network.name === 'testnet' },
+      /** What's running: the git commit it was built from (null outside Docker) and when it started (Unix seconds). */
+      build: { commit: process.env.ORYNE_COMMIT || null, startedAt },
       /** Card top-ups with Paystack: the currency and how much one USDC costs in it. Null when off. */
       card: funding.card,
       /** Who may create a wallet: anyone (open) or approved accounts (invite). */
@@ -1076,6 +1091,9 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
   // Before the owner routes, whose sign-in check would otherwise run on /v1/admin too.
   const admin = adminApi(config, db, chain)
   if (admin) app.route('/v1/admin', admin)
+  // The job hunt sample, testnet only. Public: it signs in to the API like any owner and agent.
+  const jobs = createJobs(config)
+  if (jobs) app.route('/v1/jobs', jobs)
   app.route('/v1', owner)
 
   return app

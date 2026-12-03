@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.5",
+    "@oryne/agent": "*",
     "@oryne/core": "*",
+    "@oryne/merchant": "*",
     "@stellar/stellar-sdk": "^17.4.0",
     "hono": "^4.13.13",
     "pg": "^8.23.1"

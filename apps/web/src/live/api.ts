@@ -140,6 +140,35 @@ export async function askDebugger(
     if (signal?.aborted) throw error
     throw new ApiError(`Can't reach the Oryne API right now. Try again in a minute.`, 0)
   }
+  return readAnswer(response, onText)
+}
+
+/** One turn of a conversation with OryneAI, the website's assistant. */
+export type AssistantTurn = { role: 'user' | 'assistant'; content: string }
+
+/**
+ * Asks OryneAI, the public assistant about Oryne, and streams its answer like
+ * askDebugger. Always asks the testnet API: it needs no account, and the
+ * answers are the same whichever network the visitor uses.
+ */
+export async function askOryneAI(messages: AssistantTurn[], onText: (chunk: string) => void, signal?: AbortSignal) {
+  let response: Response
+  try {
+    response = await fetch(`${TEST_API_URL}/v1/assistant`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages }),
+      signal,
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError(`Can't reach OryneAI right now. Try again in a minute.`, 0)
+  }
+  return readAnswer(response, onText)
+}
+
+/** Reads a streamed answer: `text` chunks, then `done`, or an `error` to throw. */
+async function readAnswer(response: Response, onText: (chunk: string) => void) {
   if (!response.ok || !response.body) {
     const data = (await response.json().catch(() => ({}))) as { error?: string }
     throw new ApiError(data.error ?? `API error ${response.status}`, response.status)
@@ -212,7 +241,9 @@ export type Info = {
   /** `email` is missing on older API builds. */
   auth: { freighter: boolean; google: boolean; github: boolean; email?: boolean; dev: boolean }
   /** Missing on older API builds. */
-  features?: { aiDebugger: boolean }
+  features?: { aiDebugger: boolean; assistant?: boolean }
+  /** What the server runs: the git commit it was built from, and when it started (Unix seconds). */
+  build?: { commit: string | null; startedAt: number }
   /** Card top-ups with Paystack; null when off, missing on older API builds. */
   card?: CardInfo | null
   /** Who may create a wallet: anyone, or accounts let in from the admin site. Missing on older API builds. */

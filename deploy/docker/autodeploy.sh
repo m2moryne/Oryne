@@ -38,11 +38,13 @@ fail() {
 }
 
 echo "▸ Deploying $(git log -1 --format='%h %s' "$target")"
-# The server never has its own commits or edits (deploy/README.md, rule 5),
+# The server never has its own commits or edits to the checkout,
 # so master is always a fast-forward. Settings live in gitignored files.
 git merge --ff-only --quiet "$target" || fail "master can't be fast-forwarded: is the checkout edited?"
 
 echo "▸ Building"
+# Baked into the images, so /v1/info says which commit is running.
+export ORYNE_COMMIT=$target
 "${COMPOSE[@]}" build --pull || fail "build failed; the running containers were not touched"
 
 echo "▸ Starting"

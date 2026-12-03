@@ -86,7 +86,7 @@ for (const name of packages) {
     version: manifest.version,
     description: manifest.description,
     license: LICENSE,
-    homepage: 'https://oryne.org',
+    homepage: 'https://pay.oryne.org',
     repository: { type: 'git', url: `git+${REPO}.git`, directory: `packages/${name}` },
     bugs: `${REPO}/issues`,
     keywords,

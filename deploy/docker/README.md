@@ -1,19 +1,19 @@
 # Oryne with Docker
 
-The Docker way to run what [`deploy/README.md`](../README.md) runs with systemd:
-the testnet and mainnet APIs, the demo merchant and the website, on one server,
+The testnet and mainnet APIs, the demo merchant and the website, on one server,
 behind the server's own nginx, redeployed automatically when `master` changes.
 
-The rules in [`deploy/README.md`](../README.md#rules-that-keep-it-from-failing)
-apply here unchanged, above all **exactly one running API per network**: never
-run a second copy of a network elsewhere with the same keys.
+Run **exactly one API per network**: never run a second copy of a network
+elsewhere with the same keys, or transactions fail and webhooks go out twice.
+Never edit or commit in the server's checkout either; settings live in the
+gitignored `env/` files, so `master` always fast-forwards.
 
 | Service | Container port (127.0.0.1) | Public address |
 |---|---|---|
 | `api-testnet` | 8787 | `https://testnet-apiv1.oryne.org` |
 | `demo-merchant` | 8788 | `https://demo.oryne.org` |
 | `api-mainnet` | 8789 | `https://apiv1.oryne.org` (only with the `mainnet` profile) |
-| `web` | 8790 | not yet: `oryne.org` stays on Vercel until its DNS moves |
+| `web` | 8790 | not yet: `pay.oryne.org` stays on Vercel (oryne.org is now the company site) |
 
 | File | What it is |
 |---|---|
@@ -66,6 +66,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now oryne-autodeploy.tim
 | See what's running | `sudo docker compose ps` |
 | Follow a service's logs | `sudo docker compose logs -f api-testnet` |
 | See the deploys | `journalctl -u oryne-autodeploy -n 100` |
+| See which commit is live | `curl -s https://testnet-apiv1.oryne.org/v1/info` → `build.commit` |
 | Deploy now, without waiting | `sudo ./autodeploy.sh --force` |
 | Apply a changed env file | `sudo docker compose up -d` (recreates what changed) |
 | Pause automatic deploys | `sudo systemctl stop oryne-autodeploy.timer` |
@@ -75,6 +76,17 @@ A push to `master` is live within about a minute plus the build. If the build
 fails, nothing running is touched; if a service doesn't come up healthy, the
 log says which and shows its last lines. A failed commit isn't retried until
 the next push.
+
+## Monitoring
+
+`.github/workflows/monitor.yml` checks from outside every 10 minutes
+([`scripts/monitor.ts`](../../scripts/monitor.ts)): both APIs, the demo merchant's
+payment challenge, the website, each sponsor's XLM (they pay every network fee;
+it warns below 1,000 on testnet and 15 on mainnet) and whether the APIs run the
+latest `master` 30 minutes after a push. A run fails when a check starts failing,
+and hourly while it stays down; GitHub emails failed scheduled runs to whoever
+last changed the schedule. For Slack or Discord as well, add a repository
+secret `ALERT_WEBHOOK_URL`. Run it by hand with `node scripts/monitor.ts`.
 
 The APIs' data directory (used for the downloaded contract build, and for
 SQLite when there's no `DATABASE_URL`) is a Docker volume per network, so it
