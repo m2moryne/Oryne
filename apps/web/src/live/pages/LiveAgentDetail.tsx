@@ -251,7 +251,7 @@ export default function LiveAgentDetail() {
             <StatusPill status={paused ? 'paused' : 'active'} />
           </div>
           <p className="mt-1 text-sm text-muted">
-            {agent.kind} agent · key <AddressLink address={agent.publicKey} /> · connected {when(agent.createdAt)}
+            {agent.kind} agent{agent.app ? <> · connected through {agent.app.name}</> : null} · key <AddressLink address={agent.publicKey} /> · connected {when(agent.createdAt)}
           </p>
         </div>
         <Button

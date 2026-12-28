@@ -344,6 +344,19 @@ export type LiveAgent = {
   payees: string[]
   remaining?: string
   createdAt: number
+  /** Set when the agent was connected through an app ("Connect with Oryne"). */
+  app?: { id: string; name: string } | null
+}
+
+/** An app registered for "Connect with Oryne". */
+export type RegisteredApp = {
+  id: string
+  name: string
+  description: string
+  website: string
+  redirectUris: string[]
+  createdAt: number
+  connections: number
 }
 
 export type WalletDetail = WalletSummary & {

@@ -23,6 +23,7 @@ import {
 
 export * from './guard.ts'
 export * from './tools.ts'
+export * from './connect.ts'
 
 /**
  * An agent's connection to Oryne. Give it the agent's secret key (S…, shown

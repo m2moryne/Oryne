@@ -97,7 +97,6 @@ const stories: Story[] = [
       'She approves with her fingerprint and goes back to the app.',
       'The app books within those limits, and she can see or stop it any time on her dashboard.',
     ],
-    soon: true,
   },
   {
     icon: Store,
@@ -301,12 +300,12 @@ export default function HowItWorks() {
                 <li>Paying, and refusing what’s over the limit</li>
                 <li>Approvals, pausing agents, every payment on record</li>
                 <li>Claude and other MCP apps, the agent package, the merchant kit</li>
+                <li>“Connect with Oryne” for apps: register, and users approve limits</li>
               </ul>
             </div>
             <div className="bg-white p-6">
               <p className="type-label text-muted">Coming</p>
               <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-muted">
-                <li>“Connect your Oryne wallet” inside other apps</li>
                 <li>Limits on who an agent may pay, and end dates, in the dashboard</li>
                 <li>A directory of services agents can pay for</li>
                 <li>Adding and withdrawing money in local currency</li>

@@ -49,6 +49,33 @@ except PaymentRefusedError as refused:
     agent.fetch(url)                         # now within what was approved
 ```
 
+## Add "Connect with Oryne" to your app
+
+Let your users pay from their own Oryne wallet. Your app makes an agent key; the user approves limits on
+Oryne's screen; the contract enforces them. You never touch their money or keys. Register the app under
+**Apps** in the [developer console](https://pay.oryne.org/app/developers/apps) to get a client ID.
+
+```python
+from oryne import ConnectError, complete_connection, connect_with_oryne
+
+# 1. A user taps "Connect Oryne": make a key for them and send them to connection.url.
+connection = connect_with_oryne(
+    client_id="app_…",
+    redirect_uri="https://yourapp.com/oryne/callback",  # registered for the app
+    per_tx="2",  # most per payment, USDC
+    budget="50",  # most per period
+    window_days=30,
+)
+# Keep connection.secret and connection.state for this user in your database.
+
+# 2. They approve and come back to your redirect_uri. Finish, then pay as usual.
+try:
+    agent = complete_connection(callback_url, state=connection.state, secret=connection.secret)
+    response = agent.fetch("https://paid.example.com/data")  # refused, not paid, if over their limits
+except ConnectError as error:
+    ...  # error.code == "access_denied" if they declined
+```
+
 ## Check a payment before signing
 
 The wallet contract is the hard limit. Before signing, the SDK can also check whether a payment request makes sense at all. That catches a request that is inside the mandate but still wrong: a service that suddenly asks for more, or a hijacked endpoint that asks to be paid at someone else's address.

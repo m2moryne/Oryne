@@ -214,6 +214,7 @@ export default function LiveAgents() {
                     <div className="min-w-0">
                       <p className="truncate text-lg">{agent.name}</p>
                       <p className="font-mono text-xs text-muted">{shortKey(agent.publicKey, 6, 6)}</p>
+                      {agent.app && <p className="mt-1 text-xs text-muted">via {agent.app.name}</p>}
                     </div>
                     <StatusPill status={agent.status === 'paused' ? 'paused' : 'active'} />
                   </div>

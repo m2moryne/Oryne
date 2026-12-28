@@ -101,6 +101,35 @@ const llmWithTools = llm.bindTools(langChainTools(tools, { tool }))
 
 `oryneTools(agent, { approvalTimeoutMs, maxResponseChars, only: ['fetch_paid'] })` tunes them.
 
+## Add "Connect with Oryne" to your app
+
+Let your users pay from their own Oryne wallet. Your app makes an agent key; the user approves limits on
+Oryne's screen; the contract enforces them. You never touch their money or keys, and they can pause or
+remove your app at any time. Register the app under **Apps** in the [developer console](https://pay.oryne.org/app/developers/apps)
+to get a client ID.
+
+```ts
+import { connectWithOryne, completeConnection } from '@oryne/agent'
+
+// 1. A user taps "Connect Oryne": make a key for them and send them to `url`.
+const { url, secret, state } = connectWithOryne({
+  clientId: 'app_…',
+  redirectUri: 'https://yourapp.com/oryne/callback', // registered for the app
+  perTx: '2', // most per payment, USDC
+  budget: '50', // most per period
+  windowDays: 30,
+})
+// Keep `secret` and `state` for this user in your database. Redirect them to `url`.
+
+// 2. They approve and come back to your redirectUri. Finish, then pay as usual.
+const agent = completeConnection({ callbackUrl, state, secret })
+const res = await agent.fetch('https://paid.example.com/data') // refused, not paid, if over their limits
+```
+
+`completeConnection` throws a `ConnectError` (`code: 'access_denied'`) if they decline, and an error if
+`state` doesn't match. Also: `parseConnectCallback(url, state)` for just the wallet and agent, and the
+options `payees`, `expiresAt` and `name`.
+
 ## Options
 
 | Option | |

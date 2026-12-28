@@ -190,6 +190,34 @@ usage, an AI debugger, and **webhooks** for `payment.settled`, `payment.refused`
 `approval.requested`, `approval.approved` and `approval.declined`, so your app can tell a user
 "your agent needs approval".
 
+### Add "Connect with Oryne" to your app
+
+*You build an app, such as a travel assistant, a research tool or a shopping bot, and want your users
+to pay from their own wallets without ever handing you their money.*
+
+Register the app under **Apps** in the [developer console](https://pay.oryne.org/app/developers/apps),
+then:
+
+```ts
+import { connectWithOryne, completeConnection } from '@oryne/agent'
+
+// A user taps "Connect Oryne": make a key for them and send them to `url`.
+const { url, secret, state } = connectWithOryne({
+  clientId: 'app_…',
+  redirectUri: 'https://yourapp.com/oryne/callback', // registered for the app
+  perTx: '2', // most per payment, USDC
+  budget: '50', // most per period
+})
+// Keep `secret` and `state` for this user. They approve on Oryne's screen and come back:
+const agent = completeConnection({ callbackUrl, state, secret })
+await agent.fetch('https://paid.example.com/data') // refused if over the limits they approved
+```
+
+The user sees your app's name and website and the exact limits, and signs them onto their wallet with
+their passkey. The contract enforces them, so your app can't spend more even if it is compromised, and
+they can pause or remove it from their Agents page. Python has the same calls (`connect_with_oryne`,
+`complete_connection`). A runnable app is in [`examples/connect-app`](examples/connect-app).
+
 ### Get paid by agents
 
 *You run an API and want agents to pay per call, with no accounts, cards or invoices.*
@@ -327,6 +355,7 @@ and the person who owns the money. Here is how it relates to each.
 | End-to-end test ([`scripts/e2e.ts`](scripts/e2e.ts)) | ✅ Passes on testnet for both owner types: pay → refused over limit → approve once → pay |
 | Framework integrations: Vercel AI SDK, OpenAI Agents SDK, LangChain, CrewAI, OpenAI-style and Claude tool calling | ✅ Tested against each framework's current release (`oryneTools` in `@oryne/agent`, `oryne.integrations` in Python) |
 | MCP server ([`@oryne/mcp`](packages/mcp)) | ✅ Every tool checked over stdio, as Claude Desktop runs it, on testnet: source and the npm package (`npm run mcp-check`) |
+| "Connect with Oryne" for apps: app registration, consent screen, `connectWithOryne` in TypeScript and Python | ✅ On testnet |
 | Card top-ups (Paystack) | ✅ On testnet. ⏳ Mainnet needs a live Paystack account and a funded treasury |
 | Audit, open mainnet, anchors for fiat in and out | ⏳ Roadmap |
 

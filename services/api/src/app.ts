@@ -34,6 +34,16 @@ import { billing } from './pricing.ts'
 import type { Webhooks } from './webhooks.ts'
 import { createIntent, submitIntent, type PasskeyResponse } from './intents.ts'
 import { readContract, type Chain } from './stellar.ts'
+import {
+  appView,
+  checkRedirectUris,
+  checkText,
+  checkWebsite,
+  MAX_APPS_PER_OWNER,
+  publicAppView,
+  redirectAllowed,
+  type AppRow,
+} from './apps.ts'
 
 type WalletRow = {
   id: string
@@ -55,6 +65,8 @@ type AgentDbRow = {
   payees: string
   status: string
   created_at: number
+  app_id?: string | null
+  app_name?: string | null
 }
 type ApprovalRow = {
   id: string
@@ -173,6 +185,8 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     payees: JSON.parse(row.payees) as string[],
     remaining: remaining === undefined ? undefined : money(remaining),
     createdAt: row.created_at,
+    /** Set when the owner connected this agent through an app ("Connect with Oryne"). */
+    app: row.app_id ? { id: row.app_id, name: row.app_name ?? 'App' } : null,
   })
 
   const approvalView = (row: ApprovalRow) => ({
@@ -341,6 +355,21 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const { subject } = await body<{ subject: string }>(c)
     if (!/^dev:[\w-]{1,64}$/.test(subject ?? '')) throw new HTTPException(400, { message: 'subject must look like dev:name' })
     return c.json(await createSession(db, subject, 'dev'))
+  })
+
+  /**
+   * What the consent screen needs to show who is asking: the app's name and
+   * website, and whether the address it will send the user back to is one the
+   * developer registered. Public, because the user is not yet signed in.
+   */
+  app.get('/v1/connect/apps/:id', async (c) => {
+    const row = await db.prepare('select * from apps where id = ?').get<AppRow>(c.req.param('id'))
+    if (!row) throw new HTTPException(404, { message: 'This app is not registered with Oryne' })
+    const redirectUri = c.req.query('redirect_uri') ?? ''
+    if (!redirectAllowed(row, redirectUri)) {
+      throw new HTTPException(400, { message: 'This app is not allowed to send you back to that address' })
+    }
+    return c.json({ app: publicAppView(row) })
   })
 
   /** The service directory: paid APIs agents can use. Public, so agents and the MCP server can search it. */
@@ -767,12 +796,20 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       throw new HTTPException(409, { message: 'This agent key is already registered' })
     }
     const policy = policyFrom(input)
+    // Connected through an app: remember which one, so the owner can see it and tell it apart.
+    let source: AppRow | undefined
+    if (input.appId !== undefined && input.appId !== null && input.appId !== '') {
+      source = await db.prepare('select * from apps where id = ?').get<AppRow>(String(input.appId))
+      if (!source) throw new HTTPException(400, { message: 'This app is not registered with Oryne' })
+    }
     return c.json(
       await createIntent(db, chain, c.var.owner, wallet, 'add_agent', walletOps.addAgent(wallet.id, agent, policy), {
         wallet: wallet.id,
         agent,
         name: String(input.name ?? 'Agent').slice(0, 80),
         kind: String(input.kind ?? 'Other').slice(0, 40),
+        appId: source?.id,
+        appName: source?.name,
         ...policy,
       }),
     )
@@ -806,6 +843,8 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         agent: next,
         name: current.name,
         kind: current.kind,
+        appId: current.app_id ?? undefined,
+        appName: current.app_name ?? undefined,
         replaces: current.public_key,
         ...policy,
       }),
@@ -957,6 +996,76 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         if (approved) await webhooks.emit(c.var.owner, 'approval.approved', approvalView(approved))
       }),
     )
+  })
+
+  // -------------------------------------------------------------------- apps
+  // Apps that offer "Connect with Oryne". Managed only when signed in.
+
+  const appInput = (input: Record<string, unknown>, existing?: AppRow) => ({
+    name: checkText(input.name ?? existing?.name, 'name', 60, true),
+    description: checkText(input.description ?? existing?.description, 'description', 200),
+    website: input.website === undefined && existing ? existing.website : checkWebsite(input.website),
+    redirectUris:
+      input.redirectUris === undefined && existing
+        ? (JSON.parse(existing.redirect_uris) as string[])
+        : checkRedirectUris(input.redirectUris),
+  })
+
+  const ownedApp = async (ownerAddress: string, id: string) => {
+    const row = await db.prepare('select * from apps where id = ? and owner = ?').get<AppRow>(id, ownerAddress)
+    if (!row) throw new HTTPException(404, { message: 'No such app' })
+    return row
+  }
+
+  owner.get('/apps', async (c) => {
+    const rows = await db
+      .prepare('select * from apps where owner = ? order by created_at desc')
+      .all<AppRow>(c.var.owner)
+    const counts = await db
+      .prepare(
+        `select app_id, count(*) as n from agents where app_id in (select id from apps where owner = ?) and status != 'removed' group by app_id`,
+      )
+      .all<{ app_id: string; n: number }>(c.var.owner)
+    const byApp = new Map(counts.map((row) => [row.app_id, Number(row.n)]))
+    return c.json({ apps: rows.map((row) => ({ ...appView(row), connections: byApp.get(row.id) ?? 0 })) })
+  })
+
+  owner.post('/apps', async (c) => {
+    sessionOnly(c)
+    const count = await db.prepare('select count(*) as n from apps where owner = ?').get<{ n: number }>(c.var.owner)
+    if (Number(count?.n ?? 0) >= MAX_APPS_PER_OWNER) {
+      throw new HTTPException(400, { message: `You can register up to ${MAX_APPS_PER_OWNER} apps` })
+    }
+    const input = appInput(await body<Record<string, unknown>>(c))
+    const id = newId('app')
+    await db
+      .prepare('insert into apps (id, owner, name, description, website, redirect_uris, created_at) values (?, ?, ?, ?, ?, ?, ?)')
+      .run(id, c.var.owner, input.name, input.description, input.website, JSON.stringify(input.redirectUris), now())
+    return c.json({ app: { ...appView((await ownedApp(c.var.owner, id))), connections: 0 } }, 201)
+  })
+
+  owner.put('/apps/:id', async (c) => {
+    sessionOnly(c)
+    const existing = await ownedApp(c.var.owner, c.req.param('id'))
+    const input = appInput(await body<Record<string, unknown>>(c), existing)
+    await db
+      .prepare('update apps set name = ?, description = ?, website = ?, redirect_uris = ? where id = ?')
+      .run(input.name, input.description, input.website, JSON.stringify(input.redirectUris), existing.id)
+    // The owner's dashboard shows the app's current name next to its agents.
+    await db.prepare('update agents set app_name = ? where app_id = ?').run(input.name, existing.id)
+    return c.json({ app: appView(await ownedApp(c.var.owner, existing.id)) })
+  })
+
+  /**
+   * Removes the registration, so no new user can connect through it. Agents
+   * already connected keep working and keep showing the app's name (they live
+   * on users' wallets, and only each user can remove them).
+   */
+  owner.delete('/apps/:id', async (c) => {
+    sessionOnly(c)
+    const existing = await ownedApp(c.var.owner, c.req.param('id'))
+    await db.prepare('delete from apps where id = ?').run(existing.id)
+    return c.json({ removed: true })
   })
 
   // ---------------------------------------------------------------- services

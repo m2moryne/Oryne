@@ -245,8 +245,8 @@ async function applyEffect(db: Db, kind: IntentKind, data: Record<string, any>, 
   switch (kind) {
     case 'add_agent':
       await db.prepare(
-        `insert into agents (public_key, wallet_id, name, kind, per_tx, budget, window_secs, expires_at, payees, created_at)
-         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `insert into agents (public_key, wallet_id, name, kind, per_tx, budget, window_secs, expires_at, payees, created_at, app_id, app_name)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         data.agent,
         data.wallet,
@@ -258,6 +258,8 @@ async function applyEffect(db: Db, kind: IntentKind, data: Record<string, any>, 
         data.expiresAt,
         JSON.stringify(data.payees),
         now(),
+        data.appId ?? null,
+        data.appName ?? null,
       )
       // A new key for an existing agent: its payments and approvals follow it.
       if (data.replaces) {

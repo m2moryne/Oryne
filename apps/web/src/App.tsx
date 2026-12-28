@@ -14,6 +14,8 @@ import { Contracts as RealContracts, Merchant as RealMerchant, Sdks as RealSdks 
 import LiveActivity from './live/pages/LiveActivity'
 import LiveAgentDetail from './live/pages/LiveAgentDetail'
 import LiveAgents from './live/pages/LiveAgents'
+import LiveConnect from './live/pages/LiveConnect'
+import RealApps from './live/dev/Apps'
 import LiveApprovals from './live/pages/LiveApprovals'
 import LiveOverview from './live/pages/LiveOverview'
 import LiveWallet from './live/pages/LiveWallet'
@@ -90,6 +92,7 @@ export default function App() {
           <Route index element={<LiveOverview />} />
           <Route path="agents" element={<LiveAgents />} />
           <Route path="agents/:key" element={<LiveAgentDetail />} />
+          <Route path="connect" element={<LiveConnect />} />
           <Route path="approvals" element={<LiveApprovals />} />
           <Route path="activity" element={<LiveActivity />} />
           <Route path="wallet" element={<LiveWallet />} />
@@ -109,6 +112,7 @@ export default function App() {
             <Route path="debugger" element={<RealDebugger />} />
             <Route path="logs" element={<RealLogs />} />
             <Route path="keys" element={<RealKeys />} />
+            <Route path="apps" element={<RealApps />} />
             <Route path="webhooks" element={<RealWebhooks />} />
             <Route path="usage" element={<RealUsage />} />
             <Route path="settings" element={<RealSettings />} />

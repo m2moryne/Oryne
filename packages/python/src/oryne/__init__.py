@@ -14,6 +14,15 @@ from .agent import (
     PaymentRefusedError,
     RefusalSource,
 )
+from .connect import (
+    DEFAULT_DASHBOARD_URL,
+    ConnectError,
+    Connection,
+    ConnectResult,
+    complete_connection,
+    connect_with_oryne,
+    parse_connect_callback,
+)
 from .guard import BeforePay, PayeeRule, PaymentCheck, parse_payee_rule, payee_refusal
 from .payment import (
     PAYMENT_HEADER,
@@ -28,14 +37,18 @@ from .payment import (
 from .tools import OryneTool, anthropic_tools, openai_tools, oryne_tools, run_tool
 from .units import from_base_units, to_base_units
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "DEFAULT_API_URL",
+    "DEFAULT_DASHBOARD_URL",
     "PAYMENT_HEADER",
     "PAYMENT_RESPONSE_HEADER",
     "Approval",
     "BeforePay",
+    "ConnectError",
+    "ConnectResult",
+    "Connection",
     "OryneAPIError",
     "OryneAgent",
     "PayeeRule",
@@ -47,8 +60,11 @@ __all__ = [
     "SettleResponse",
     "StellarError",
     "agent_signature_scval",
+    "complete_connection",
+    "connect_with_oryne",
     "contract_error_name",
     "from_base_units",
+    "parse_connect_callback",
     "parse_payee_rule",
     "payee_refusal",
     "sign_payment",

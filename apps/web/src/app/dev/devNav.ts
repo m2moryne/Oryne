@@ -1,5 +1,6 @@
 import {
   Activity,
+  AppWindow,
   Bot,
   ClipboardCheck,
   Coins,
@@ -36,6 +37,12 @@ export const devGroups: Array<{ heading?: string; pages: DevPage[] }> = [
         label: 'API keys',
         icon: KeyRound,
         summary: 'Secret keys for your servers, with scopes, separate test and live keys, and rotation.',
+      },
+      {
+        slug: 'apps',
+        label: 'Apps',
+        icon: AppWindow,
+        summary: 'Register your app so its users can connect an Oryne wallet with limits they approve.',
       },
       {
         slug: 'playground',

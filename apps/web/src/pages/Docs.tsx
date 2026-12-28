@@ -26,6 +26,7 @@ const nav: Array<{ title: string; items: NavItem[] }> = [
       { id: 'introduction', label: 'Introduction' },
       { id: 'quickstart', label: 'Quickstart' },
       { id: 'testnet', label: 'Testnet endpoints' },
+      { id: 'connect', label: 'Add Oryne to your app' },
     ],
   },
   {
@@ -416,6 +417,86 @@ print(agent.me(refresh=True)["agent"]["remaining"], "USDC left")`,
             <Note tone="warn">
               The hosted API sleeps when idle. The first request after a quiet spell can take up to a minute; the rest
               are fast. The contract isn't audited yet, so don't use it with real funds.
+            </Note>
+
+            <Anchor id="connect" level={2}>
+              Add Oryne to your app
+            </Anchor>
+            <P>
+              Let your users pay from their own Oryne wallet, with a “Connect with Oryne” button. Your app makes an agent
+              key and sends the user to Oryne to approve limits for it. They sign it onto their wallet; the contract
+              enforces the limits. You never touch their money or their keys, and they can pause or remove your app at
+              any time.
+            </P>
+            <Step n={1} title="Register your app">
+              <P>
+                In the <Link to="/app/developers/apps" className="underline underline-offset-4">developer console</Link>,
+                open <C>Apps</C> and register it with a name, a website and the address users return to afterwards (https,
+                or <C>http://localhost</C> while developing, or a custom scheme like <C>myapp://oryne</C> for a mobile
+                app). You get a client ID. Return addresses are matched exactly.
+              </P>
+            </Step>
+            <Step n={2} title="Send the user to Oryne">
+              <Code
+                samples={{
+                  TypeScript: `import { connectWithOryne } from '@oryne/agent'
+
+const { url, secret, state } = connectWithOryne({
+  clientId: 'app_…',
+  redirectUri: 'https://yourapp.com/oryne/callback',
+  perTx: '2',    // most per payment, USDC
+  budget: '50',  // most per period
+  windowDays: 30,
+})
+// Store secret and state for this user, then redirect them to url.`,
+                  Python: `from oryne import connect_with_oryne
+
+connection = connect_with_oryne(
+    client_id="app_…",
+    redirect_uri="https://yourapp.com/oryne/callback",
+    per_tx="2",
+    budget="50",
+    window_days=30,
+)
+# Store connection.secret and connection.state for this user,
+# then redirect them to connection.url.`,
+                }}
+              />
+              <P>
+                Keep the secret on your server, per user. Oryne never sees it. The state is checked when they come back,
+                so a link that didn't start from your app is refused.
+              </P>
+            </Step>
+            <Step n={3} title="Finish and pay">
+              <Code
+                samples={{
+                  TypeScript: `import { completeConnection, ConnectError } from '@oryne/agent'
+
+try {
+  const agent = completeConnection({ callbackUrl, state, secret })
+  const res = await agent.fetch('https://paid.example.com/data')
+} catch (error) {
+  if (error instanceof ConnectError && error.code === 'access_denied') { /* they said no */ }
+}`,
+                  Python: `from oryne import ConnectError, complete_connection
+
+try:
+    agent = complete_connection(callback_url, state=state, secret=secret)
+    response = agent.fetch("https://paid.example.com/data")
+except ConnectError as error:
+    ...  # error.code == "access_denied" if they said no`,
+                }}
+              />
+              <P>
+                From here it is an ordinary Oryne agent: payments over the user's limits are refused, or wait for their
+                approval if you ask with <C>agent.requestApproval()</C>. A runnable app is in{' '}
+                <Ext href={`${REPO}/tree/master/examples/connect-app`}>examples/connect-app</Ext>.
+              </P>
+            </Step>
+            <Note>
+              The user sees your app's name and website, the exact limits, and where they return to. Oryne doesn't vouch
+              for apps, so ask for no more than you need. Connected apps show on the user's Agents page, marked with your
+              app's name.
             </Note>
           </div>
 

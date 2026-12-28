@@ -41,7 +41,8 @@ create table if not exists agents (
   per_tx text not null, budget text not null, window_secs ${int} not null,
   expires_at ${int} not null default 0, payees text not null default '[]',
   status text not null default 'active',   -- active | paused | removed
-  created_at ${int} not null
+  created_at ${int} not null,
+  app_id text, app_name text               -- set when the agent was connected through an app
 );
 create index if not exists agents_wallet on agents(wallet_id);
 
@@ -194,6 +195,14 @@ create table if not exists services (
   price text not null, unit text not null default 'call', owner text,
   created_at ${int} not null
 );
+
+-- Apps that let their users connect an Oryne wallet; see apps.ts.
+create table if not exists apps (
+  id text primary key, owner text not null, name text not null,
+  description text not null default '', website text not null default '',
+  redirect_uris text not null default '[]', created_at ${int} not null
+);
+create index if not exists apps_owner on apps(owner, created_at desc);
 `
 
 /**
@@ -207,11 +216,15 @@ const sqliteAdditions = [
   'alter table intents add column auth_entry text',
   'alter table intents add column valid_until integer',
   'alter table access add column no_deposit integer not null default 0',
+  'alter table agents add column app_id text',
+  'alter table agents add column app_name text',
 ]
 
 /** Columns added after a table first shipped, for Postgres databases that already have it. */
 const postgresAdditions = [
   'alter table access add column if not exists no_deposit integer not null default 0',
+  'alter table agents add column if not exists app_id text',
+  'alter table agents add column if not exists app_name text',
 ]
 
 type Param = string | number | bigint | null | undefined | Uint8Array
