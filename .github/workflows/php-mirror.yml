@@ -1,0 +1,54 @@
+# Keeps the read-only mirror of packages/php in sync: https://github.com/m2moryne/oryne-php
+#
+# Packagist needs composer.json at the root of a repository, and ours is in a subdirectory, so this
+# splits packages/php out (with its history) and pushes it to the mirror. Packagist watches the
+# mirror and reads each version from its git tag.
+#
+#   - Push a tag like `php/v0.1.0-beta.1` here to update the mirror and tag it `v0.1.0-beta.1`.
+#   - Or run it by hand to refresh the mirror's main branch (and tag it, if you give a version).
+#
+# Pushes with a fine-grained personal access token that can write to the mirror and nothing else
+# (secret PHP_MIRROR_TOKEN). Make one at https://github.com/settings/personal-access-tokens/new:
+# resource owner m2moryne, repository access "Only select repositories" -> oryne-php, permission
+# "Contents: Read and write". (GitHub has deploy keys switched off for this organisation.)
+name: php-mirror
+
+on:
+  push:
+    tags: ['php/v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tag to create in the mirror, like 0.1.0-beta.1 (leave empty to only refresh main)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Split packages/php out of the repository
+        run: git subtree split --prefix=packages/php -b php-mirror
+      - name: Push to the mirror
+        env:
+          TOKEN: ${{ secrets.PHP_MIRROR_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "Set the PHP_MIRROR_TOKEN secret first (see the top of this file)."; exit 1; fi
+          git remote add mirror "https://x-access-token:${TOKEN}@github.com/m2moryne/oryne-php.git"
+
+          version="$INPUT_VERSION"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#php/v}"; fi
+
+          git push mirror php-mirror:refs/heads/main
+          if [ -n "$version" ]; then
+            git tag -f "v$version" php-mirror
+            git push mirror "refs/tags/v$version"
+            echo "Tagged v$version in the mirror"
+          fi
