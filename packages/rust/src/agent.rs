@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use crate::keys::Keypair;
 use crate::payment::{
-    decode_header, encode_header, sign_payment, PaymentRequirements, SettleResponse, PAYMENT_HEADER,
+    decode_header, encode_header, sign_payment, PaymentRequirements, SettleResponse,
     PAYMENT_RESPONSE_HEADER, SCHEME,
 };
 use crate::rpc::Rpc;
