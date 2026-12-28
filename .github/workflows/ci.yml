@@ -160,6 +160,7 @@ jobs:
           workspaces: packages/rust
       - run: cargo build --all-targets
       - run: cargo test
+      - run: cargo package --allow-dirty --no-verify
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo doc --no-deps
         env:
