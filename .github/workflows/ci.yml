@@ -145,11 +145,31 @@ jobs:
       - run: composer validate --strict
       - run: vendor/bin/phpunit
 
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/rust
+      - run: cargo build --all-targets
+      - run: cargo test
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
   ci-passed:
     name: ci-passed
     # Always runs, so a failed or skipped job is a red gate, never a missing one.
     if: always()
-    needs: [node, python, fixtures, go, java, php]
+    needs: [node, python, fixtures, go, java, php, rust]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed
