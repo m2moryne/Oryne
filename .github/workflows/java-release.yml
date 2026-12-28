@@ -1,4 +1,4 @@
-# Publishes the Java library (packages/java, org.oryne:oryne) to Maven Central. Run by hand from
+# Publishes the Java library (packages/java, io.github.orgoryne:oryne) to Maven Central. Run by hand from
 # the Actions tab once the one-time setup in packages/RELEASING.md is done.
 #
 # Needs these repository secrets:

@@ -9,7 +9,7 @@ Seven packages, one set of test vectors. Nothing is published by merging: every 
 | Go | `github.com/m2moryne/Oryne/packages/go` | Go module proxy | **published**: tag `packages/go/v0.1.0-beta.1` |
 | Rust | `oryne` | crates.io | **published**: `0.1.0-beta.1` |
 | PHP | `oryne/oryne` | Packagist | mirror ready, **needs you to submit it** (below) |
-| Java | `org.oryne:oryne` | Maven Central | release workflow ready, **needs accounts** (below) |
+| Java | `io.github.orgoryne:oryne` | Maven Central | release workflow ready, **needs accounts** (below) |
 
 The four new SDKs are `0.1.0-beta.1`. A pre-release is never picked up by default, so only developers who ask for
 it get it: that is the point of a first round of testers.
@@ -62,9 +62,7 @@ The build is ready: `mvn -Prelease deploy` makes the library, sources and javado
 and the `java-release` workflow does that from secrets. What needs you, once:
 
 1. **Account.** Sign in at <https://central.sonatype.com> (GitHub login works).
-2. **Namespace.** Add the namespace `org.oryne`. Central shows a verification key; create a DNS **TXT** record on
-   `oryne.org` whose value is that key (at the apex, `oryne.org`), then press **Verify**. This proves you own
-   the domain.
+2. **Namespace.** `io.github.orgoryne` (verified through GitHub, so no DNS record is needed).
 3. **Signing key.** `gpg --full-generate-key` (RSA 4096, no expiry or a long one), then publish the public half:
    `gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>`.
 4. **Token.** In the portal's account page, **Generate User Token**. It gives a username and a password.

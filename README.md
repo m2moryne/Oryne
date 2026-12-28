@@ -230,7 +230,7 @@ the same test vectors, so a payment signed in any of them is byte for byte what 
 | TypeScript | `@oryne/agent`, `@oryne/merchant`, `@oryne/mcp` | [packages/agent](packages/agent) |
 | Python | `oryne` | [packages/python](packages/python) |
 | Go | `github.com/m2moryne/Oryne/packages/go` | [packages/go](packages/go) |
-| Java | `org.oryne:oryne` | [packages/java](packages/java) |
+| Java | `io.github.orgoryne:oryne` | [packages/java](packages/java) |
 | PHP | `oryne/oryne` | [packages/php](packages/php) |
 | Rust | `oryne` | [packages/rust](packages/rust) |
 
