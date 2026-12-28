@@ -23,7 +23,7 @@ approve.
 
 - [The problem](#the-problem)
 - [How Oryne works](#how-oryne-works)
-- [Use it](#use-it): give your AI a wallet · build an agent · get paid by agents
+- [Use it](#use-it): give your AI a wallet · build an agent · SDKs in your language · get paid by agents
 - [Architecture](#architecture)
 - [Why Stellar](#why-stellar)
 - [How Oryne differs](#how-oryne-differs)
@@ -218,6 +218,24 @@ their passkey. The contract enforces them, so your app can't spend more even if 
 they can pause or disconnect it from their Connected apps page. Verify your website in the console and
 users see a "Verified" badge. Python has the same calls (`connect_with_oryne`,
 `complete_connection`). A runnable app is in [`examples/connect-app`](examples/connect-app).
+
+### SDKs in your language
+
+The same three things (pay, let your users connect their wallets, charge agents) in the languages most developers
+use. Each has no runtime dependencies beyond its standard library or one HTTP client, and each is checked against
+the same test vectors, so a payment signed in any of them is byte for byte what the reference SDK signs.
+
+| Language | Package | Docs |
+|---|---|---|
+| TypeScript | `@oryne/agent`, `@oryne/merchant`, `@oryne/mcp` | [packages/agent](packages/agent) |
+| Python | `oryne` | [packages/python](packages/python) |
+| Go | `github.com/m2moryne/Oryne/packages/go` | [packages/go](packages/go) |
+| Java | `org.oryne:oryne` | [packages/java](packages/java) |
+| PHP | `oryne/oryne` | [packages/php](packages/php) |
+| Rust | `oryne` | [packages/rust](packages/rust) |
+
+Go, Java, PHP and Rust are in testing with a first group of developers and are not on their package registries yet;
+[packages/RELEASING.md](packages/RELEASING.md) says how each one is released.
 
 ### Get paid by agents
 

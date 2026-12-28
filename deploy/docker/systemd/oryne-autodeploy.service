@@ -11,6 +11,8 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+# Optional: ORYNE_GITHUB_TOKEN=... (a read-only token) for a higher GitHub API rate limit.
+EnvironmentFile=-/etc/oryne-autodeploy.env
 ExecStart=/opt/oryne/deploy/docker/autodeploy.sh
 # A full image build can take a few minutes.
 TimeoutStartSec=30min

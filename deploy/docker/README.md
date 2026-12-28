@@ -72,10 +72,28 @@ sudo systemctl daemon-reload && sudo systemctl enable --now oryne-autodeploy.tim
 | Pause automatic deploys | `sudo systemctl stop oryne-autodeploy.timer` |
 | Roll back | stop the timer, `sudo git checkout <commit>`, `sudo docker compose up -d --build` |
 
-A push to `master` is live within about a minute plus the build. If the build
-fails, nothing running is touched; if a service doesn't come up healthy, the
-log says which and shows its last lines. A failed commit isn't retried until
-the next push.
+A push to `master` is live within about a minute plus the build, **once its
+checks pass**. Every push runs `.github/workflows/ci.yml` (TypeScript, the API,
+the web build, Python, Go and the other SDKs). The server reads the result of its
+`ci-passed` job from GitHub and deploys only a green commit: while CI is running
+it waits, and if CI fails it deploys nothing and says so in the log. If GitHub
+can't be reached it waits rather than deploy unchecked. `./autodeploy.sh --force`
+(or `ORYNE_SKIP_CI_GATE=1`) skips the check, for an emergency.
+
+The repository is public, so no token is needed, but GitHub allows only 60 anonymous
+requests an hour per address. For a busy day, put a read-only token (a fine-grained one
+with read access to the repository) in `/etc/oryne-autodeploy.env`:
+
+```
+ORYNE_GITHUB_TOKEN=github_pat_...
+```
+
+If the build fails, nothing running is touched; if a service doesn't come up
+healthy, the log says which and shows its last lines. A failed commit isn't
+retried until the next push.
+
+To make GitHub itself refuse a red merge, turn on branch protection for `master`
+and require the `ci-passed` check.
 
 ## Monitoring
 
