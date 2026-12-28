@@ -197,7 +197,7 @@ final class ConformanceTest extends TestCase
     public function testConnectCallbacks(): void
     {
         foreach (self::$v['connect']['callbacks'] as $cb) {
-            if ((['result'] ?? null) !== null) {
+            if (($cb['result'] ?? null) !== null) {
                 $this->assertSame($cb['result'], Connect::parseConnectCallback($cb['url'], $cb['state']));
             } elseif (($cb['error'] ?? '') === 'state_mismatch') {
                 $this->expectStateMismatch($cb['url'], $cb['state']);
