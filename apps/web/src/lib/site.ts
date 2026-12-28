@@ -1,5 +1,8 @@
 import { EMAIL, socials } from './social'
 
+/** The documentation lives on its own site. */
+export const DOCS_URL = 'https://docs.oryne.org'
+
 type FooterLink = { label: string; to?: string; href?: string }
 
 /**
@@ -7,10 +10,10 @@ type FooterLink = { label: string; to?: string; href?: string }
  * linked from the footer. The dashboard and the developer console are reached
  * through "Sign in" (Navigation.tsx), which asks which one.
  */
-export const navLinks = [
+export const navLinks: Array<{ to?: string; href?: string; label: string }> = [
   { to: '/', label: 'Home' },
   { to: '/how-it-works', label: 'How it works' },
-  { to: '/docs', label: 'Docs' },
+  { href: DOCS_URL, label: 'Docs' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -24,7 +27,7 @@ export const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
       { label: 'How it works', to: '/how-it-works' },
       { label: 'Dashboard', to: '/app' },
       { label: 'Developers', to: '/app/developers' },
-      { label: 'Documentation', to: '/docs' },
+      { label: 'Documentation', href: DOCS_URL },
       { label: 'Pricing', to: '/pricing' },
       { label: 'Status', to: '/status' },
     ],

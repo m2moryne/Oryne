@@ -181,7 +181,7 @@ generateText({ model, tools: aiSdkTools(tools, { tool, jsonSchema }), prompt })
 tools = oryne_langchain_tools(agent)                  # pip install "oryne[langchain]"
 ```
 
-See [Framework integrations](https://pay.oryne.org/docs#frameworks) for each one, and
+See [Framework integrations](https://docs.oryne.org/frameworks) for each one, and
 [`examples/frameworks`](examples/frameworks) for the same research agent built with each framework.
 
 The **developer console** ([pay.oryne.org/app/developers](https://pay.oryne.org/app/developers)) has API

@@ -121,4 +121,4 @@ cargo test
 
 ## Links
 
-[Oryne](https://pay.oryne.org) · [Docs](https://pay.oryne.org/docs) · [Source](https://github.com/m2moryne/Oryne) · MIT
+[Oryne](https://pay.oryne.org) · [Docs](https://docs.oryne.org) · [Source](https://github.com/m2moryne/Oryne) · MIT

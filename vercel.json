@@ -4,6 +4,10 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
+  "redirects": [
+    { "source": "/docs", "destination": "https://docs.oryne.org/", "permanent": true },
+    { "source": "/docs/:path*", "destination": "https://docs.oryne.org/:path*", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

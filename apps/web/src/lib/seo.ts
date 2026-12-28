@@ -19,52 +19,6 @@ export type PageMeta = {
   noindex?: boolean
 }
 
-/** One page of the documentation: /docs for the introduction, /docs/<id> for the rest. */
-export type DocsNavItem = { id: string; label: string }
-
-/** The documentation's pages, grouped, in reading order (the sidebar, and each page's Next button). */
-export const docsNav: Array<{ title: string; items: DocsNavItem[] }> = [
-  {
-    title: 'Getting started',
-    items: [
-      { id: 'introduction', label: 'Introduction' },
-      { id: 'quickstart', label: 'Quickstart' },
-      { id: 'testnet', label: 'Testnet endpoints' },
-      { id: 'connect', label: 'Add Oryne to your app' },
-    ],
-  },
-  {
-    title: 'Packages',
-    items: [
-      { id: 'agent', label: '@oryne/agent' },
-      { id: 'python', label: 'oryne (Python)' },
-      { id: 'frameworks', label: 'Framework integrations' },
-      { id: 'mcp', label: '@oryne/mcp' },
-      { id: 'merchant', label: '@oryne/merchant' },
-      { id: 'core', label: '@oryne/core' },
-    ],
-  },
-  {
-    title: 'More languages',
-    items: [
-      { id: 'go', label: 'Go' },
-      { id: 'rust', label: 'Rust' },
-      { id: 'java', label: 'Java' },
-      { id: 'php', label: 'PHP' },
-    ],
-  },
-  {
-    title: 'Reference',
-    items: [
-      { id: 'mandates', label: 'Mandates' },
-      { id: 'refusals', label: 'Refusal reasons' },
-      { id: 'protocol', label: 'Payment protocol' },
-      { id: 'environment', label: 'Environment variables' },
-      { id: 'troubleshooting', label: 'Troubleshooting' },
-    ],
-  },
-]
-
 /** Public pages, in the order the sitemap lists them. */
 export const publicPages = {
   home: {
@@ -84,12 +38,6 @@ export const publicPages = {
     title: 'Product — Agent wallets, on-chain mandates and approvals | Oryne Pay',
     description:
       'Everything an AI agent needs to pay safely: a wallet you own, spending mandates enforced on Stellar, ask-first approvals, live receipts, an MCP server, agent SDK and merchant kit.',
-  },
-  docs: {
-    path: '/docs',
-    title: 'Documentation — Agent SDK, MCP server and merchant kit | Oryne Pay',
-    description:
-      'Developer docs for Oryne: give an AI agent a wallet with @oryne/agent, oryne for Python or @oryne/mcp, with tools for the Vercel AI SDK, OpenAI Agents SDK, LangChain and CrewAI. Charge agents with @oryne/merchant. Quickstart, API reference and the x402 protocol on Stellar.',
   },
   vision: {
     path: '/vision',

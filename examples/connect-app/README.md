@@ -15,7 +15,7 @@ npm install
 
 Everything it does is in [`src/server.ts`](src/server.ts): `connectWithOryne` to start,
 `completeConnection` to finish, then `agent.fetch()` like any Oryne agent. See the
-[docs](https://pay.oryne.org/docs#connect).
+[docs](https://docs.oryne.org/connect).
 
 | Setting | Default |
 |---|---|

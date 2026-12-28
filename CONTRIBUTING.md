@@ -15,7 +15,7 @@ an example, a clearer error message. All of it is welcome.
 - **Add an example.** An agent in another language or framework, or a paid API built with
   `@oryne/merchant`. Put it in `examples/<name>/` with its own README, following
   [`examples/research-agent`](examples/research-agent).
-- **Improve the docs.** The README, package READMEs and the site's `/docs` page.
+- **Improve the docs.** The README, package READMEs and the docs site ([github.com/m2moryne/docs](https://github.com/m2moryne/docs), published at docs.oryne.org).
 
 For a bigger change (a new feature, a new API route, anything in the contract), **open an issue
 first** and describe what you have in mind. It saves you building something we can't merge.

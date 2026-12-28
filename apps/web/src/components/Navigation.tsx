@@ -133,10 +133,19 @@ export function Navigation() {
             </Link>
 
             <nav aria-label="Primary" className="ml-auto hidden items-center gap-7 lg:flex">
-              {navLinks.map((link) => (
+              {navLinks.map((link) =>
+                link.href ? (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="border-b border-transparent py-1.5 text-[0.9rem] text-charcoal/70 transition-colors duration-200 hover:text-charcoal"
+                  >
+                    {link.label}
+                  </a>
+                ) : (
                 <NavLink
                   key={link.to}
-                  to={link.to}
+                  to={link.to!}
                   end
                   className={({ isActive }) =>
                     cn(
@@ -149,7 +158,8 @@ export function Navigation() {
                 >
                   {link.label}
                 </NavLink>
-              ))}
+                ),
+              )}
             </nav>
 
             <div className="ml-auto flex items-center gap-2 lg:ml-0">
@@ -188,9 +198,14 @@ export function Navigation() {
             <nav aria-label="Mobile">
               <ul>
                 {navLinks.map((link) => (
-                  <li key={link.to} className="border-b border-line">
+                  <li key={link.to ?? link.href} className="border-b border-line">
+                    {link.href ? (
+                      <a href={link.href} onClick={close} className="block py-5 text-3xl font-semibold tracking-[-0.035em] text-cream/55">
+                        {link.label}
+                      </a>
+                    ) : (
                     <NavLink
-                      to={link.to}
+                      to={link.to!}
                       end
                       onClick={close}
                       className={({ isActive }) =>
@@ -199,6 +214,7 @@ export function Navigation() {
                     >
                       {link.label}
                     </NavLink>
+                    )}
                   </li>
                 ))}
               </ul>

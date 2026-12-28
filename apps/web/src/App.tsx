@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { LiveLayout } from './live/LiveLayout'
 import RealDebugger from './live/dev/Debugger'
 import RealLogs from './live/dev/Logs'
@@ -27,12 +28,11 @@ import { Footer } from './components/Footer'
 import { OryneAI } from './components/OryneAI'
 import { Navigation } from './components/Navigation'
 import { ScrollManager } from './components/ScrollManager'
-import { soonPages } from './lib/site'
+import { DOCS_URL, soonPages } from './lib/site'
 import ComingSoon from './pages/ComingSoon'
 import Contact from './pages/Contact'
 import Home from './pages/Home'
 import HowItWorks from './pages/HowItWorks'
-import Docs from './pages/Docs'
 import About from './pages/About'
 import Pricing from './pages/Pricing'
 import Privacy from './pages/Privacy'
@@ -41,6 +41,16 @@ import Status from './pages/Status'
 import Terms from './pages/Terms'
 import Product from './pages/Product'
 import Vision from './pages/Vision'
+
+/** The documentation moved to its own site; an old /docs address (from a bookmark or a link) follows it there. */
+function DocsMoved() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    const page = pathname.replace(/^\/docs\/?/, '')
+    window.location.replace(`${DOCS_URL}/${page}${hash}`)
+  }, [pathname, hash])
+  return null
+}
 
 /** The public website: navigation bar, page, footer. */
 function SiteLayout() {
@@ -71,8 +81,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/product" element={<Product />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/docs" element={<Docs />} />
-          <Route path="/docs/:page" element={<Docs />} />
+          <Route path="/docs/*" element={<DocsMoved />} />
           <Route path="/vision" element={<Vision />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/pricing" element={<Pricing />} />

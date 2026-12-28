@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn'
 import { initials } from '../format'
 import { accountPages, devGroups, devPath } from './devNav'
 import type { Mode } from '../../live/api'
+import { DOCS_URL } from '../../lib/site'
 
 /** The developer console's grouped page list, for a dark sidebar. */
 export function DevSidebarNav({ base, onNavigate }: { base: string; onNavigate?: () => void }) {
@@ -142,10 +143,10 @@ export function AccountMenu({
             ))}
           </div>
           <div className="border-t border-taupe/40 py-1.5">
-            <Link role="menuitem" to="/docs" onClick={close} className={menuItem}>
+            <a role="menuitem" href={DOCS_URL} onClick={close} className={menuItem}>
               <Icon icon={BookOpen} size={16} className="text-muted" />
               Documentation
-            </Link>
+            </a>
           </div>
           <div className="border-t border-taupe/40 pt-1.5">
             <button

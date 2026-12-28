@@ -7,7 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { disallowedPaths, docsNav, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
+import { disallowedPaths, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const template = readFileSync(`${dist}index.html`, 'utf8')
@@ -20,7 +20,6 @@ const sitemapHints: Record<keyof typeof publicPages, { changefreq: string; prior
   home: { changefreq: 'weekly', priority: '1.0' },
   howItWorks: { changefreq: 'monthly', priority: '0.9' },
   product: { changefreq: 'weekly', priority: '0.9' },
-  docs: { changefreq: 'weekly', priority: '0.9' },
   vision: { changefreq: 'monthly', priority: '0.7' },
   contact: { changefreq: 'yearly', priority: '0.5' },
   pricing: { changefreq: 'monthly', priority: '0.8' },
@@ -52,17 +51,7 @@ function pageHtml({ title, description, path }: PageMeta & { path: string }) {
 
 const pages = Object.entries(publicPages) as Array<[keyof typeof publicPages, (typeof publicPages)[keyof typeof publicPages]]>
 
-// Every page of the docs gets its own file and sitemap entry, like any other page.
-const docsPages = docsNav
-  .flatMap((group) => group.items)
-  .filter((item) => item.id !== 'introduction')
-  .map((item) => ({
-    path: `/docs/${item.id}`,
-    title: `${item.label} | Oryne docs`,
-    description: `${item.label}: Oryne developer documentation. ${publicPages.docs.description}`,
-  }))
-
-for (const page of [...pages.map(([, page]) => page), ...docsPages]) {
+for (const [, page] of pages) {
   const dir = page.path === '/' ? dist : `${dist}${page.path.slice(1)}/`
   mkdirSync(dir, { recursive: true })
   writeFileSync(`${dir}index.html`, pageHtml(page))
@@ -80,16 +69,6 @@ ${pages
     <lastmod>${today}</lastmod>
     <changefreq>${sitemapHints[key].changefreq}</changefreq>
     <priority>${sitemapHints[key].priority}</priority>
-  </url>`,
-  )
-  .join('\n')}
-${docsPages
-  .map(
-    (page) => `  <url>
-    <loc>${SITE_URL}${page.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>`,
   )
   .join('\n')}
