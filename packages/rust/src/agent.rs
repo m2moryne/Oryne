@@ -472,7 +472,7 @@ impl Agent {
         let Some(requirements) = requirements else { return Ok(first) };
 
         let refused = |reason: String, source: RefusalSource| {
-            Error::PaymentRefused(PaymentRefused { reason, source, requirements: requirements.clone() })
+            Error::PaymentRefused(Box::new(PaymentRefused { reason, source, requirements: requirements.clone() }))
         };
         let units: i64 = match requirements.max_amount_required.parse() {
             Ok(units) => units,

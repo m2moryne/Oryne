@@ -152,7 +152,7 @@ impl World {
 
 fn refused(error: Error) -> oryne::PaymentRefused {
     match error {
-        Error::PaymentRefused(refused) => refused,
+        Error::PaymentRefused(refused) => *refused,
         other => panic!("expected a refusal, got {other:?}"),
     }
 }

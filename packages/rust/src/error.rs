@@ -125,8 +125,8 @@ pub enum Error {
         /// The named contract error, such as `OverBudget`.
         contract_error: Option<String>,
     },
-    /// A payment was not made.
-    PaymentRefused(PaymentRefused),
+    /// A payment was not made. Boxed, so `Result<_, Error>` stays small.
+    PaymentRefused(Box<PaymentRefused>),
     /// The user said no (`code` is `access_denied`), or the connection failed.
     Connect {
         /// What went wrong.
