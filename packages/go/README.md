@@ -4,7 +4,7 @@ Give an AI agent a wallet it can spend from, with limits it cannot break. Pay fo
 agents (x402), let your users connect their own wallets, or charge agents for your own API.
 
 ```sh
-go get github.com/m2moryne/Oryne/packages/go
+go get github.com/m2moryne/Oryne/packages/go@v0.1.0-beta.1
 ```
 
 Go 1.22 or later. **No dependencies** outside the standard library.

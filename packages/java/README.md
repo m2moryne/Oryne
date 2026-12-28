@@ -7,7 +7,7 @@ agents (x402), let your users connect their own wallets, or charge agents for yo
 <dependency>
   <groupId>org.oryne</groupId>
   <artifactId>oryne</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.0-beta.1</version>
 </dependency>
 ```
 

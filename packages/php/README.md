@@ -4,7 +4,7 @@ Give an AI agent a wallet it can spend from, with limits it cannot break. Pay fo
 agents (x402), let your users connect their own wallets, or charge agents for your own API.
 
 ```sh
-composer require oryne/oryne
+composer require oryne/oryne:0.1.0-beta.1
 ```
 
 PHP 8.1 or later with the `curl`, `json` and `sodium` extensions (all standard). **No Composer dependencies.**

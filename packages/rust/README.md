@@ -5,7 +5,7 @@ agents (x402), let your users connect their own wallets, or charge agents for yo
 
 ```toml
 [dependencies]
-oryne = "0.1"
+oryne = "0.1.0-beta.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
