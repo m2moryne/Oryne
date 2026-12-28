@@ -1,0 +1,29 @@
+# Publishes the Rust crate (packages/rust, "oryne" on crates.io). Run by hand from the Actions tab.
+#
+# Tests first, then `cargo publish`, using the repository secret CARGO_REGISTRY_TOKEN. Bump the
+# version in packages/rust/Cargo.toml first: crates.io refuses a version twice and never lets one be
+# replaced (it can be yanked). Once the crate exists, switch to trusted publishing on crates.io
+# (the crate's Settings, Trusted Publishing: this repository, workflow "rust-release.yml") and
+# delete the token secret.
+name: rust-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test
+      - run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
