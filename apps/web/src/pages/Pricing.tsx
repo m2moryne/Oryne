@@ -140,12 +140,12 @@ export default function Pricing() {
         </Container>
       </section>
 
-      <section className="tone-stellar py-20 md:py-28">
+      <section className="tone-white py-20 md:py-28">
         <Container>
           <h2 className="type-statement max-w-[14ch]">Free, always.</h2>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {free.map((item) => (
-              <div key={item.title} className="border-t border-line pt-5">
+              <div key={item.title} className="border-t-2 border-stellar pt-5">
                 <h3 className="font-medium">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
               </div>

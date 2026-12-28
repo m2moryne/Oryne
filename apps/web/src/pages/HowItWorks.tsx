@@ -244,7 +244,7 @@ export default function HowItWorks() {
         </div>
       </Band>
 
-      <Band tone="stellar" labelledBy="stories-title">
+      <Band tone="navy" labelledBy="stories-title">
         <Reveal>
           <h2 id="stories-title" className="type-statement max-w-[14ch]">
             Four ways people use it.
@@ -253,7 +253,7 @@ export default function HowItWorks() {
         <div className="mt-14 grid gap-4 lg:grid-cols-2">
           {stories.map((story, index) => (
             <Reveal key={story.who} delay={index * 80}>
-              <article className="flex h-full flex-col border border-line bg-white p-6 md:p-8">
+              <article className="tone-white flex h-full flex-col border-t-2 border-t-stellar bg-white p-6 md:p-8">
                 <div className="flex items-start justify-between gap-4 text-muted">
                   <Icon icon={story.icon} size={20} />
                   {story.soon && (
