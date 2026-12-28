@@ -1,0 +1,142 @@
+# The gate. Every push to master and every pull request runs all of the
+# product's checks, and the single job at the bottom, "ci-passed", is green only
+# if every one of them is. The server deploys a commit only after that job
+# passes (deploy/docker/autodeploy.sh), so a push that breaks a test never
+# reaches production.
+#
+# Adding a language or a package? Add its job here and list it under
+# ci-passed's "needs", or the gate won't wait for it.
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: TypeScript, API and web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build -w @oryne/web
+      # The SDKs must build the way they are published.
+      - run: npm run packages
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.10'
+            extras: dev
+          # The newest Python CrewAI supports, with every framework integration installed.
+          - python: '3.13'
+            extras: dev,langchain,openai-agents,crewai
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[${{ matrix.extras }}]"
+      - run: pytest
+
+  # The fixtures every non-Python SDK is checked against come from the Python
+  # reference. If someone changes the reference, they must regenerate them.
+  fixtures:
+    name: Shared test vectors are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e packages/python
+      - run: python packages/fixtures/generate.py
+        env:
+          PYTHONPATH: packages/python/src
+      - name: conformance.json matches the reference SDK
+        run: git diff --exit-code packages/fixtures/conformance.json
+
+  go:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.22', stable]
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+
+  ci-passed:
+    name: ci-passed
+    # Always runs, so a failed or skipped job is a red gate, never a missing one.
+    if: always()
+    needs: [node, python, fixtures, go]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
+
+  # A failed check on master emails the team, like Ardena's CI does. Set the
+  # repository secrets RESEND_API_KEY and NOTIFY_EMAIL; without them this does nothing.
+  notify:
+    name: Notify
+    needs: [ci-passed]
+    if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+    steps:
+      - name: Email the failure
+        if: env.RESEND_API_KEY != '' && env.NOTIFY_EMAIL != ''
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          curl -sf -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg from 'Oryne CI <noreply@oryne.org>' \
+              --arg to "$NOTIFY_EMAIL" \
+              --arg subject "[CI failed] master @ ${COMMIT_SHA:0:7}: not deployed" \
+              --arg html "<p><strong>Checks failed on master</strong>, so this commit was <strong>not deployed</strong>.</p><ul><li><strong>Commit:</strong> <code>${COMMIT_SHA:0:7}</code></li><li><strong>Pushed by:</strong> ${ACTOR}</li></ul><p><a href=\"${RUN_URL}\">View the run</a></p>" \
+              '{from: $from, to: [$to], subject: $subject, html: $html}')" || true
