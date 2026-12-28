@@ -13,7 +13,7 @@ const sequence = [
 
 export function AutonomousSystems() {
   return (
-    <Section id="autonomous-systems" labelledBy="autonomous-systems-title" tone="burgundy">
+    <Section id="autonomous-systems" labelledBy="autonomous-systems-title" tone="plum">
       <div className="grid gap-y-10 lg:grid-cols-12 lg:gap-x-8">
         <Reveal className="lg:col-span-7">
           <h2 id="autonomous-systems-title" className="type-statement max-w-[15ch]">

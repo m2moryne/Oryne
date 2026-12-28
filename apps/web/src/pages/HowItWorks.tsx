@@ -171,7 +171,7 @@ export default function HowItWorks() {
         </p>
       </Band>
 
-      <Band tone="charcoal" labelledBy="connect-title">
+      <Band tone="navy" labelledBy="connect-title">
         <div className="grid gap-y-14 lg:grid-cols-12 lg:gap-x-8">
           <Reveal className="lg:col-span-5">
             <h2 id="connect-title" className="type-statement max-w-[12ch]">
@@ -316,7 +316,7 @@ export default function HowItWorks() {
         </div>
       </Band>
 
-      <Band tone="burgundy" labelledBy="start-title">
+      <Band tone="plum" labelledBy="start-title">
         <div className="flex flex-col gap-y-10 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="start-title" className="type-statement max-w-[14ch]">
             Give your agent a wallet. Keep the keys to it.

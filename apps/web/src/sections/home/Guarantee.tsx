@@ -23,7 +23,7 @@ const contrast = [
 
 export function Guarantee() {
   return (
-    <Section id="guarantee" labelledBy="guarantee-title" tone="purple">
+    <Section id="guarantee" labelledBy="guarantee-title" tone="plum">
       <div className="grid gap-y-14 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-5">
           <Reveal>

@@ -17,7 +17,7 @@ export default function ComingSoon({ name }: { name: string }) {
       <Container className="grid flex-1 items-center gap-y-14 py-16 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-6">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-sm">
-            <span aria-hidden="true" className="size-2 rounded-full bg-burgundy" />
+            <span aria-hidden="true" className="size-2 bg-orange" />
             Coming soon
           </p>
           <h1 id="soon-title" className="type-statement mt-8 max-w-[14ch]">

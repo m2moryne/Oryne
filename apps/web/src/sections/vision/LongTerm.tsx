@@ -3,7 +3,7 @@ import { Section } from '../../components/Section'
 
 export function LongTerm() {
   return (
-    <Section id="long-term" labelledBy="long-term-title" tone="charcoal">
+    <Section id="long-term" labelledBy="long-term-title" tone="navy">
       <Reveal className="my-auto py-14">
         <h2 id="long-term-title" className="type-statement max-w-[17ch]">
           We are building for the economy after the interface.

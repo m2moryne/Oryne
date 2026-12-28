@@ -34,7 +34,7 @@ function Relation({ caption, from, to, note, established }: RelationProps) {
 
 export function Shift() {
   return (
-    <Section id="shift" labelledBy="shift-title" tone="charcoal">
+    <Section id="shift" labelledBy="shift-title" tone="navy">
       <Reveal>
         <h2 id="shift-title" className="type-statement max-w-[18ch]">
           Software is no longer only executing instructions.

@@ -9,7 +9,7 @@ export function Container({ children, className }: { children: ReactNode; classN
   )
 }
 
-export type Tone = 'cream' | 'white' | 'charcoal' | 'purple' | 'burgundy'
+export type Tone = 'cream' | 'white' | 'charcoal' | 'purple' | 'burgundy' | 'plum' | 'navy'
 
 type SectionProps = {
   children: ReactNode
@@ -21,15 +21,15 @@ type SectionProps = {
   className?: string
 }
 
-/** A full-viewport chapter. Children are laid out in a column inside the page grid. */
+/** A chapter of the page. Children are laid out in a column inside the page grid. */
 export function Section({ children, id, labelledBy, tone = 'cream', className }: SectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn('flex min-h-svh flex-col', `tone-${tone}`, className)}
+      className={cn(`tone-${tone}`, className)}
     >
-      <Container className="flex flex-1 flex-col py-20 md:py-24">{children}</Container>
+      <Container className="flex flex-col py-20 md:py-28">{children}</Container>
     </section>
   )
 }

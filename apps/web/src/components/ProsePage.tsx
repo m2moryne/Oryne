@@ -65,7 +65,7 @@ export function A({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
       href={href}
-      className="text-charcoal underline underline-offset-4 hover:text-burgundy"
+      className="text-charcoal underline underline-offset-4 hover:text-orange-deep"
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
     >
       {children}

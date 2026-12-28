@@ -29,7 +29,7 @@ export function Footer() {
         {/* Brand row: large logo with the tagline beside it */}
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Link to="/" aria-label="Oryne, home" className="block text-charcoal">
-            <Logo height="var(--footer-logo-h)" className="[--footer-logo-h:56px] md:[--footer-logo-h:112px]" />
+            <Logo height="32px" />
           </Link>
           <p className="max-w-sm text-sm leading-relaxed text-muted md:text-[0.95rem]">
             Wallets for AI agents, with limits enforced on Stellar. Infrastructure for autonomous commerce.

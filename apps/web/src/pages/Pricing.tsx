@@ -96,7 +96,7 @@ export default function Pricing() {
             {plans.map((plan) => (
               <article
                 key={plan.name}
-                className={cn('flex flex-col border p-7 md:p-8', plan.highlight ? 'tone-charcoal border-charcoal' : 'border-line')}
+                className={cn('flex flex-col border p-7 md:p-8', plan.highlight ? 'tone-navy border-navy' : 'border-line')}
               >
                 <h2 className="text-lg">{plan.name}</h2>
                 <p className="mt-6 flex items-baseline gap-2">

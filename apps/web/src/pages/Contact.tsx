@@ -24,7 +24,7 @@ export default function Contact() {
         </Container>
       </section>
 
-      <Section id="write" labelledBy="contact-form-title" tone="charcoal">
+      <Section id="write" labelledBy="contact-form-title" tone="navy">
         <div className="my-auto grid gap-y-12 lg:grid-cols-12 lg:gap-x-8">
           <Reveal className="lg:col-span-5">
             <h2 id="contact-form-title" className="type-statement max-w-[9ch]">

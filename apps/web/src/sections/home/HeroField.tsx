@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const INK = '32, 32, 32'
-const BURGUNDY = '110, 31, 42'
+const BURGUNDY = '227, 96, 11'
 const PURPLE = '67, 48, 90'
 
 /** Perspective distance, in multiples of the sphere's radius. */

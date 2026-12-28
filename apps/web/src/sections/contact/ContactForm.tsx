@@ -4,7 +4,7 @@ import { Button } from '../../components/Button'
 import { EMAIL } from '../../lib/social'
 
 const fieldClasses =
-  'mt-2 block w-full border-b border-line bg-transparent py-3 text-lg outline-none transition-[border-color,box-shadow] duration-300 ease-quiet hover:border-charcoal/60 focus:border-burgundy focus:shadow-[0_1px_0_0_var(--color-burgundy)]'
+  'mt-2 block w-full border-b border-line bg-transparent py-3 text-lg outline-none transition-[border-color,box-shadow] duration-300 ease-quiet hover:border-charcoal/60 focus:border-orange-deep focus:shadow-[0_1px_0_0_var(--color-orange-deep)]'
 
 type FieldProps = {
   label: string

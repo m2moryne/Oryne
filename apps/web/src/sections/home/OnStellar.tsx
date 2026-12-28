@@ -10,7 +10,7 @@ const facts = [
 
 export function OnStellar() {
   return (
-    <Section id="stellar" labelledBy="stellar-title" tone="charcoal">
+    <Section id="stellar" labelledBy="stellar-title" tone="navy">
       <Reveal>
         <h2 id="stellar-title" className="type-statement max-w-[12ch]">
           Settled on Stellar.

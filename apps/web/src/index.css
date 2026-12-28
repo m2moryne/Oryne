@@ -21,6 +21,11 @@
   /* Fixed in both themes: the darkest surface, and the light text that sits on it. */
   --color-ink: #141414;
   --color-paper: #ffffff;
+  /* Shared with the company site (oryne.org): its two dark sections and its orange call to action. */
+  --color-plum: #3b2352;
+  --color-navy: #0f1b30;
+  --color-orange: #fc771f;
+  --color-orange-deep: #e3600b;
 
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
@@ -46,8 +51,8 @@
 
 @layer base {
   :root {
-    /* Space the floating navigation takes at the top: its offset, height and a gap. */
-    --nav-h: 5.5rem;
+    /* Space the fixed navigation bar takes at the top. */
+    --nav-h: 4.5rem;
     --code-bg: #f6f4f0;
     --code-fg: #202020;
     --code-string: #6e1f2a;
@@ -70,8 +75,8 @@
   }
 
   ::selection {
-    background-color: var(--color-burgundy);
-    color: var(--color-cream);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   :focus-visible {
@@ -107,16 +112,18 @@ body,
   color: var(--color-charcoal);
   --tone-muted: color-mix(in srgb, var(--color-charcoal) 72%, transparent);
   --tone-line: var(--color-taupe);
-  --tone-accent: var(--color-burgundy);
+  --tone-accent: var(--color-orange-deep);
 }
 
 .tone-charcoal,
 .tone-purple,
-.tone-burgundy {
+.tone-burgundy,
+.tone-plum,
+.tone-navy {
   color: var(--color-cream);
   --tone-muted: color-mix(in srgb, var(--color-cream) 74%, transparent);
   --tone-line: color-mix(in srgb, var(--color-cream) 28%, transparent);
-  --tone-accent: var(--color-cream);
+  --tone-accent: var(--color-orange);
 }
 
 body,
@@ -135,29 +142,37 @@ body,
 .tone-burgundy {
   --tone-bg: var(--color-burgundy);
 }
+.tone-plum {
+  --tone-bg: var(--color-plum);
+}
+.tone-navy {
+  --tone-bg: var(--color-navy);
+}
 
 body,
 .tone-cream,
 .tone-white,
 .tone-charcoal,
 .tone-purple,
-.tone-burgundy {
+.tone-burgundy,
+.tone-plum,
+.tone-navy {
   background-color: var(--tone-bg);
 }
 
 /* Type scale */
 @utility type-display {
-  font-size: clamp(2.75rem, 7vw, 7rem);
-  line-height: 0.97;
-  letter-spacing: -0.045em;
-  font-weight: 400;
+  font-size: clamp(2.75rem, 7vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  font-weight: 600;
 }
 
 @utility type-statement {
-  font-size: clamp(2rem, 4.6vw, 4.5rem);
-  line-height: 1.03;
-  letter-spacing: -0.038em;
-  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
 }
 
 @utility type-lede {

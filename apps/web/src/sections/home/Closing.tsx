@@ -6,7 +6,7 @@ import { TextLink } from '../../components/TextLink'
 
 export function Closing() {
   return (
-    <Section id="start" labelledBy="start-title" tone="burgundy">
+    <Section id="start" labelledBy="start-title" tone="plum">
       <div className="my-auto grid gap-y-12 lg:grid-cols-12 lg:gap-x-8">
         <Reveal className="lg:col-span-8">
           <h2 id="start-title" className="type-statement max-w-[14ch]">
@@ -18,7 +18,7 @@ export function Closing() {
             {'Create a wallet on Stellar testnet: connect an agent, set its mandate, watch it pay, approve what it asks for.'}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-            <Button to="/app/agents?connect=1" variant="light" icon={ArrowRight}>
+            <Button to="/app/agents?connect=1" variant="accent" icon={ArrowRight}>
               Try the dashboard
             </Button>
             <TextLink to="/contact" className="type-label">

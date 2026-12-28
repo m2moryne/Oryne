@@ -212,7 +212,7 @@ export default function Product() {
         </ul>
       </Band>
 
-      <Band tone="charcoal" labelledBy="architecture-title">
+      <Band tone="navy" labelledBy="architecture-title">
         <div className="grid gap-y-14 lg:grid-cols-12 lg:gap-x-8">
           <Reveal className="lg:col-span-5">
             <h2 id="architecture-title" className="type-statement max-w-[12ch]">

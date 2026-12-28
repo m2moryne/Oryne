@@ -11,9 +11,8 @@ import { Wordmark } from './Wordmark'
 /** Opens the dashboard with the connect-agent flow ready; signs the visitor in first if needed. */
 const CONNECT_PATH = '/app/agents?connect=1'
 
-/** Frosted white glass that reads over both light and dark sections. */
-const glass =
-  'border border-charcoal/10 bg-white/70 shadow-[0_8px_32px_-12px_rgba(32,32,32,0.25)] backdrop-blur-xl backdrop-saturate-150'
+/** Flat white bar with a hairline underneath, as on oryne.org. */
+const bar = 'border-b border-charcoal/12 bg-white'
 
 /**
  * One way in, two places to land. Both sign in the same way; the choice is
@@ -53,7 +52,7 @@ function SignInMenu() {
         aria-expanded={open}
         aria-controls="sign-in-menu"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm text-charcoal/65 transition-colors hover:text-charcoal"
+        className="inline-flex items-center gap-1 px-3 py-2 text-sm text-charcoal/70 transition-colors hover:text-charcoal"
       >
         Sign in
         <Icon icon={ChevronDown} size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
@@ -63,7 +62,7 @@ function SignInMenu() {
           id="sign-in-menu"
           role="menu"
           aria-label="Sign in as"
-          className="absolute right-0 top-full mt-3 w-72 rounded-2xl border border-charcoal/10 bg-white p-2 shadow-[0_16px_40px_-16px_rgba(32,32,32,0.35)]"
+          className="absolute right-0 top-full mt-3 w-72 border border-charcoal/15 bg-white p-2 shadow-[0_16px_40px_-16px_rgba(32,32,32,0.35)]"
         >
           {signInOptions.map((option) => (
             <Link
@@ -71,7 +70,7 @@ function SignInMenu() {
               to={option.to}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-4 py-3 transition-colors hover:bg-charcoal/[0.05] focus-visible:bg-charcoal/[0.05]"
+              className="block px-4 py-3 transition-colors hover:bg-charcoal/[0.05] focus-visible:bg-charcoal/[0.05]"
             >
               <span className="block text-sm font-medium text-charcoal">{option.title}</span>
               <span className="mt-0.5 block text-xs leading-relaxed text-muted">{option.text}</span>
@@ -120,22 +119,20 @@ export function Navigation() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 md:top-4 md:px-6">
-        {/* Solid while the mobile menu is open, so the bar reads over it. */}
+      <header className="fixed inset-x-0 top-0 z-50">
         <div
           className={cn(
-            'pointer-events-auto mx-auto max-w-5xl rounded-full text-charcoal transition-colors duration-300 [--tone-accent:var(--color-burgundy)]',
-            glass,
-            scrolled && 'bg-white/85',
-            open && 'bg-white',
+            'text-charcoal transition-shadow duration-300 [--tone-accent:var(--color-orange-deep)]',
+            bar,
+            scrolled && 'shadow-[0_8px_24px_-16px_rgba(32,32,32,0.3)]',
           )}
         >
-          <div className="flex h-14 items-center gap-4 pl-6 pr-2">
+          <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-6 px-6 md:px-10 lg:px-16">
             <Link to="/" onClick={close} aria-label="Oryne, home" className="shrink-0 text-[0.9375rem]">
               <Wordmark />
             </Link>
 
-            <nav aria-label="Primary" className="mx-auto hidden items-center gap-1 lg:flex">
+            <nav aria-label="Primary" className="ml-auto hidden items-center gap-7 lg:flex">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.to}
@@ -143,8 +140,10 @@ export function Navigation() {
                   end
                   className={({ isActive }) =>
                     cn(
-                      'rounded-full px-4 py-2 text-sm transition-colors duration-200',
-                      isActive ? 'bg-charcoal/[0.07] text-charcoal' : 'text-charcoal/65 hover:text-charcoal',
+                      'border-b py-1.5 text-[0.9rem] transition-colors duration-200',
+                      isActive
+                        ? 'border-charcoal text-charcoal'
+                        : 'border-transparent text-charcoal/70 hover:text-charcoal',
                     )
                   }
                 >
@@ -157,7 +156,7 @@ export function Navigation() {
               {signedIn ? (
                 <Link
                   to="/app"
-                  className="rounded-full px-4 py-2 text-sm text-charcoal/65 transition-colors hover:text-charcoal max-lg:hidden"
+                  className="px-3 py-2 text-sm text-charcoal/70 transition-colors hover:text-charcoal max-lg:hidden"
                 >
                   Dashboard
                 </Link>
@@ -169,7 +168,7 @@ export function Navigation() {
               </Button>
               <button
                 type="button"
-                className="flex size-10 items-center justify-center rounded-full hover:bg-charcoal/[0.06] lg:hidden"
+                className="flex h-10 items-center justify-center border border-charcoal px-3 hover:bg-charcoal/[0.06] lg:hidden"
                 aria-label={open ? 'Close menu' : 'Open menu'}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
@@ -184,7 +183,7 @@ export function Navigation() {
 
       {/* Full-screen menu below the floating bar; the page behind it doesn't scroll. */}
       {open && (
-        <div id="mobile-menu" className="tone-charcoal fixed inset-0 z-40 overflow-y-auto pt-20 md:pt-24 lg:hidden">
+        <div id="mobile-menu" className="tone-navy fixed inset-0 z-40 overflow-y-auto pt-[4.5rem] lg:hidden">
           <div className="flex min-h-full flex-col px-6 pb-10 pt-4 md:px-10">
             <nav aria-label="Mobile">
               <ul>
@@ -195,7 +194,7 @@ export function Navigation() {
                       end
                       onClick={close}
                       className={({ isActive }) =>
-                        cn('block py-5 text-3xl tracking-[-0.03em]', isActive ? 'text-cream' : 'text-cream/60')
+                        cn('block py-5 text-3xl font-semibold tracking-[-0.035em]', isActive ? 'text-cream' : 'text-cream/55')
                       }
                     >
                       {link.label}
@@ -205,7 +204,7 @@ export function Navigation() {
               </ul>
             </nav>
             <div className="mt-auto grid gap-3 pt-10" onClick={close}>
-              <Button to={CONNECT_PATH} variant="light" className="w-full">
+              <Button to={CONNECT_PATH} variant="accent" className="w-full">
                 Connect agent
               </Button>
               {signedIn ? (
