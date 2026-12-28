@@ -206,7 +206,7 @@ final class ConformanceTest extends TestCase
                     Connect::parseConnectCallback($cb['url'], $cb['state']);
                     $this->fail('expected ' . $cb['error']);
                 } catch (ConnectException $e) {
-                    $this->assertSame($cb['error'], $e->code);
+                    $this->assertSame($cb['error'], $e->errorCode);
                 }
             }
         }

@@ -77,7 +77,7 @@ try {
     $connected = Connect::completeConnection($callbackUrl, $c['state'], $c['secret']);
     $response = $connected->get('https://paid.example.com/data');
 } catch (ConnectException $e) {
-    // $e->code === 'access_denied' if they said no
+    // $e->errorCode === 'access_denied' if they said no
 }
 ```
 
