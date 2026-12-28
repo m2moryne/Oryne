@@ -7,7 +7,7 @@ import { Container } from './Section'
 import { SocialIcon } from './SocialIcon'
 import { Logo } from './Logo'
 
-const linkClasses = 'text-muted transition-colors duration-300 ease-quiet hover:text-charcoal'
+const linkClasses = 'text-muted transition-colors duration-300 ease-quiet hover:text-stellar'
 const iconClasses = `${linkClasses} -m-2 block p-2`
 
 function FooterLink({ label, to, href }: { label: string; to?: string; href?: string }) {
@@ -24,11 +24,11 @@ function FooterLink({ label, to, href }: { label: string; to?: string; href?: st
 
 export function Footer() {
   return (
-    <footer className="tone-white border-t border-line">
+    <footer className="tone-navy">
       <Container className="pb-8 pt-12 md:pt-16">
         {/* Brand row: large logo with the tagline beside it */}
         <div className="flex flex-wrap items-center justify-between gap-6">
-          <Link to="/" aria-label="Oryne, home" className="block text-charcoal">
+          <Link to="/" aria-label="Oryne, home" className="block text-cream">
             <Logo height="32px" />
           </Link>
           <p className="max-w-sm text-sm leading-relaxed text-muted md:text-[0.95rem]">
