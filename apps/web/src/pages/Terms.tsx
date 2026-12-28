@@ -48,7 +48,7 @@ export default function Terms() {
           body: (
             <Bullets
               items={[
-                'Your wallet is a contract on Stellar owned by your passkey or Freighter account. You are responsible for keeping them safe. We can’t recover a wallet if you lose the key that owns it.',
+                'Your wallet is a contract on Stellar owned by your passkey or Varial account. You are responsible for keeping them safe. We can’t recover a wallet if you lose the key that owns it.',
                 'You choose the agents you trust and their limits. Payments your agents make within those limits are yours.',
                 'Keep agent keys and API keys secret. If one leaks, remove the agent or revoke the key in the dashboard.',
                 'Payments on Stellar are final. We can’t reverse them.',

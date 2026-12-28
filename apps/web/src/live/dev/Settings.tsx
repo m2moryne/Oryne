@@ -5,7 +5,7 @@ import { api, isAccount } from '../api'
 import { useLive } from '../LiveContext'
 import { Value } from './shared'
 
-const providerLabel: Record<string, string> = { google: 'Google', github: 'GitHub', freighter: 'Freighter', dev: 'Test user' }
+const providerLabel: Record<string, string> = { google: 'Google', github: 'GitHub', freighter: 'Varial', dev: 'Test user' }
 
 /** The signed-in account and its sessions. */
 export default function Settings() {

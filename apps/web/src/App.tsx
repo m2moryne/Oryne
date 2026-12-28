@@ -85,7 +85,7 @@ export default function App() {
         {/* One sign-in, at /app. */}
         <Route path="/login" element={<Navigate to="/app" replace />} />
 
-        {/* The real dashboard: Stellar testnet, signed with Freighter. */}
+        {/* The real dashboard: Stellar testnet, signed with Varial. */}
         <Route path="/app" element={<LiveLayout />}>
           <Route index element={<LiveOverview />} />
           <Route path="agents" element={<LiveAgents />} />

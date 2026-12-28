@@ -60,7 +60,7 @@ export default function LiveOverview() {
           </dl>
           <p className="mt-5 border-t border-taupe/40 pt-4 text-sm leading-relaxed text-muted">
             {live.member ? 'Only the owner' : 'Only you'} can change agents&rsquo; limits or move money out
-            {wallet.owner_kind === 'passkey' ? `, with ${live.member ? 'their' : 'your'} passkey` : `, with ${live.member ? 'their' : 'your'} Freighter account`}.
+            {wallet.owner_kind === 'passkey' ? `, with ${live.member ? 'their' : 'your'} passkey` : `, with ${live.member ? 'their' : 'your'} Varial account`}.
             Agents can only send USDC inside their mandates; the contract refuses anything else.
           </p>
         </Panel>

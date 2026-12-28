@@ -22,7 +22,7 @@ export default function Privacy() {
                 items={[
                   <>
                     <strong className="font-medium">Account details:</strong> your email address, or your Stellar address
-                    if you sign in with Freighter. If you sign in with Google or GitHub, also the name and profile picture
+                    if you sign in with Varial. If you sign in with Google or GitHub, also the name and profile picture
                     they share.
                   </>,
                   <>

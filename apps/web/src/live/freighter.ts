@@ -7,7 +7,7 @@ import {
 import { api, type Intent, type Session } from './api'
 
 /**
- * Freighter is the owner's wallet in this first version: it signs the
+ * Varial is the owner's wallet in this first version: it signs the
  * sign-in message and every owner transaction. Keys never leave it.
  */
 
@@ -22,11 +22,11 @@ const failIf = (error: unknown, fallback: string) => {
 export async function connectFreighter(): Promise<string> {
   const connected = await isConnected()
   if (!connected.isConnected) {
-    throw new WalletError('Freighter is not installed. Add it from freighter.app, then reload this page.')
+    throw new WalletError('Varial (formerly Freighter) is not installed. Install the Varial extension, then reload this page.')
   }
   const access = await requestAccess()
-  failIf(access.error, 'Freighter did not share an account')
-  if (!access.address) throw new WalletError('Freighter did not share an account')
+  failIf(access.error, 'Varial did not share an account')
+  if (!access.address) throw new WalletError('Varial did not share an account')
   return access.address
 }
 
@@ -37,10 +37,10 @@ const toBase64 = (value: unknown): string => {
     value.forEach((byte) => (binary += String.fromCharCode(byte)))
     return btoa(binary)
   }
-  throw new WalletError('Freighter returned no signature')
+  throw new WalletError('Varial returned no signature')
 }
 
-/** Sign in: Freighter signs a one-time message (SEP-53); the API returns a session. */
+/** Sign in: Varial signs a one-time message (SEP-53); the API returns a session. */
 export async function signIn(networkPassphrase: string): Promise<Session> {
   const address = await connectFreighter()
   const challenge = await api<{ nonce: string; message: string }>('/v1/auth/challenge', { body: { address } })
@@ -51,7 +51,7 @@ export async function signIn(networkPassphrase: string): Promise<Session> {
   })
 }
 
-/** Has Freighter sign an intent's transaction, then hands it back to the API to submit. */
+/** Has Varial sign an intent's transaction, then hands it back to the API to submit. */
 export async function signAndSubmit(intent: Intent, session: Session) {
   if (intent.mode !== 'envelope') throw new WalletError('This wallet is owned by a passkey')
   const signed = await signTransaction(intent.xdr, {

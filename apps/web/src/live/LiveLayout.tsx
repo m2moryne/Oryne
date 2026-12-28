@@ -132,7 +132,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <p className="text-xs text-cream/60">
               {live.member
                 ? `${live.member.role[0].toUpperCase()}${live.member.role.slice(1)} · team account`
-                : `Owner · ${live.wallet?.owner_kind === 'passkey' ? 'passkey' : 'Freighter'}`}
+                : `Owner · ${live.wallet?.owner_kind === 'passkey' ? 'passkey' : 'Varial'}`}
             </p>
             <p className="truncate text-xs">
               {live.member?.email ?? live.user?.email ?? live.user?.name ?? (live.session ? shortKey(live.session.address, 6, 6) : '')}
@@ -310,7 +310,7 @@ function Gate() {
             </button>
             <button type="button" className={providerButton} onClick={run('freighter', live.signIn)} disabled={!!busy}>
               <Icon icon={Wallet} size={18} />
-              {busy === 'freighter' ? 'Waiting for Freighter…' : 'Continue with Freighter'}
+              {busy === 'freighter' ? 'Waiting for Varial…' : 'Continue with Varial'}
             </button>
             {auth?.dev && (
               <button
@@ -483,7 +483,7 @@ function ShellSkeleton({ console }: { console: boolean }) {
   )
 }
 
-/** The real dashboard: Stellar testnet, Freighter as the owner's wallet. */
+/** The real dashboard: Stellar testnet, Varial as the owner's wallet. */
 export function LiveLayout() {
   return (
     <LiveProvider>

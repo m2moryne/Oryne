@@ -252,7 +252,7 @@ function Withdraw({ onDone }: { onDone: () => Promise<void> }) {
       )}
       <Field
         label={`Amount, ${unit}`}
-        hint={passkey ? undefined : xlm ? 'Sent to your Freighter account.' : 'Sent to your Freighter account. It needs a USDC trustline.'}
+        hint={passkey ? undefined : xlm ? 'Sent to your Varial account.' : 'Sent to your Varial account. It needs a USDC trustline.'}
       >
         {(id) => <input id={id} value={amount} inputMode="decimal" onChange={(event) => setAmount(event.target.value)} className={`${inputClasses} py-2`} />}
       </Field>
@@ -292,7 +292,7 @@ function Withdraw({ onDone }: { onDone: () => Promise<void> }) {
       <ErrorNote error={withdraw.error} />
       <p className="mt-5 border-t border-taupe/40 pt-4 text-xs leading-relaxed text-muted">
         {live.member ? 'Only the owner' : 'Only you'} can withdraw, with {live.member ? 'their' : 'your'}{' '}
-        {passkey ? 'passkey' : 'Freighter signature'}. Agents can’t move money out.
+        {passkey ? 'passkey' : 'Varial signature'}. Agents can’t move money out.
       </p>
     </Panel>
   )

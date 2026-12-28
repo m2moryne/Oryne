@@ -20,11 +20,11 @@ export default function Security() {
             <>
               <p>
                 Each account has its own wallet contract on Stellar. It holds the USDC and is owned by your passkey or
-                your Freighter account. Only that owner can add or remove agents, change their limits, approve a payment
+                your Varial account. Only that owner can add or remove agents, change their limits, approve a payment
                 beyond a mandate or withdraw.
               </p>
               <p>
-                Oryne prepares those changes, but they only take effect once your passkey or Freighter signs them. We
+                Oryne prepares those changes, but they only take effect once your passkey or Varial signs them. We
                 never hold the owner key, so we can’t sign for you.
               </p>
             </>

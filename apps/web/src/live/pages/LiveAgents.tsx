@@ -15,7 +15,7 @@ const kinds = ['Research', 'Shopping', 'Travel', 'Operations', 'Other']
 
 /**
  * Connecting an agent: its key is generated here, in the browser. The public
- * key goes on-chain with the mandate (signed by Freighter); the secret is
+ * key goes on-chain with the mandate (signed by Varial); the secret is
  * shown once, for the owner to give to the agent, and never sent anywhere.
  */
 function ConnectDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

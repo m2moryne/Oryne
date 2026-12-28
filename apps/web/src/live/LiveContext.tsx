@@ -73,7 +73,7 @@ type Live = {
   /** Switches the account between the two. Owner only. */
   setKind: (kind: AccountKind) => Promise<void>
   refresh: () => Promise<void>
-  /** Builds an intent with `create`, has Freighter or the passkey sign it, submits it, refreshes. Returns the tx hash. */
+  /** Builds an intent with `create`, has Varial or the passkey sign it, submits it, refreshes. Returns the tx hash. */
   sign: (create: (token: string) => Promise<Intent>) => Promise<string>
   token: string
 }
@@ -227,7 +227,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       },
       async createWallet(name: string, chosen?: AccountKind) {
         if (!session) return
-        // Freighter accounts own their wallet directly; everyone else with a new passkey.
+        // Varial accounts own their wallet directly; everyone else with a new passkey.
         const passkey = isAccount(session.address)
           ? undefined
           : await createPasskey({

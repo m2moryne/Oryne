@@ -216,7 +216,7 @@ export default function LiveWallet() {
               </tbody>
             </table>
             <p className="border-t border-taupe/40 px-5 py-4 text-sm leading-relaxed text-muted md:px-6">
-              The contract enforces this, not Oryne. Your changes need {passkey ? 'your passkey' : 'your Freighter signature'}
+              The contract enforces this, not Oryne. Your changes need {passkey ? 'your passkey' : 'your Varial signature'}
               , and nobody else, including Oryne, can make them.
             </p>
           </Panel>

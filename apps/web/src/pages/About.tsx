@@ -57,7 +57,7 @@ export default function About() {
               items={[
                 <>
                   <strong className="font-medium">Your keys, your money.</strong> The wallet is owned by your passkey or
-                  Freighter account. Oryne can’t move your funds or change your agents’ limits.
+                  Varial account. Oryne can’t move your funds or change your agents’ limits.
                 </>,
                 <>
                   <strong className="font-medium">Rules in code, not policy.</strong> Mandates are enforced by the

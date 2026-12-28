@@ -176,7 +176,7 @@ export default function Team() {
         <Panel title="Why only the owner changes the wallet">
           <p className="text-sm leading-relaxed text-muted">
             Changes to the wallet, such as adding an agent, raising a budget, approving a payment or withdrawing, are signed
-            with the owner’s passkey or Freighter account. That key never leaves the owner, so no teammate, and not Oryne
+            with the owner’s passkey or Varial account. That key never leaves the owner, so no teammate, and not Oryne
             either, can move money or change the rules on their behalf.
           </p>
         </Panel>

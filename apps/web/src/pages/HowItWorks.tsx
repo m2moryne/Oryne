@@ -36,7 +36,7 @@ const pieces: Array<{ icon: LucideIcon; title: string; body: string }> = [
 const connectSteps = [
   ['Name it and set its limits', 'For example: “Research bot”, at most 1 dollar per payment and 20 dollars every 30 days.'],
   ['A key is made in your browser', 'A brand-new key just for this agent. It’s created on your device; Oryne’s servers never see the secret part.'],
-  ['You approve it', 'With your fingerprint, face or Freighter. Your wallet now trusts this key, within these limits. We pay the network fee.'],
+  ['You approve it', 'With your fingerprint, face or Varial. Your wallet now trusts this key, within these limits. We pay the network fee.'],
   ['You copy the key, once', 'The dashboard shows it ready to paste: settings for Claude and other AI apps, a code snippet for developers, or the key on its own.'],
   ['You give it to your agent', 'That’s the whole “connection”. The agent doesn’t need to be built with Oryne; it just needs the key and our small tool that uses it.'],
 ]
@@ -296,7 +296,7 @@ export default function HowItWorks() {
             <div className="bg-white p-6">
               <p className="type-label text-muted">Works now</p>
               <ul className="mt-5 space-y-2.5 text-sm leading-relaxed">
-                <li>Wallets, signed in with Google, GitHub, email or Freighter</li>
+                <li>Wallets, signed in with Google, GitHub, email or Varial</li>
                 <li>Connecting agents with their limits</li>
                 <li>Paying, and refusing what’s over the limit</li>
                 <li>Approvals, pausing agents, every payment on record</li>

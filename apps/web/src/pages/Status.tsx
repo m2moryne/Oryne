@@ -88,10 +88,10 @@ async function runChecks(): Promise<Check[]> {
   const auth = info?.auth
   const signIn: Check = {
     name: 'Sign-in',
-    what: 'Email codes, Google, GitHub, passkeys and Freighter.',
+    what: 'Email codes, Google, GitHub, passkeys and Varial.',
     state: info ? 'up' : 'down',
     detail: auth
-      ? ['Freighter', 'passkeys', auth.email && 'email codes', auth.google && 'Google', auth.github && 'GitHub'].filter(Boolean).join(', ')
+      ? ['Varial', 'passkeys', auth.email && 'email codes', auth.google && 'Google', auth.github && 'GitHub'].filter(Boolean).join(', ')
       : 'Down while the API is down',
   }
 

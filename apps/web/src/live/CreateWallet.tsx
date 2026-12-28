@@ -257,7 +257,7 @@ export function CreateWallet() {
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {passkeyOwner
           ? 'Your device will create a passkey that owns this wallet. You use it to approve changes; the key never leaves your device.'
-          : 'Oryne deploys a wallet contract on Stellar owned by your Freighter account.'}{' '}
+          : 'Oryne deploys a wallet contract on Stellar owned by your Varial account.'}{' '}
         {MODE === 'live'
           ? 'It’s a separate wallet from your test one, with its own address on Stellar mainnet.'
           : 'Oryne pays the network fee.'}

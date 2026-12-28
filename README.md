@@ -26,6 +26,7 @@ approve.
 - [Use it](#use-it): give your AI a wallet · build an agent · get paid by agents
 - [Architecture](#architecture)
 - [Why Stellar](#why-stellar)
+- [How Oryne differs](#how-oryne-differs)
 - [What's real today](#whats-real-today)
 - [Repository layout](#repository-layout)
 - [Running it locally](#running-it-locally)
@@ -270,6 +271,43 @@ agent secrets or owner keys.
 | **x402 on Stellar** | An open agent-payment protocol, already live on mainnet |
 | **Soroban smart accounts** | Custom `__check_auth` makes policy-enforcing wallets possible |
 | **Anchors** | Cash in and out in local currency, including mobile money |
+
+---
+
+## How Oryne differs
+
+Stellar already has most of the pieces of agent payments. Oryne is the part that sits between them
+and the person who owns the money. Here is how it relates to each.
+
+| | What it is | How Oryne relates |
+|---|---|---|
+| **[x402 on Stellar](https://developers.stellar.org/docs/build/agentic-payments/x402)** | An open protocol: a service answers `402` with a price, the client pays and retries | Oryne speaks it. It is not a competing protocol; any x402 service works with an Oryne agent |
+| **Facilitators** ([Coinbase](https://developers.stellar.org/docs/build/agentic-payments/x402), [OpenZeppelin Relayer plugin](https://docs.openzeppelin.com/relayer/guides/stellar-x402-facilitator-guide)) | Verify and settle x402 payments, often sponsoring fees | They settle payments but know nothing about the buyer's limits. Oryne runs its own facilitator for its wallets, so the buyer's contract is checked and fees are sponsored |
+| **[OpenZeppelin smart accounts](https://stellar.org/x402)** | Audited Soroban contracts with policies for spending caps, multisig and scoped permissions | A building block, and audited, which Oryne's contract is not yet. Oryne is a finished product on the same idea: owner, agents, mandate, dashboard and approvals |
+| **Agent-card style projects** (for example [402md/agentcard](https://github.com/402md/agentcard)) | A smart account with a spending limit and a per-transaction cap, then the agent pays through a facilitator | Oryne's mandate adds an allowed-payee list, an expiry date, pause, and **approve once** (below), plus the surrounding tooling |
+| **Hot-key agents and custodial agent wallets** | The agent holds a funded key, or a provider holds the money and keeps the limits in its database | The money stays in a wallet the owner controls, and the limits are enforced by the Stellar network itself, so they hold even if the agent is hijacked or Oryne's servers are breached |
+
+### What Oryne adds on top
+
+- **Refusal is a conversation, not a dead end.** When a payment is over the mandate, the agent can
+  ask. The owner approves from the dashboard with a passkey, which signs a one-time allowance for
+  exactly that payee and amount.
+- **No seed phrase for the owner.** Wallets can be owned by a device passkey, so a person who has
+  never used crypto can hold one. Freighter (now Varial) works too.
+- **Built for people who don't write code.** Connecting Claude, Cursor or any MCP app is a paste of
+  settings from the dashboard, with a budget and per-payment cap set in plain numbers.
+- **One product for both sides.** The agent SDK (TypeScript and Python), the MCP server and the
+  merchant kit for charging agents share one account, with logs, webhooks, usage, teams and an
+  AI debugger for failed payments.
+- **A record finance can read.** Every payment is a Stellar transaction tied to the agent and the
+  mandate that allowed it.
+
+### What Oryne does not claim
+
+- The contract is **not audited yet**; audited alternatives exist. That is the main thing to fix
+  before it holds meaningful money.
+- It is one implementation of the idea, not a standard. Other wallets can enforce the same rules;
+  Oryne's bet is on the product around the rules.
 
 ---
 

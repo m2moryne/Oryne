@@ -1,6 +1,6 @@
 /**
  * Client for the Oryne API (services/api). The session token from signing
- * in with Freighter is kept in localStorage so a reload stays signed in.
+ * in with Varial is kept in localStorage so a reload stays signed in.
  */
 
 /** Test mode's API (Stellar testnet). VITE_ORYNE_API_URL wins; otherwise deployed builds use the hosted one and `npm run dev:web` a local one. */
@@ -315,7 +315,7 @@ export type TeamMember = {
 
 export type User = { provider: string; email?: string | null; name?: string | null; avatar?: string | null }
 
-/** Freighter users are their G… address; others are "google:…" / "github:…". */
+/** Varial users are their G… address; others are "google:…" / "github:…". */
 export const isAccount = (subject: string) => /^G[A-Z2-7]{55}$/.test(subject)
 
 /** Starts Google or GitHub sign-in; it comes back to `next` (the page it started from). */
