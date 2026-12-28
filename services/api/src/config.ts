@@ -108,6 +108,9 @@ function secret(name: string) {
  * and hosts without a scheme (https is assumed). The dashboard (WEB_URL) and
  * the admin site (ADMIN_URL) are always allowed.
  */
+/** The docs site talks to the public OryneAI assistant, so its origin is always allowed. */
+const DOCS_ORIGIN = 'https://docs.oryne.org'
+
 function corsOrigins(list: string, ...alwaysAllowed: Array<string | undefined>) {
   const origins = [...list.split(/[\s,]+/), ...alwaysAllowed.map((url) => url ?? '')]
     .map((entry) => entry.replace(/^['"]|['"]$/g, '').trim())
@@ -138,6 +141,7 @@ export function loadConfig(): Config {
       [env('CORS_ORIGINS'), env('CORS_ORIGIN')].filter(Boolean).join(',') || 'http://localhost:5173',
       env('WEB_URL'),
       env('ADMIN_URL'),
+      DOCS_ORIGIN,
     ),
     publicUrl: env('PUBLIC_URL') ?? `http://localhost:${port}`,
     sponsorSecret: secret('SPONSOR_SECRET'),
