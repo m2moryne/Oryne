@@ -117,16 +117,17 @@ function Band({
   labelledBy,
   children,
   className,
+  compact,
 }: {
+  compact?: boolean
   tone?: Tone
   labelledBy: string
   children: ReactNode
   className?: string
 }) {
   return (
-    // Each chapter fills the screen on its own, its content centred in it.
-    <section aria-labelledby={labelledBy} className={cn('flex min-h-svh flex-col', `tone-${tone}`)}>
-      <Container className={cn('flex flex-1 flex-col justify-center py-20 md:py-24', className)}>{children}</Container>
+    <section aria-labelledby={labelledBy} className={cn(`tone-${tone}`)}>
+      <Container className={cn('flex flex-col', compact ? 'py-12 md:py-14' : 'py-20 md:py-28', className)}>{children}</Container>
     </section>
   )
 }
@@ -243,7 +244,7 @@ export default function HowItWorks() {
         </div>
       </Band>
 
-      <Band tone="cream" labelledBy="stories-title">
+      <Band tone="stellar" labelledBy="stories-title">
         <Reveal>
           <h2 id="stories-title" className="type-statement max-w-[14ch]">
             Four ways people use it.
@@ -316,13 +317,13 @@ export default function HowItWorks() {
         </div>
       </Band>
 
-      <Band tone="plum" labelledBy="start-title">
+      <Band tone="plum" compact labelledBy="start-title">
         <div className="flex flex-col gap-y-10 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="start-title" className="type-statement max-w-[14ch]">
             Give your agent a wallet. Keep the keys to it.
           </h2>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-            <Button to="/app" variant="light" icon={ArrowRight}>
+            <Button to="/app" variant="accent" icon={ArrowRight}>
               Open the dashboard
             </Button>
             <TextLink to="/contact" className="type-label">
