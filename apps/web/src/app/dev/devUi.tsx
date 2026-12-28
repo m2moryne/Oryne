@@ -56,8 +56,10 @@ export function CodeBlock({
   label?: string
 }) {
   const languages = samples ? Object.keys(samples) : []
-  const [language, setLanguage] = useState(languages[0])
-  const text = samples ? samples[language] : (code ?? '')
+  const [chosen, setLanguage] = useState(languages[0])
+  // The tab you picked may not exist if this block is reused for other samples (another docs page).
+  const language = chosen !== undefined && languages.includes(chosen) ? chosen : languages[0]
+  const text = (samples ? samples[language] : code) ?? ''
 
   return (
     <div className="border border-code-fg/10 bg-code text-code-fg">

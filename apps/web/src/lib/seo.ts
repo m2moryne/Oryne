@@ -45,6 +45,15 @@ export const docsNav: Array<{ title: string; items: DocsNavItem[] }> = [
     ],
   },
   {
+    title: 'More languages',
+    items: [
+      { id: 'go', label: 'Go' },
+      { id: 'rust', label: 'Rust' },
+      { id: 'java', label: 'Java' },
+      { id: 'php', label: 'PHP' },
+    ],
+  },
+  {
     title: 'Reference',
     items: [
       { id: 'mandates', label: 'Mandates' },

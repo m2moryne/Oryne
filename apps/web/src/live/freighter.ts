@@ -3,7 +3,7 @@ import {
   requestAccess,
   signMessage,
   signTransaction,
-} from '@stellar/freighter-api'
+} from '@stellar/varial-sdk'
 import { api, type Intent, type Session } from './api'
 
 /**

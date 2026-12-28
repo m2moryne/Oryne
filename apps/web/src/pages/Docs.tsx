@@ -184,6 +184,15 @@ const pages: Record<string, () => ReactNode> = {
                 [<>Let Claude, Cursor or any MCP client pay</>, <a href="/docs/mcp" className="font-mono underline underline-offset-4">@oryne/mcp</a>],
                 [<>Charge agents for your API</>, <a href="/docs/merchant" className="font-mono underline underline-offset-4">@oryne/merchant</a>],
                 [<>Build your own client on the contract</>, <a href="/docs/core" className="font-mono underline underline-offset-4">@oryne/core</a>],
+                [
+                  <>Use Go, Rust, Java or PHP</>,
+                  <>
+                    <a href="/docs/go" className="underline underline-offset-4">Go</a> ·{' '}
+                    <a href="/docs/rust" className="underline underline-offset-4">Rust</a> ·{' '}
+                    <a href="/docs/java" className="underline underline-offset-4">Java</a> ·{' '}
+                    <a href="/docs/php" className="underline underline-offset-4">PHP</a>
+                  </>,
+                ],
               ]}
             />
     </>
@@ -863,6 +872,282 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
           />
     </>
   ),
+  go: () => (
+    <>
+      <Anchor id="go" level={2} page>
+        Go
+      </Anchor>
+      <P>
+        The same agent, Connect and paywall features as the TypeScript and Python packages, for Go 1.22 or later. No
+        dependencies outside the standard library. In beta: a tagged pre-release that a plain <C>go get</C> never picks
+        by accident.
+      </P>
+      <Code code="go get github.com/m2moryne/Oryne/packages/go@v0.1.0-beta.1" />
+
+      <Anchor id="go-pay" level={3}>
+        Pay from an agent
+      </Anchor>
+      <Code
+        code={`agent, err := oryne.NewAgent(oryne.Options{Secret: os.Getenv("ORYNE_AGENT_SECRET")})
+if err != nil { log.Fatal(err) }
+
+// Like http.Get. A 402 is paid from the wallet, inside the mandate, and retried.
+res, err := agent.Get(ctx, "https://demo.oryne.org/quote")
+var refused *oryne.PaymentRefusedError
+if errors.As(err, &refused) {
+    fmt.Println("not paid:", refused.Reason) // for example OverBudget. Nothing moved.
+}`}
+      />
+      <Code
+        label="Checks before signing"
+        code={`agent, _ := oryne.NewAgent(oryne.Options{
+    Secret:        secret,
+    MaxPerRequest: "1",                     // never more than 1 USDC for one request
+    Payees:        oryne.DirectoryPayees(), // only services in the Oryne directory
+    BeforePay: func(p oryne.PaymentCheck) error {
+        if strings.HasSuffix(p.URL, "/expensive") { return errors.New("not that one") }
+        return nil
+    },
+})`}
+      />
+
+      <Anchor id="go-connect" level={3}>
+        Let your users connect their wallets
+      </Anchor>
+      <P>
+        Register the app under <C>Apps</C> in the{' '}
+        <Link to="/app/developers/apps" className="underline underline-offset-4">developer console</Link>, then see{' '}
+        <a href="/docs/connect" className="underline underline-offset-4">Add Oryne to your app</a> for how it works.
+      </P>
+      <Code
+        code={`c, _ := oryne.ConnectWithOryne(oryne.ConnectOptions{
+    ClientID: "app_…", RedirectURI: "https://yourapp.com/oryne/callback", PerTx: "2", Budget: "50",
+})
+// keep c.Secret and c.State for this user; send them to c.URL; they approve and come back:
+agent, err := oryne.CompleteConnection(callbackURL, c.State, c.Secret, "")
+res, err := agent.Get(ctx, "https://paid.example.com/data")`}
+      />
+
+      <Anchor id="go-paywall" level={3}>
+        Charge agents
+      </Anchor>
+      <Code
+        code={`paywall, _ := oryne.NewPaywall(oryne.PaywallOptions{
+    PayTo:       "G…your Stellar address",
+    Facilitator: "https://testnet-apiv1.oryne.org/v1/x402",
+})
+mux.Handle("/search", paywall.Middleware("0.05", "Search results")(searchHandler))`}
+      />
+      <Note>
+        Source and tests: <Ext href={`${REPO}/tree/master/packages/go`}>packages/go</Ext>. Every signature it produces
+        is checked byte for byte against the reference implementation.
+      </Note>
+    </>
+  ),
+  rust: () => (
+    <>
+      <Anchor id="rust" level={2} page>
+        Rust
+      </Anchor>
+      <P>
+        Async, on tokio and reqwest (rustls). It signs Soroban authorization entries itself, so it needs no Stellar SDK.
+        In beta on crates.io: ask for the pre-release explicitly.
+      </P>
+      <Code code={'cargo add oryne@0.1.0-beta.1'} />
+
+      <Anchor id="rust-pay" level={3}>
+        Pay from an agent
+      </Anchor>
+      <Code
+        code={`use oryne::{Agent, Error};
+
+let agent = Agent::builder(std::env::var("ORYNE_AGENT_SECRET").unwrap()).build()?;
+match agent.get("https://demo.oryne.org/quote").await {
+    Ok(response) => println!("{}", response.text()),
+    Err(Error::PaymentRefused(refused)) => println!("not paid: {}", refused.reason), // nothing moved
+    Err(other) => return Err(other),
+}`}
+      />
+      <Code
+        label="Checks before signing"
+        code={`let agent = Agent::builder(secret)
+    .max_per_request("1")                  // never more than 1 USDC for one request
+    .payees(PayeeRule::Directory)          // only services in the Oryne directory
+    .before_pay(|p| p.url.ends_with("/expensive").then(|| "not that one".to_string()))
+    .build()?;`}
+      />
+
+      <Anchor id="rust-connect" level={3}>
+        Let your users connect their wallets
+      </Anchor>
+      <Code
+        code={`let c = connect_with_oryne(ConnectOptions::new(
+    "app_…", "https://yourapp.com/oryne/callback", "2", "50",
+))?;
+// keep c.secret and c.state for this user; send them to c.url; they approve and come back:
+let connected = complete_connection(callback_url, &c.state, &c.secret, None)?;
+connected.agent.get("https://paid.example.com/data").await?;`}
+      />
+
+      <Anchor id="rust-paywall" level={3}>
+        Charge agents
+      </Anchor>
+      <Code
+        code={`let paywall = Paywall::builder("G…your Stellar address", "https://testnet-apiv1.oryne.org/v1/x402").build()?;
+let result = paywall.handle("0.05", &request_url, x_payment_header, Some("Search results")).await?;
+if !result.paid {
+    // answer result.status (402) with result.body as JSON; send result.receipt as X-PAYMENT-RESPONSE
+}`}
+      />
+      <Note>
+        Crate: <Ext href="https://crates.io/crates/oryne">crates.io/crates/oryne</Ext>. Source and tests:{' '}
+        <Ext href={`${REPO}/tree/master/packages/rust`}>packages/rust</Ext>.
+      </Note>
+    </>
+  ),
+  java: () => (
+    <>
+      <Anchor id="java" level={2} page>
+        Java
+      </Anchor>
+      <P>
+        Java 17 or later, no runtime dependencies: it uses the JDK's own HTTP client and cryptography. Works from Kotlin
+        too.
+      </P>
+      <Note tone="warn">
+        The Maven Central release (<C>io.github.orgoryne:oryne:0.1.0-beta.1</C>) is being published. Until it is
+        listed, build it from source: clone the repository, then run <C>mvn install</C> in <C>packages/java</C>.
+      </Note>
+      <Code
+        label="pom.xml"
+        code={`<dependency>
+  <groupId>io.github.orgoryne</groupId>
+  <artifactId>oryne</artifactId>
+  <version>0.1.0-beta.1</version>
+</dependency>`}
+      />
+
+      <Anchor id="java-pay" level={3}>
+        Pay from an agent
+      </Anchor>
+      <Code
+        code={`Agent agent = Agent.builder().secret(System.getenv("ORYNE_AGENT_SECRET")).build();
+try {
+    HttpResponse<byte[]> res = agent.get("https://demo.oryne.org/quote"); // a 402 is paid and retried
+    System.out.println(new String(res.body(), StandardCharsets.UTF_8));
+} catch (PaymentRefusedException refused) {
+    System.out.println("not paid: " + refused.reason()); // for example OverBudget. Nothing moved.
+}`}
+      />
+      <Code
+        label="Checks before signing"
+        code={`Agent agent = Agent.builder()
+    .secret(secret)
+    .maxPerRequest("1")                // never more than 1 USDC for one request
+    .payees(PayeeRule.directory())     // only services in the Oryne directory
+    .beforePay(p -> p.url().endsWith("/expensive") ? "not that one" : null) // null pays
+    .build();`}
+      />
+
+      <Anchor id="java-connect" level={3}>
+        Let your users connect their wallets
+      </Anchor>
+      <Code
+        code={`Connect.Connection c = Connect.connectWithOryne(
+    Connect.Options.of("app_…", "https://yourapp.com/oryne/callback", "2", "50"));
+// keep c.secret() and c.state() for this user; send them to c.url(); they approve and come back:
+Connect.Connected connected = Connect.completeConnection(callbackUrl, c.state(), c.secret(), null);
+connected.agent().get("https://paid.example.com/data");`}
+      />
+
+      <Anchor id="java-paywall" level={3}>
+        Charge agents
+      </Anchor>
+      <Code
+        code={`Paywall paywall = Paywall.builder()
+    .payTo("G…your Stellar address")
+    .facilitator("https://testnet-apiv1.oryne.org/v1/x402")
+    .build();
+server.createContext("/search", paywall.wrap(searchHandler, "0.05", "Search results")); // JDK server
+// Servlet, Spring and the rest: paywall.handle(price, url, request.getHeader("X-PAYMENT"), description)`}
+      />
+      <Note>
+        Source and tests: <Ext href={`${REPO}/tree/master/packages/java`}>packages/java</Ext>. Tested on Java 17, 21 and 25.
+      </Note>
+    </>
+  ),
+  php: () => (
+    <>
+      <Anchor id="php" level={2} page>
+        PHP
+      </Anchor>
+      <P>
+        PHP 8.1 or later with the standard <C>curl</C>, <C>json</C> and <C>sodium</C> extensions. No Composer
+        dependencies. Works in plain PHP, Laravel, Symfony and Slim.
+      </P>
+      <Note tone="warn">
+        The Packagist listing is being set up. Until it is, install straight from the repository:
+      </Note>
+      <Code
+        code={`composer config repositories.oryne vcs https://github.com/m2moryne/oryne-php
+composer require oryne/oryne:0.1.0-beta.1`}
+      />
+
+      <Anchor id="php-pay" level={3}>
+        Pay from an agent
+      </Anchor>
+      <Code
+        code={`use Oryne\\Agent;
+use Oryne\\PaymentRefusedException;
+
+$agent = new Agent(secret: getenv('ORYNE_AGENT_SECRET'));
+try {
+    $response = $agent->get('https://demo.oryne.org/quote'); // a 402 is paid and retried
+    echo $response->body;
+} catch (PaymentRefusedException $e) {
+    echo 'not paid: ' . $e->reason; // for example OverBudget. Nothing moved.
+}`}
+      />
+      <Code
+        label="Checks before signing"
+        code={`$agent = new Agent(
+    secret: $secret,
+    maxPerRequest: '1',                 // never more than 1 USDC for one request
+    payees: PayeeRule::directory(),     // only services in the Oryne directory
+    beforePay: fn (array $p) => str_ends_with($p['url'], '/expensive') ? 'not that one' : null,
+);`}
+      />
+
+      <Anchor id="php-connect" level={3}>
+        Let your users connect their wallets
+      </Anchor>
+      <Code
+        code={`$c = Connect::connectWithOryne(
+    clientId: 'app_…', redirectUri: 'https://yourapp.com/oryne/callback', perTx: '2', budget: '50',
+);
+// keep $c['secret'] and $c['state'] for this user; send them to $c['url']; they approve and come back:
+$connected = Connect::completeConnection($callbackUrl, $c['state'], $c['secret']);
+$connected->get('https://paid.example.com/data');`}
+      />
+
+      <Anchor id="php-paywall" level={3}>
+        Charge agents
+      </Anchor>
+      <Code
+        code={`$paywall = new Paywall(payTo: 'G…your Stellar address', facilitator: 'https://testnet-apiv1.oryne.org/v1/x402');
+
+// Plain PHP: answers 402 itself when the request hasn't paid.
+$payment = $paywall->guard('0.05', 'Search results');
+if ($payment === null) { exit; }
+
+// Laravel, Symfony, Slim: ask what the request owes, then send the answer yourself.
+$result = $paywall->handle('0.05', $request->fullUrl(), $request->header('X-PAYMENT'));`}
+      />
+      <Note>
+        Source and tests: <Ext href={`${REPO}/tree/master/packages/php`}>packages/php</Ext>. Tested on PHP 8.1, 8.3 and 8.4.
+      </Note>
+    </>
+  ),
   mandates: () => (
     <>
           <Anchor id="mandates" level={2} page>
@@ -1033,6 +1318,22 @@ const pathOf = (id: string) => (id === 'introduction' ? '/docs' : `/docs/${id}`)
 
 /** Which page holds an id: a section's own id, or one of the headings inside it. */
 const pageOfId: Record<string, string> = {
+  'go': 'go',
+  'rust': 'rust',
+  'java': 'java',
+  'php': 'php',
+  'go-pay': 'go',
+  'go-connect': 'go',
+  'go-paywall': 'go',
+  'rust-pay': 'rust',
+  'rust-connect': 'rust',
+  'rust-paywall': 'rust',
+  'java-pay': 'java',
+  'java-connect': 'java',
+  'java-paywall': 'java',
+  'php-pay': 'php',
+  'php-connect': 'php',
+  'php-paywall': 'php',
   'introduction': 'introduction',
   'quickstart': 'quickstart',
   'testnet': 'testnet',
@@ -1188,7 +1489,7 @@ export default function Docs() {
                       <h1 className="mt-4 text-4xl tracking-[-0.035em] md:text-5xl">Build with Oryne</h1>
                       <p className="type-lede mt-5 max-w-2xl text-muted">
                         Give an agent a wallet it can pay from, inside limits a smart contract enforces. Or charge agents for your
-                        API. Four packages on npm, TypeScript types included, Node 20 or later.
+                        API. TypeScript and Python are the reference SDKs; Go, Rust, Java and PHP are in beta.
                       </p>
                       <div className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
                         {['agent', 'mcp', 'merchant', 'core'].map((name) => (
@@ -1207,7 +1508,9 @@ export default function Docs() {
           ) : (
             <p className="type-label mb-4 text-muted">{current.group}</p>
           )}
-          <div className={page === 'introduction' ? 'mt-16' : ''}>{pages[page]()}</div>
+          <div key={page} className={page === 'introduction' ? 'mt-16' : ''}>
+            {pages[page]()}
+          </div>
           <PageNav index={index} />
           <Footer />
         </article>
