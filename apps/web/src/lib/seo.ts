@@ -19,6 +19,43 @@ export type PageMeta = {
   noindex?: boolean
 }
 
+/** One page of the documentation: /docs for the introduction, /docs/<id> for the rest. */
+export type DocsNavItem = { id: string; label: string }
+
+/** The documentation's pages, grouped, in reading order (the sidebar, and each page's Next button). */
+export const docsNav: Array<{ title: string; items: DocsNavItem[] }> = [
+  {
+    title: 'Getting started',
+    items: [
+      { id: 'introduction', label: 'Introduction' },
+      { id: 'quickstart', label: 'Quickstart' },
+      { id: 'testnet', label: 'Testnet endpoints' },
+      { id: 'connect', label: 'Add Oryne to your app' },
+    ],
+  },
+  {
+    title: 'Packages',
+    items: [
+      { id: 'agent', label: '@oryne/agent' },
+      { id: 'python', label: 'oryne (Python)' },
+      { id: 'frameworks', label: 'Framework integrations' },
+      { id: 'mcp', label: '@oryne/mcp' },
+      { id: 'merchant', label: '@oryne/merchant' },
+      { id: 'core', label: '@oryne/core' },
+    ],
+  },
+  {
+    title: 'Reference',
+    items: [
+      { id: 'mandates', label: 'Mandates' },
+      { id: 'refusals', label: 'Refusal reasons' },
+      { id: 'protocol', label: 'Payment protocol' },
+      { id: 'environment', label: 'Environment variables' },
+      { id: 'troubleshooting', label: 'Troubleshooting' },
+    ],
+  },
+]
+
 /** Public pages, in the order the sitemap lists them. */
 export const publicPages = {
   home: {

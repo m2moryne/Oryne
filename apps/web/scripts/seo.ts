@@ -7,7 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { disallowedPaths, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
+import { disallowedPaths, docsNav, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const template = readFileSync(`${dist}index.html`, 'utf8')
@@ -52,7 +52,17 @@ function pageHtml({ title, description, path }: PageMeta & { path: string }) {
 
 const pages = Object.entries(publicPages) as Array<[keyof typeof publicPages, (typeof publicPages)[keyof typeof publicPages]]>
 
-for (const [, page] of pages) {
+// Every page of the docs gets its own file and sitemap entry, like any other page.
+const docsPages = docsNav
+  .flatMap((group) => group.items)
+  .filter((item) => item.id !== 'introduction')
+  .map((item) => ({
+    path: `/docs/${item.id}`,
+    title: `${item.label} | Oryne docs`,
+    description: `${item.label}: Oryne developer documentation. ${publicPages.docs.description}`,
+  }))
+
+for (const page of [...pages.map(([, page]) => page), ...docsPages]) {
   const dir = page.path === '/' ? dist : `${dist}${page.path.slice(1)}/`
   mkdirSync(dir, { recursive: true })
   writeFileSync(`${dir}index.html`, pageHtml(page))
@@ -70,6 +80,16 @@ ${pages
     <lastmod>${today}</lastmod>
     <changefreq>${sitemapHints[key].changefreq}</changefreq>
     <priority>${sitemapHints[key].priority}</priority>
+  </url>`,
+  )
+  .join('\n')}
+${docsPages
+  .map(
+    (page) => `  <url>
+    <loc>${SITE_URL}${page.path}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>`,
   )
   .join('\n')}

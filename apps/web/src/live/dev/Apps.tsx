@@ -196,7 +196,7 @@ const { url, secret, state } = connectWithOryne({
 
       <p className="text-xs text-muted">
         Connected users appear under <a className="underline underline-offset-4" href={`${base}/agents`}>Agents</a> on their own
-        wallet, marked with your app&rsquo;s name. Setup guide: <a className="underline underline-offset-4" href="/docs#connect">Docs</a>.
+        wallet, marked with your app&rsquo;s name. Setup guide: <a className="underline underline-offset-4" href="/docs/connect">Docs</a>.
       </p>
 
       <Dialog

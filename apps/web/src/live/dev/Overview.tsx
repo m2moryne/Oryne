@@ -44,7 +44,7 @@ export default function Overview() {
           <Panel title="2. Install the SDK">
             <p className="text-sm leading-relaxed text-muted">
               Add the agent SDK to your project: TypeScript (Node 20 or later) or Python (3.10 or later). The{' '}
-              <a href="/docs#quickstart" className="underline underline-offset-4">
+              <a href="/docs/quickstart" className="underline underline-offset-4">
                 quickstart
               </a>{' '}
               walks through it end to end.

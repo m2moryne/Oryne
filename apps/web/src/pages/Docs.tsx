@@ -1,15 +1,16 @@
-import { ArrowUpRight, Link2 } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Link2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CodeBlock } from '../app/dev/devUi'
+import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { Container } from '../components/Section'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { cn } from '../lib/cn'
-import { publicPages } from '../lib/seo'
+import { docsNav, publicPages } from '../lib/seo'
 
 /**
- * Developer documentation for the published packages: @oryne/agent, oryne (Python), @oryne/mcp,
+ * Developer documentation, one page per section (/docs/<section>), for the published packages: @oryne/agent, oryne (Python), @oryne/mcp,
  * @oryne/merchant and @oryne/core. Everything here matches the code on npm;
  * when a package's API changes, change it here too.
  */
@@ -18,48 +19,13 @@ const API = 'https://testnet-apiv1.oryne.org'
 const FACILITATOR = `${API}/v1/x402`
 const REPO = 'https://github.com/m2moryne/Oryne'
 
-type NavItem = { id: string; label: string }
-const nav: Array<{ title: string; items: NavItem[] }> = [
-  {
-    title: 'Getting started',
-    items: [
-      { id: 'introduction', label: 'Introduction' },
-      { id: 'quickstart', label: 'Quickstart' },
-      { id: 'testnet', label: 'Testnet endpoints' },
-      { id: 'connect', label: 'Add Oryne to your app' },
-    ],
-  },
-  {
-    title: 'Packages',
-    items: [
-      { id: 'agent', label: '@oryne/agent' },
-      { id: 'python', label: 'oryne (Python)' },
-      { id: 'frameworks', label: 'Framework integrations' },
-      { id: 'mcp', label: '@oryne/mcp' },
-      { id: 'merchant', label: '@oryne/merchant' },
-      { id: 'core', label: '@oryne/core' },
-    ],
-  },
-  {
-    title: 'Reference',
-    items: [
-      { id: 'mandates', label: 'Mandates' },
-      { id: 'refusals', label: 'Refusal reasons' },
-      { id: 'protocol', label: 'Payment protocol' },
-      { id: 'environment', label: 'Environment variables' },
-      { id: 'troubleshooting', label: 'Troubleshooting' },
-    ],
-  },
-]
-const allIds = nav.flatMap((group) => group.items.map((item) => item.id))
-
 /* ------------------------------------------------------------------ */
 /* Building blocks                                                     */
 /* ------------------------------------------------------------------ */
 
 /** A heading you can link to: hover shows a link icon that copies the URL. */
-function Anchor({ id, level, children }: { id: string; level: 2 | 3; children: ReactNode }) {
-  const Tag = level === 2 ? 'h2' : 'h3'
+function Anchor({ id, level, page, children }: { id: string; level: 2 | 3; page?: boolean; children: ReactNode }) {
+  const Tag = page ? 'h1' : level === 2 ? 'h2' : 'h3'
   const copy = () => {
     const url = `${location.origin}${location.pathname}#${id}`
     history.replaceState(null, '', `#${id}`)
@@ -70,7 +36,11 @@ function Anchor({ id, level, children }: { id: string; level: 2 | 3; children: R
       id={id}
       className={cn(
         'group flex items-center gap-2',
-        level === 2 ? 'mt-20 text-3xl tracking-[-0.03em] first:mt-0 md:text-4xl' : 'mt-12 text-xl tracking-[-0.02em]',
+        page
+          ? 'text-4xl tracking-[-0.035em] md:text-5xl'
+          : level === 2
+            ? 'mt-20 text-3xl tracking-[-0.03em] first:mt-0 md:text-4xl'
+            : 'mt-12 text-xl tracking-[-0.02em]',
       )}
     >
       {children}
@@ -176,120 +146,17 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-/** Which section is on screen, for the sidebar. */
-function useActiveSection() {
-  const [active, setActive] = useState(allIds[0])
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting)
-        if (visible.length) setActive(visible[0].target.id)
-      },
-      { rootMargin: '-15% 0px -70% 0px' },
-    )
-    allIds.forEach((id) => {
-      const element = document.getElementById(id)
-      if (element) observer.observe(element)
-    })
-    return () => observer.disconnect()
-  }, [])
-  return active
-}
-
-function Sidebar({ active, onPick }: { active: string; onPick?: () => void }) {
-  return (
-    <nav aria-label="Documentation" className="space-y-8 text-sm">
-      {nav.map((group) => (
-        <div key={group.title}>
-          <p className="type-label text-muted">{group.title}</p>
-          <ul className="mt-3 space-y-0.5 border-l border-taupe/50">
-            {group.items.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={onPick}
-                  className={cn(
-                    '-ml-px block border-l py-1.5 pl-4 transition-colors',
-                    item.label.startsWith('@') && 'font-mono text-[0.8125rem]',
-                    active === item.id ? 'border-charcoal text-charcoal' : 'border-transparent text-muted hover:text-charcoal',
-                  )}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
-
-export default function Docs() {
-  usePageMeta(publicPages.docs)
-  const active = useActiveSection()
-  const [open, setOpen] = useState(false)
-
-  return (
-    <div className="tone-white pt-(--nav-h)">
-      <Container className="grid gap-10 pb-24 pt-10 md:pt-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
-        <aside className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:max-h-[calc(100svh-var(--nav-h)-3rem)] lg:self-start lg:overflow-y-auto">
-          <div className="lg:hidden">
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              aria-expanded={open}
-              className="flex w-full items-center justify-between border border-taupe/50 px-4 py-3 text-sm"
-            >
-              <span>Contents</span>
-              <span className="text-muted">{nav.flatMap((g) => g.items).find((i) => i.id === active)?.label}</span>
-            </button>
-            {open && (
-              <div className="border border-t-0 border-taupe/50 p-4">
-                <Sidebar active={active} onPick={() => setOpen(false)} />
-              </div>
-            )}
-          </div>
-          <div className="hidden lg:block">
-            <Sidebar active={active} />
-          </div>
-        </aside>
-
-        <article className="min-w-0">
-          <p className="type-label text-muted">Documentation</p>
-          <h1 className="mt-4 text-4xl tracking-[-0.035em] md:text-5xl">Build with Oryne</h1>
-          <p className="type-lede mt-5 max-w-2xl text-muted">
-            Give an agent a wallet it can pay from, inside limits a smart contract enforces. Or charge agents for your
-            API. Four packages on npm, TypeScript types included, Node 20 or later.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
-            {['agent', 'mcp', 'merchant', 'core'].map((name) => (
-              <a
-                key={name}
-                href={`https://www.npmjs.com/package/@oryne/${name}`}
-                target="_blank"
-                rel="noreferrer"
-                className="border border-taupe/50 px-2.5 py-1 hover:border-charcoal"
-              >
-                @oryne/{name}
-              </a>
-            ))}
-          </div>
-
-          {/* ---------------- Getting started ---------------- */}
-
-          <div className="mt-16">
+/** The pages: each section of the docs, in the order of the sidebar. */
+const pages: Record<string, () => ReactNode> = {
+  introduction: () => (
+    <>
             <Anchor id="introduction" level={2}>
               Introduction
             </Anchor>
             <P>
               Oryne gives each AI agent its own key to a wallet you own. The wallet is a Soroban smart contract on
               Stellar that holds USDC. When the agent pays, the contract checks the payment against that agent's{' '}
-              <a href="#mandates" className="underline underline-offset-4">mandate</a> (most per payment, budget per
+              <a href="/docs/mandates" className="underline underline-offset-4">mandate</a> (most per payment, budget per
               period, allowed payees, expiry) and refuses anything outside it. The agent never holds the money, and
               nothing it does can get past the check.
             </P>
@@ -310,17 +177,20 @@ export default function Docs() {
                 [
                   <>Pay from your own agent's code</>,
                   <>
-                    <a href="#agent" className="font-mono underline underline-offset-4">@oryne/agent</a> (TypeScript) ·{' '}
-                    <a href="#python" className="font-mono underline underline-offset-4">oryne</a> (Python)
+                    <a href="/docs/agent" className="font-mono underline underline-offset-4">@oryne/agent</a> (TypeScript) ·{' '}
+                    <a href="/docs/python" className="font-mono underline underline-offset-4">oryne</a> (Python)
                   </>,
                 ],
-                [<>Let Claude, Cursor or any MCP client pay</>, <a href="#mcp" className="font-mono underline underline-offset-4">@oryne/mcp</a>],
-                [<>Charge agents for your API</>, <a href="#merchant" className="font-mono underline underline-offset-4">@oryne/merchant</a>],
-                [<>Build your own client on the contract</>, <a href="#core" className="font-mono underline underline-offset-4">@oryne/core</a>],
+                [<>Let Claude, Cursor or any MCP client pay</>, <a href="/docs/mcp" className="font-mono underline underline-offset-4">@oryne/mcp</a>],
+                [<>Charge agents for your API</>, <a href="/docs/merchant" className="font-mono underline underline-offset-4">@oryne/merchant</a>],
+                [<>Build your own client on the contract</>, <a href="/docs/core" className="font-mono underline underline-offset-4">@oryne/core</a>],
               ]}
             />
-
-            <Anchor id="quickstart" level={2}>
+    </>
+  ),
+  quickstart: () => (
+    <>
+            <Anchor id="quickstart" level={2} page>
               Quickstart
             </Anchor>
             <P>An agent that pays for an API, on testnet, in about five minutes. No real money is involved.</P>
@@ -389,18 +259,21 @@ print(agent.me(refresh=True)["agent"]["remaining"], "USDC left")`,
                 <P>
                   The payment shows under Activity with its Stellar transaction. Try a price above the agent's limit:
                   the wallet refuses it, and <C>fetch</C> throws a{' '}
-                  <a href="#agent-errors" className="underline underline-offset-4">PaymentRefusedError</a> naming the
+                  <a href="/docs/agent#agent-errors" className="underline underline-offset-4">PaymentRefusedError</a> naming the
                   reason.
                 </P>
               </Step>
             </ol>
             <Note>
-              Need a paid API to test against? Put a <a href="#merchant" className="underline underline-offset-4">paywall</a>{' '}
+              Need a paid API to test against? Put a <a href="/docs/merchant" className="underline underline-offset-4">paywall</a>{' '}
               on a local route in a few lines, or run the{' '}
               <Ext href={`${REPO}/tree/master/examples/demo-merchant`}>demo merchant</Ext> from the repository.
             </Note>
-
-            <Anchor id="testnet" level={2}>
+    </>
+  ),
+  testnet: () => (
+    <>
+            <Anchor id="testnet" level={2} page>
               Testnet endpoints
             </Anchor>
             <P>Everything runs on Stellar testnet for now. The packages use these by default.</P>
@@ -418,8 +291,11 @@ print(agent.me(refresh=True)["agent"]["remaining"], "USDC left")`,
               The hosted API sleeps when idle. The first request after a quiet spell can take up to a minute; the rest
               are fast. The contract isn't audited yet, so don't use it with real funds.
             </Note>
-
-            <Anchor id="connect" level={2}>
+    </>
+  ),
+  connect: () => (
+    <>
+            <Anchor id="connect" level={2} page>
               Add Oryne to your app
             </Anchor>
             <P>
@@ -504,11 +380,11 @@ except ConnectError as error:
               pause or disconnect you. Payment and approval webhooks include an <C>app</C> field (id and name) for agents
               connected through an app, so you can tell them apart.
             </Note>
-          </div>
-
-          {/* ---------------- Packages ---------------- */}
-
-          <Anchor id="agent" level={2}>
+    </>
+  ),
+  agent: () => (
+    <>
+          <Anchor id="agent" level={2} page>
             @oryne/agent
           </Anchor>
           <P>A <C>fetch()</C> that pays. For agents you write yourself, in any Node framework or agent library.</P>
@@ -589,7 +465,7 @@ except ConnectError as error:
             Handling a refusal
           </Anchor>
           <P>
-            <C>PaymentRefusedError</C> carries the <a href="#refusals" className="underline underline-offset-4">reason</a>{' '}
+            <C>PaymentRefusedError</C> carries the <a href="/docs/refusals" className="underline underline-offset-4">reason</a>{' '}
             and the service's <C>requirements</C> (price, payee, resource), which is everything needed to ask the owner.
             Its <C>source</C> says who refused: <C>'wallet'</C> is the contract, after signing; <C>'client'</C> is the
             SDK's own checks (<C>maxPerRequest</C>, <C>maxPrice</C>, <C>payees</C>, <C>beforePay</C>), before anything
@@ -646,8 +522,11 @@ def fetch_with_approval(url: str):
         return agent.fetch(url)  # allowed once, for this payee and amount`,
             }}
           />
-
-          <Anchor id="python" level={2}>
+    </>
+  ),
+  python: () => (
+    <>
+          <Anchor id="python" level={2} page>
             oryne (Python)
           </Anchor>
           <P>
@@ -682,8 +561,11 @@ def fetch_with_approval(url: str):
           <Api signature="agent.me(refresh=False) · agent.request_approval(pay_to=, amount=, description=, …) · agent.wait_for_approval(id, timeout=600) · agent.approval(id)">
             <P>As in TypeScript. <C>OryneAgent</C> is also a context manager that closes its HTTP client.</P>
           </Api>
-
-          <Anchor id="frameworks" level={2}>
+    </>
+  ),
+  frameworks: () => (
+    <>
+          <Anchor id="frameworks" level={2} page>
             Framework integrations
           </Anchor>
           <P>
@@ -777,8 +659,11 @@ for call in reply.choices[0].message.tool_calls or []:
             </a>
             : they pay the demo merchant on testnet, and show a refusal and an approval.
           </P>
-
-          <Anchor id="mcp" level={2}>
+    </>
+  ),
+  mcp: () => (
+    <>
+          <Anchor id="mcp" level={2} page>
             @oryne/mcp
           </Anchor>
           <P>
@@ -830,8 +715,11 @@ for call in reply.choices[0].message.tool_calls or []:
             ]}
           />
           <P>Try asking: “Check my Oryne wallet, then fetch https://… and tell me what it cost.”</P>
-
-          <Anchor id="merchant" level={2}>
+    </>
+  ),
+  merchant: () => (
+    <>
+          <Anchor id="merchant" level={2} page>
             @oryne/merchant
           </Anchor>
           <P>
@@ -950,8 +838,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
   console.log(res.status, await res.json())
 })"`}
           />
-
-          <Anchor id="core" level={2}>
+    </>
+  ),
+  core: () => (
+    <>
+          <Anchor id="core" level={2} page>
             @oryne/core
           </Anchor>
           <P>
@@ -970,10 +861,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
               [<>Types</>, <><C>PaymentRequirements</C>, <C>PaymentRequired</C>, <C>PaymentPayload</C>, <C>SettleResponse</C>, <C>Policy</C></>],
             ]}
           />
-
-          {/* ---------------- Reference ---------------- */}
-
-          <Anchor id="mandates" level={2}>
+    </>
+  ),
+  mandates: () => (
+    <>
+          <Anchor id="mandates" level={2} page>
             Mandates
           </Anchor>
           <P>
@@ -994,8 +886,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
             One payment outside the mandate can be allowed with an approval: the agent asks, the owner approves on the
             dashboard, and the contract lets that payee and amount through once.
           </P>
-
-          <Anchor id="refusals" level={2}>
+    </>
+  ),
+  refusals: () => (
+    <>
+          <Anchor id="refusals" level={2} page>
             Refusal reasons
           </Anchor>
           <P>
@@ -1024,8 +919,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
             A wallet without enough USDC fails at settlement with a balance error from Stellar. Add funds on the
             dashboard.
           </P>
-
-          <Anchor id="protocol" level={2}>
+    </>
+  ),
+  protocol: () => (
+    <>
+          <Anchor id="protocol" level={2} page>
             Payment protocol
           </Anchor>
           <P>
@@ -1087,8 +985,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
 // or
 { "success": false, "errorReason": "OverBudget" }`}
           />
-
-          <Anchor id="environment" level={2}>
+    </>
+  ),
+  environment: () => (
+    <>
+          <Anchor id="environment" level={2} page>
             Environment variables
           </Anchor>
           <Table
@@ -1100,8 +1001,11 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
               [<C>ORYNE_PAYEES</C>, 'mcp', <>Who the assistant may pay: <C>any</C>, <C>directory</C> or comma-separated Stellar addresses.</>],
             ]}
           />
-
-          <Anchor id="troubleshooting" level={2}>
+    </>
+  ),
+  troubleshooting: () => (
+    <>
+          <Anchor id="troubleshooting" level={2} page>
             Troubleshooting
           </Anchor>
           <Table
@@ -1116,12 +1020,196 @@ node -e "import('@oryne/agent').then(async ({ OryneAgent }) => {
               [<><C>ERR_REQUIRE_ESM</C></>, <>The packages are ES modules. Use <C>import</C>, or <C>await import()</C> from CommonJS.</>],
             ]}
           />
+    </>
+  ),
+}
 
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
+const flat = docsNav.flatMap((group) => group.items.map((item) => ({ ...item, group: group.title })))
+const pathOf = (id: string) => (id === 'introduction' ? '/docs' : `/docs/${id}`)
+
+/** Which page holds an id: a section's own id, or one of the headings inside it. */
+const pageOfId: Record<string, string> = {
+  'introduction': 'introduction',
+  'quickstart': 'quickstart',
+  'testnet': 'testnet',
+  'connect': 'connect',
+  'agent': 'agent',
+  'python': 'python',
+  'frameworks': 'frameworks',
+  'mcp': 'mcp',
+  'merchant': 'merchant',
+  'core': 'core',
+  'mandates': 'mandates',
+  'refusals': 'refusals',
+  'protocol': 'protocol',
+  'environment': 'environment',
+  'troubleshooting': 'troubleshooting',
+  'agent-options': 'agent',
+  'agent-methods': 'agent',
+  'agent-events': 'agent',
+  'agent-errors': 'agent',
+  'python-options': 'python',
+  'mcp-tools': 'mcp',
+  'merchant-options': 'merchant',
+  'merchant-test': 'merchant',
+  'protocol-402': 'protocol',
+  'protocol-pay': 'protocol',
+  'protocol-settle': 'protocol',
+}
+
+function Sidebar({ active, onPick }: { active: string; onPick?: () => void }) {
+  return (
+    <nav aria-label="Documentation" className="space-y-8 text-sm">
+      {docsNav.map((group) => (
+        <div key={group.title}>
+          <p className="type-label text-muted">{group.title}</p>
+          <ul className="mt-3 space-y-0.5 border-l border-taupe/50">
+            {group.items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  to={pathOf(item.id)}
+                  onClick={onPick}
+                  aria-current={active === item.id ? 'page' : undefined}
+                  className={cn(
+                    '-ml-px block border-l py-1.5 pl-4 transition-colors',
+                    item.label.startsWith('@') && 'font-mono text-[0.8125rem]',
+                    active === item.id ? 'border-charcoal text-charcoal' : 'border-transparent text-muted hover:text-charcoal',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+/** The end of every page: back to the one before, on to the next. */
+function PageNav({ index }: { index: number }) {
+  const previous = flat[index - 1]
+  const next = flat[index + 1]
+  return (
+    <nav aria-label="Pages" className="mt-20 flex max-w-3xl flex-col-reverse gap-3 border-t border-taupe/50 pt-8 sm:flex-row sm:items-center sm:justify-between">
+      {previous ? (
+        <Button to={pathOf(previous.id)} variant="outline" leadingIcon={ArrowLeft} className="w-full sm:w-auto">
+          {previous.label}
+        </Button>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <Button to={pathOf(next.id)} variant="accent" icon={ArrowRight} className="w-full sm:w-auto">
+          Next: {next.label}
+        </Button>
+      ) : (
+        <Button to="/app/developers" variant="accent" icon={ArrowRight} className="w-full sm:w-auto">
+          Open the developer console
+        </Button>
+      )}
+    </nav>
+  )
+}
+
+function Footer() {
+  return (
           <div className="mt-20 max-w-3xl border-t border-taupe/50 pt-8 text-sm text-muted">
             Something unclear or missing? <Ext href={`${REPO}/issues`}>Open an issue</Ext> or{' '}
             <Link to="/contact" className="underline underline-offset-4">contact us</Link>. Source:{' '}
             <Ext href={REPO}>github.com/m2moryne/Oryne</Ext>. All packages are MIT licensed.
           </div>
+  )
+}
+
+export default function Docs() {
+  const { page = 'introduction' } = useParams()
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const index = flat.findIndex((item) => item.id === page)
+  const current = flat[index]
+  usePageMeta({
+    ...publicPages.docs,
+    title: index <= 0 ? publicPages.docs.title : `${current.label} | Oryne docs`,
+    path: pathOf(page),
+  })
+
+  // Links made before the docs had a page per section (/docs#mandates) land on the right page.
+  if (page === 'introduction' && hash && pageOfId[hash.slice(1)] && pageOfId[hash.slice(1)] !== 'introduction') {
+    return <Navigate to={`${pathOf(pageOfId[hash.slice(1)])}${hash}`} replace />
+  }
+  if (index < 0) return <Navigate to="/docs" replace />
+
+  /** Links between pages move inside the app instead of reloading it. */
+  const follow = (event: React.MouseEvent) => {
+    const link = (event.target as HTMLElement).closest('a')
+    const href = link?.getAttribute('href')
+    if (!link || !href || !href.startsWith('/docs') || link.target === '_blank') return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    navigate(href)
+  }
+
+  return (
+    <div className="tone-white pt-(--nav-h)">
+      <Container className="grid gap-10 pb-24 pt-10 md:pt-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
+        <aside className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:max-h-[calc(100svh-var(--nav-h)-3rem)] lg:self-start lg:overflow-y-auto">
+          <div className="lg:hidden">
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              className="flex w-full items-center justify-between border border-taupe/50 px-4 py-3 text-sm"
+            >
+              <span>Contents</span>
+              <span className="text-muted">{current.label}</span>
+            </button>
+            {open && (
+              <div className="border border-t-0 border-taupe/50 p-4">
+                <Sidebar active={page} onPick={() => setOpen(false)} />
+              </div>
+            )}
+          </div>
+          <div className="hidden lg:block">
+            <Sidebar active={page} />
+          </div>
+        </aside>
+
+        <article className="min-w-0" onClick={follow}>
+          {page === 'introduction' ? (
+            <>
+                      <p className="type-label text-muted">Documentation</p>
+                      <h1 className="mt-4 text-4xl tracking-[-0.035em] md:text-5xl">Build with Oryne</h1>
+                      <p className="type-lede mt-5 max-w-2xl text-muted">
+                        Give an agent a wallet it can pay from, inside limits a smart contract enforces. Or charge agents for your
+                        API. Four packages on npm, TypeScript types included, Node 20 or later.
+                      </p>
+                      <div className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+                        {['agent', 'mcp', 'merchant', 'core'].map((name) => (
+                          <a
+                            key={name}
+                            href={`https://www.npmjs.com/package/@oryne/${name}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="border border-taupe/50 px-2.5 py-1 hover:border-charcoal"
+                          >
+                            @oryne/{name}
+                          </a>
+                        ))}
+                      </div>
+            </>
+          ) : (
+            <p className="type-label mb-4 text-muted">{current.group}</p>
+          )}
+          <div className={page === 'introduction' ? 'mt-16' : ''}>{pages[page]()}</div>
+          <PageNav index={index} />
+          <Footer />
         </article>
       </Container>
     </div>

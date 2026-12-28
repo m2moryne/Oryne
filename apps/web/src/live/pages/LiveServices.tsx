@@ -397,7 +397,7 @@ function ListingDialog({
         </Field>
         <ErrorNote error={save.error} />
         <div className="flex items-center justify-between gap-3 pt-2">
-          <a href="/docs#merchant" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-muted underline underline-offset-4">
+          <a href="/docs/merchant" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-muted underline underline-offset-4">
             How to charge agents <Icon icon={ExternalLink} size={13} />
           </a>
           <Button type="submit" size="sm" disabled={save.busy}>
