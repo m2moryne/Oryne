@@ -634,7 +634,22 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         message: `Activate your wallet with a ${funding.activation.usdc} USDC card top-up first. It goes into your wallet.`,
       })
     }
-    return c.json(await wallets.deploy(c.var.owner, input), 201)
+    const created = await wallets.deploy(c.var.owner, input)
+    // Test mode: a new wallet starts with free test USDC, and the owner's account gets XLM from
+    // friendbot, so nobody has to find a faucet before trying Oryne. Best effort: never fails the wallet.
+    if (chain.issuer) {
+      try {
+        if (StrKey.isValidEd25519PublicKey(c.var.owner) && chain.network.friendbotUrl) {
+          await fetch(`${chain.network.friendbotUrl}/?addr=${c.var.owner}`).catch(() => undefined)
+        }
+        const units = toBaseUnits('100', decimals)
+        const txHash = await funding.send(created.id, units)
+        await funding.record({ wallet: created.id, owner: c.var.owner, kind: 'test', units, txHash })
+      } catch (error) {
+        console.warn('starter test funds failed:', (error as Error).message)
+      }
+    }
+    return c.json(created, 201)
   })
 
   // ------------------------------------------------------------ live access

@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon'
 import { cn } from '../../lib/cn'
 import { api, type CardInfo, type FundMovement, type Intent } from '../api'
 import { formatCharge } from './AddMoney'
+import { TestFundsButton } from './TestFundsButton'
 import { useLive } from '../LiveContext'
 import { AddressLink, ErrorNote, RefreshButton, TxLink, useAction, useBase, usd, when } from '../shared'
 import { Loader } from '../../components/Loader'
@@ -92,9 +93,13 @@ export default function LiveFunds() {
       <h1 className="sr-only">Funds</h1>
       <div className="flex items-center justify-end gap-3">
         <RefreshButton onRefresh={refreshAll} />
-        <Button size="sm" leadingIcon={Plus} to={`${base}/add-money`}>
-          Add money
-        </Button>
+        {live.info?.network === 'stellar-mainnet' ? (
+          <Button size="sm" leadingIcon={Plus} to={`${base}/add-money`}>
+            Add money
+          </Button>
+        ) : (
+          <TestFundsButton onDone={load} />
+        )}
       </div>
 
       {(returned || returnError) && <ReturnBanner movement={returned} error={returnError} onClose={() => { setReturned(null); setReturnError(null) }} />}

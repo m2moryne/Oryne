@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { Panel, Stat } from '../../app/ui'
 import { useLive } from '../LiveContext'
+import { TestFundsButton } from './TestFundsButton'
 import { AddressLink, RefreshButton, TxLink, usd, when } from '../shared'
 
 export default function LiveOverview() {
@@ -70,9 +71,13 @@ export default function LiveOverview() {
             Your agents spend from this balance, within their limits. Top up by card{live.info?.faucet ? ' or with test USDC' : ''}, or move money back out.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button to="/app/funds" size="sm" leadingIcon={Plus}>
-              Add money
-            </Button>
+            {live.info?.network === 'stellar-mainnet' ? (
+              <Button to="/app/funds" size="sm" leadingIcon={Plus}>
+                Add money
+              </Button>
+            ) : (
+              <TestFundsButton />
+            )}
             <Button to="/app/funds" size="sm" variant="outline">
               Withdraw
             </Button>
