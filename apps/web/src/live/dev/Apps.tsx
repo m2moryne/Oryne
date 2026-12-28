@@ -7,6 +7,56 @@ import { api, type RegisteredApp } from '../api'
 import { useLive } from '../LiveContext'
 import { ErrorNote, useAction, useBase } from '../shared'
 
+/** Proof that the developer controls the website, shown to users as "Verified". */
+function Verification({ app, onVerified }: { app: RegisteredApp; onVerified: () => void }) {
+  const live = useLive()
+  const action = useAction()
+  const [open, setOpen] = useState(false)
+  if (app.verified) {
+    return <p className="text-xs text-green">Verified: {app.verification.host}. Users see this on the approval screen.</p>
+  }
+  if (!app.verification.host) {
+    return <p className="text-xs text-muted">Add your website to this app to verify it. Verified apps are trusted more by users.</p>
+  }
+  return (
+    <div className="text-xs">
+      <button type="button" onClick={() => setOpen(!open)} className="underline-offset-4 hover:underline">
+        {open ? 'Hide' : 'Verify'} {app.verification.host}
+      </button>
+      <span className="text-muted"> · not verified yet, so users see a warning</span>
+      {open && (
+        <div className="mt-3 space-y-3 border border-taupe/60 p-4">
+          <p className="text-muted">Prove you control the site. Do either one, then press Verify.</p>
+          <p>
+            <strong>A file:</strong> serve this text at <code className="font-mono">{app.verification.file}</code>
+          </p>
+          <div className="flex items-center gap-2 border border-taupe/60 px-3 py-2">
+            <code className="min-w-0 flex-1 break-all font-mono">{app.verification.token}</code>
+            <CopyButton value={app.verification.token} className="text-muted hover:text-charcoal" />
+          </div>
+          <p>
+            <strong>Or a DNS record:</strong>
+          </p>
+          <code className="block break-all border border-taupe/60 px-3 py-2 font-mono">{app.verification.dns}</code>
+          <ErrorNote error={action.error} />
+          <Button
+            size="sm"
+            disabled={action.busy}
+            onClick={() =>
+              void action.run(async () => {
+                await api(`/v1/apps/${app.id}/verify`, { token: live.session?.token, body: {} })
+                onVerified()
+              })
+            }
+          >
+            {action.busy ? 'Checking…' : 'Verify'}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const blank = { name: '', description: '', website: '', redirects: '' }
 
 const redirectList = (text: string) =>
@@ -131,6 +181,7 @@ const { url, secret, state } = connectWithOryne({
                     Edit
                   </button>
                 </div>
+                <Verification app={app} onVerified={load} />
                 <div className="flex items-center gap-2 border border-taupe/60 px-3 py-2">
                   <span className="text-xs text-muted">Client ID</span>
                   <code className="min-w-0 flex-1 truncate font-mono text-xs">{app.id}</code>

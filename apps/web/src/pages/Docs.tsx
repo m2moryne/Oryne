@@ -435,6 +435,11 @@ print(agent.me(refresh=True)["agent"]["remaining"], "USDC left")`,
                 or <C>http://localhost</C> while developing, or a custom scheme like <C>myapp://oryne</C> for a mobile
                 app). You get a client ID. Return addresses are matched exactly.
               </P>
+              <P>
+                Then <strong>verify your website</strong>: serve the token the console shows at{' '}
+                <C>/.well-known/oryne-app.txt</C>, or add it as a DNS TXT record at <C>_oryne-verify.yourdomain</C>. Users
+                see “Verified” on the approval screen, and a warning if the app isn't.
+              </P>
             </Step>
             <Step n={2} title="Send the user to Oryne">
               <Code
@@ -495,8 +500,9 @@ except ConnectError as error:
             </Step>
             <Note>
               The user sees your app's name and website, the exact limits, and where they return to. Oryne doesn't vouch
-              for apps, so ask for no more than you need. Connected apps show on the user's Agents page, marked with your
-              app's name.
+              for apps, so ask for no more than you need. Connected apps show on the user's Connected apps page, where they can
+              pause or disconnect you. Payment and approval webhooks include an <C>app</C> field (id and name) for agents
+              connected through an app, so you can tell them apart.
             </Note>
           </div>
 

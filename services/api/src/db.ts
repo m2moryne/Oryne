@@ -200,7 +200,8 @@ create table if not exists services (
 create table if not exists apps (
   id text primary key, owner text not null, name text not null,
   description text not null default '', website text not null default '',
-  redirect_uris text not null default '[]', created_at ${int} not null
+  redirect_uris text not null default '[]', created_at ${int} not null,
+  verify_token text, verified_host text, verified_at ${int}   -- proof the developer controls the website
 );
 create index if not exists apps_owner on apps(owner, created_at desc);
 `
@@ -218,6 +219,9 @@ const sqliteAdditions = [
   'alter table access add column no_deposit integer not null default 0',
   'alter table agents add column app_id text',
   'alter table agents add column app_name text',
+  'alter table apps add column verify_token text',
+  'alter table apps add column verified_host text',
+  'alter table apps add column verified_at integer',
 ]
 
 /** Columns added after a table first shipped, for Postgres databases that already have it. */
@@ -225,6 +229,9 @@ const postgresAdditions = [
   'alter table access add column if not exists no_deposit integer not null default 0',
   'alter table agents add column if not exists app_id text',
   'alter table agents add column if not exists app_name text',
+  'alter table apps add column if not exists verify_token text',
+  'alter table apps add column if not exists verified_host text',
+  'alter table apps add column if not exists verified_at bigint',
 ]
 
 type Param = string | number | bigint | null | undefined | Uint8Array

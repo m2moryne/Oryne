@@ -1,4 +1,5 @@
 import {
+  AppWindow,
   Bot,
   ClipboardCheck,
   Coins,
@@ -43,6 +44,7 @@ import type { AccountKind } from './api'
 const items: Array<{ to: string; label: string; icon: LucideIcon; end?: boolean }> = [
   { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/app/agents', label: 'Agents', icon: Bot },
+  { to: '/app/apps', label: 'Connected apps', icon: AppWindow },
   { to: '/app/approvals', label: 'Approvals', icon: ClipboardCheck },
   { to: '/app/wallet', label: 'Wallet', icon: ShieldCheck },
   { to: '/app/funds', label: 'Funds', icon: Coins },

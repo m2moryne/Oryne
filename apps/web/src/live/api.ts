@@ -357,6 +357,10 @@ export type RegisteredApp = {
   redirectUris: string[]
   createdAt: number
   connections: number
+  /** The developer proved they control the website. */
+  verified: boolean
+  /** How to prove it: put `token` in the file, or in a DNS TXT record. */
+  verification: { host: string; token: string; file: string; dns: string }
 }
 
 export type WalletDetail = WalletSummary & {

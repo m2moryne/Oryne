@@ -15,6 +15,7 @@ import LiveActivity from './live/pages/LiveActivity'
 import LiveAgentDetail from './live/pages/LiveAgentDetail'
 import LiveAgents from './live/pages/LiveAgents'
 import LiveConnect from './live/pages/LiveConnect'
+import LiveApps from './live/pages/LiveApps'
 import RealApps from './live/dev/Apps'
 import LiveApprovals from './live/pages/LiveApprovals'
 import LiveOverview from './live/pages/LiveOverview'
@@ -93,6 +94,7 @@ export default function App() {
           <Route path="agents" element={<LiveAgents />} />
           <Route path="agents/:key" element={<LiveAgentDetail />} />
           <Route path="connect" element={<LiveConnect />} />
+          <Route path="apps" element={<LiveApps />} />
           <Route path="approvals" element={<LiveApprovals />} />
           <Route path="activity" element={<LiveActivity />} />
           <Route path="wallet" element={<LiveWallet />} />

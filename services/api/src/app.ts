@@ -39,9 +39,12 @@ import {
   checkRedirectUris,
   checkText,
   checkWebsite,
+  hostOfWebsite,
   MAX_APPS_PER_OWNER,
+  newVerifyToken,
   publicAppView,
   redirectAllowed,
+  verifyDomain,
   type AppRow,
 } from './apps.ts'
 
@@ -188,6 +191,14 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     /** Set when the owner connected this agent through an app ("Connect with Oryne"). */
     app: row.app_id ? { id: row.app_id, name: row.app_name ?? 'App' } : null,
   })
+
+  /** The app an agent was connected through, for webhook events; null for agents the owner connected by hand. */
+  const appOfAgent = async (agentKey: string) => {
+    const row = await db
+      .prepare('select app_id, app_name from agents where public_key = ?')
+      .get<{ app_id: string | null; app_name: string | null }>(agentKey)
+    return row?.app_id ? { id: row.app_id, name: row.app_name ?? 'App' } : null
+  }
 
   const approvalView = (row: ApprovalRow) => ({
     id: row.id,
@@ -369,7 +380,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     if (!redirectAllowed(row, redirectUri)) {
       throw new HTTPException(400, { message: 'This app is not allowed to send you back to that address' })
     }
-    return c.json({ app: publicAppView(row) })
+    return c.json({ app: publicAppView(row, redirectUri) })
   })
 
   /** The service directory: paid APIs agents can use. Public, so agents and the MCP server can search it. */
@@ -424,6 +435,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
           reason: payment.reason,
           txHash: payment.txHash,
           approvedByOwner: payment.approvedByOwner,
+          app: payment.agent ? await appOfAgent(payment.agent) : null,
         })
       }),
     )
@@ -983,7 +995,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const approval = await ownedApproval(c.var.owner, c.req.param('id'))
     await db.prepare("update approvals set status = 'declined', resolved_at = ? where id = ?").run(now(), approval.id)
     const declined = await db.prepare('select * from approvals where id = ?').get<ApprovalRow>(approval.id)
-    await webhooks.emit(c.var.owner, 'approval.declined', approvalView(declined!))
+    await webhooks.emit(c.var.owner, 'approval.declined', { ...approvalView(declined!), app: await appOfAgent(declined!.agent) })
     return c.json({ ok: true })
   })
 
@@ -993,7 +1005,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       await submitIntent(db, chain, c.var.owner, c.req.param('id'), signed, async (kind, data) => {
         if (kind !== 'approve_once') return
         const approved = await db.prepare('select * from approvals where id = ?').get<ApprovalRow>(data.approval)
-        if (approved) await webhooks.emit(c.var.owner, 'approval.approved', approvalView(approved))
+        if (approved) await webhooks.emit(c.var.owner, 'approval.approved', { ...approvalView(approved), app: await appOfAgent(approved.agent) })
       }),
     )
   })
@@ -1039,8 +1051,10 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const input = appInput(await body<Record<string, unknown>>(c))
     const id = newId('app')
     await db
-      .prepare('insert into apps (id, owner, name, description, website, redirect_uris, created_at) values (?, ?, ?, ?, ?, ?, ?)')
-      .run(id, c.var.owner, input.name, input.description, input.website, JSON.stringify(input.redirectUris), now())
+      .prepare(
+        'insert into apps (id, owner, name, description, website, redirect_uris, created_at, verify_token) values (?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(id, c.var.owner, input.name, input.description, input.website, JSON.stringify(input.redirectUris), now(), newVerifyToken())
     return c.json({ app: { ...appView((await ownedApp(c.var.owner, id))), connections: 0 } }, 201)
   })
 
@@ -1051,8 +1065,24 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     await db
       .prepare('update apps set name = ?, description = ?, website = ?, redirect_uris = ? where id = ?')
       .run(input.name, input.description, input.website, JSON.stringify(input.redirectUris), existing.id)
+    // Verification belongs to a host: a new website has to be proven again.
+    if (hostOfWebsite(input.website) !== existing.verified_host) {
+      await db.prepare('update apps set verified_host = null, verified_at = null where id = ?').run(existing.id)
+    }
     // The owner's dashboard shows the app's current name next to its agents.
     await db.prepare('update agents set app_name = ? where app_id = ?').run(input.name, existing.id)
+    return c.json({ app: appView(await ownedApp(c.var.owner, existing.id)) })
+  })
+
+  /**
+   * Proves the developer controls the website (a file or a DNS record holding the
+   * app's token). Verified apps show as such on the consent screen.
+   */
+  owner.post('/apps/:id/verify', async (c) => {
+    sessionOnly(c)
+    const existing = await ownedApp(c.var.owner, c.req.param('id'))
+    const host = await verifyDomain(existing)
+    await db.prepare('update apps set verified_host = ?, verified_at = ? where id = ?').run(host, now(), existing.id)
     return c.json({ app: appView(await ownedApp(c.var.owner, existing.id)) })
   })
 
@@ -1183,7 +1213,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     )
     const requested = approvalView((await db.prepare('select * from approvals where id = ?').get(id)) as ApprovalRow)
     const walletOwner = await db.prepare('select owner from wallets where id = ?').get<{ owner: string }>(c.var.agent.wallet_id)
-    if (walletOwner) await webhooks.emit(walletOwner.owner, 'approval.requested', requested)
+    if (walletOwner) await webhooks.emit(walletOwner.owner, 'approval.requested', { ...requested, app: await appOfAgent(requested.agent) })
     return c.json(requested, 201)
   })
 

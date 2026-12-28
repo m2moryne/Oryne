@@ -215,7 +215,8 @@ await agent.fetch('https://paid.example.com/data') // refused if over the limits
 
 The user sees your app's name and website and the exact limits, and signs them onto their wallet with
 their passkey. The contract enforces them, so your app can't spend more even if it is compromised, and
-they can pause or remove it from their Agents page. Python has the same calls (`connect_with_oryne`,
+they can pause or disconnect it from their Connected apps page. Verify your website in the console and
+users see a "Verified" badge. Python has the same calls (`connect_with_oryne`,
 `complete_connection`). A runnable app is in [`examples/connect-app`](examples/connect-app).
 
 ### Get paid by agents

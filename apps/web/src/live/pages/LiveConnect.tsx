@@ -8,7 +8,7 @@ import { api, type Intent } from '../api'
 import { useLive } from '../LiveContext'
 import { ErrorNote, useAction, usd } from '../shared'
 
-type AppInfo = { id: string; name: string; description: string; website: string }
+type AppInfo = { id: string; name: string; description: string; website: string; verified: boolean; redirectOnWebsite: boolean | null }
 
 const AGENT_KEY = /^G[A-Z2-7]{55}$/
 const AMOUNT = /^\d+(\.\d{1,7})?$/
@@ -139,7 +139,14 @@ export default function LiveConnect() {
           {app.website && (
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Website</dt>
-              <dd className="truncate">{hostOf(app.website)}</dd>
+              <dd className="flex items-center gap-2 truncate">
+                {hostOf(app.website)}
+                {app.verified ? (
+                  <span className="border border-green px-1.5 py-0.5 text-[0.6875rem] font-medium text-green">Verified</span>
+                ) : (
+                  <span className="border border-taupe px-1.5 py-0.5 text-[0.6875rem] text-muted">Not verified</span>
+                )}
+              </dd>
             </div>
           )}
           <div className="flex justify-between gap-4">
@@ -147,8 +154,17 @@ export default function LiveConnect() {
             <dd className="truncate">{hostOf(redirectUri)}</dd>
           </div>
         </dl>
+        {app.redirectOnWebsite === false && (
+          <p className="mt-4 flex gap-2 border border-burgundy/40 px-3 py-2 text-xs text-burgundy">
+            <Icon icon={TriangleAlert} size={14} className="mt-0.5 shrink-0" />
+            You will be sent to {hostOf(redirectUri)}, which is not the app&rsquo;s own website. Only continue if you expect that.
+          </p>
+        )}
         <p className="mt-4 text-xs text-muted">
-          Oryne doesn&rsquo;t vouch for apps. Only continue if you started this from {app.name} and trust it with this much.
+          {app.verified
+            ? `Oryne checked that ${hostOf(app.website)} belongs to this app's developer. That is not an endorsement.`
+            : 'Oryne has not verified who runs this app.'}{' '}
+          Only continue if you started this from {app.name} and trust it with this much.
         </p>
       </Panel>
 
