@@ -200,13 +200,13 @@ fn connect_validation() {
     assert_eq!(defaults.state.len(), 32);
     assert!(defaults.secret.starts_with('S'));
     assert_ne!(defaults.secret, connect_with_oryne(base()).unwrap().secret);
-    let changes: Vec<Box<dyn Fn(&mut ConnectOptions)>> = vec![
-        Box::new(|o| o.per_tx = "0".into()),
-        Box::new(|o| o.per_tx = "60".into()),
-        Box::new(|o| o.budget = "lots".into()),
-        Box::new(|o| o.client_id = String::new()),
-        Box::new(|o| o.redirect_uri = String::new()),
-        Box::new(|o| o.window_days = Some(-1.0)),
+    let changes: [fn(&mut ConnectOptions); 6] = [
+        |o| o.per_tx = "0".into(),
+        |o| o.per_tx = "60".into(),
+        |o| o.budget = "lots".into(),
+        |o| o.client_id = String::new(),
+        |o| o.redirect_uri = String::new(),
+        |o| o.window_days = Some(-1.0),
     ];
     for change in changes {
         let mut options = base();
