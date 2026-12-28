@@ -26,6 +26,8 @@
   --color-navy: #0f1b30;
   --color-orange: #fc771f;
   --color-orange-deep: #e3600b;
+  /* Stellar's own yellow: used where the product is about the network. */
+  --color-stellar: #fdda24;
 
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "DM Serif Display", Georgia, "Times New Roman", serif;
@@ -145,6 +147,13 @@ body,
 .tone-plum {
   --tone-bg: var(--color-plum);
 }
+.tone-stellar {
+  --tone-bg: var(--color-stellar);
+  color: var(--color-ink);
+  --tone-muted: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --tone-line: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --tone-accent: var(--color-ink);
+}
 .tone-navy {
   --tone-bg: var(--color-navy);
 }
@@ -156,7 +165,8 @@ body,
 .tone-purple,
 .tone-burgundy,
 .tone-plum,
-.tone-navy {
+.tone-navy,
+.tone-stellar {
   background-color: var(--tone-bg);
 }
 

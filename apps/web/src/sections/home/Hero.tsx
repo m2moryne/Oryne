@@ -16,11 +16,7 @@ export function Hero() {
 
       <Container className="grid flex-1 items-center py-14 md:py-20 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-7">
-          <p className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold">
-            <span aria-hidden="true" className="size-2 bg-orange" />
-            Oryne Pay · Live on Stellar testnet
-          </p>
-          <h1 id="hero-title" className="type-display mt-6">
+          <h1 id="hero-title" className="type-display">
             Machines can now pay.
             <span className="mt-3 block text-[0.42em] tracking-[-0.03em] text-muted md:mt-4">
               Within your limits.

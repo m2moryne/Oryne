@@ -107,13 +107,13 @@ export default function Pricing() {
                 <ul className="mt-6 space-y-2.5 text-sm">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex gap-2.5">
-                      <Icon icon={Check} size={16} className={cn('mt-0.5 shrink-0', plan.highlight ? 'text-cream/70' : 'text-green')} />
+                      <Icon icon={Check} size={16} className={cn('mt-0.5 shrink-0', plan.highlight ? 'text-stellar' : 'text-green')} />
                       {feature}
                     </li>
                   ))}
                 </ul>
                 <div className="mt-auto pt-8">
-                  <Button to={plan.cta.to} variant={plan.highlight ? 'light' : 'outline'} className="w-full">
+                  <Button to={plan.cta.to} variant={plan.highlight ? 'accent' : plan.name === 'Volume' ? 'stellar' : 'primary'} className="w-full">
                     {plan.cta.label}
                   </Button>
                 </div>
@@ -123,7 +123,7 @@ export default function Pricing() {
         </Container>
       </section>
 
-      <section className="tone-cream py-20 md:py-28">
+      <section className="tone-plum py-20 md:py-28">
         <Container>
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-8">
             <div className="lg:col-span-5">
@@ -140,7 +140,7 @@ export default function Pricing() {
         </Container>
       </section>
 
-      <section className="tone-white py-20 md:py-28">
+      <section className="tone-stellar py-20 md:py-28">
         <Container>
           <h2 className="type-statement max-w-[14ch]">Free, always.</h2>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
