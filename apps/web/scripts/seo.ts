@@ -26,6 +26,7 @@ const sitemapHints: Record<keyof typeof publicPages, { changefreq: string; prior
   pricing: { changefreq: 'monthly', priority: '0.8' },
   about: { changefreq: 'monthly', priority: '0.6' },
   status: { changefreq: 'daily', priority: '0.5' },
+  disclosure: { changefreq: 'yearly', priority: '0.4' },
   security: { changefreq: 'monthly', priority: '0.6' },
   privacy: { changefreq: 'yearly', priority: '0.3' },
   terms: { changefreq: 'yearly', priority: '0.3' },

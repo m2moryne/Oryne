@@ -3,6 +3,9 @@ import { EMAIL, socials } from './social'
 /** The documentation lives on its own site. */
 export const DOCS_URL = 'https://docs.oryne.org'
 
+/** The community has its own site too. */
+export const COMMUNITY_URL = 'https://community.oryne.org'
+
 type FooterLink = { label: string; to?: string; href?: string }
 
 /** One entry in a dropdown. External links open in a new tab. */
@@ -29,6 +32,7 @@ export const navItems: Array<{ label: string; to?: string; menu?: NavEntry[] }> 
       { label: 'Documentation', text: 'Guides, SDKs and the API reference', href: DOCS_URL },
       { label: 'Developer console', text: 'API keys, logs and webhooks', to: '/app/developers' },
       { label: 'GitHub', text: 'Open source: contract, SDKs and tools', href: 'https://github.com/m2moryne/Oryne' },
+      { label: 'Community', text: 'Ask questions and show what you built', href: COMMUNITY_URL },
       { label: 'npm packages', text: '@oryne/agent, merchant, mcp and core', href: 'https://www.npmjs.com/org/oryne' },
     ],
   },
@@ -54,6 +58,7 @@ export const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
       { label: 'Dashboard', to: '/app' },
       { label: 'Developers', to: '/app/developers' },
       { label: 'Documentation', href: DOCS_URL },
+      { label: 'Community', href: COMMUNITY_URL },
       { label: 'Pricing', to: '/pricing' },
       { label: 'Status', to: '/status' },
     ],
@@ -66,6 +71,7 @@ export const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
       { label: 'Partners', to: '/partners' },
       { label: 'Vision', to: '/vision' },
       { label: 'Security', to: '/security' },
+      { label: 'Report a vulnerability', to: '/security/disclosure' },
     ],
   },
   {

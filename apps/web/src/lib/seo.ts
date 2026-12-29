@@ -80,6 +80,11 @@ export const publicPages = {
     description:
       'Who can move money, how agent limits are enforced on Stellar, how keys and secrets are handled, and how to report a vulnerability.',
   },
+  disclosure: {
+    path: '/security/disclosure',
+    title: 'Report a security problem | Oryne Pay',
+    description: 'How to report a vulnerability in Oryne privately, what we do in return, what is in scope and the ground rules for testing.',
+  },
   privacy: {
     path: '/privacy',
     title: 'Privacy policy | Oryne Pay',

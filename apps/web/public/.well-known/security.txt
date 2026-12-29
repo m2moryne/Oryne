@@ -1,0 +1,6 @@
+Contact: https://github.com/m2moryne/Oryne/security/advisories/new
+Contact: mailto:info@oryne.org
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://pay.oryne.org/.well-known/security.txt
+Policy: https://pay.oryne.org/security/disclosure

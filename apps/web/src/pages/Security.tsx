@@ -94,7 +94,8 @@ export default function Security() {
             <>
               <p>
                 If you find a security issue, please email <A href={`mailto:${EMAIL}?subject=Security%20report`}>{EMAIL}</A>{' '}
-                with “Security report” in the subject. Include what you found, how to reproduce it and what it affects.
+                with “Security report” in the subject. Include what you found, how to reproduce it and what it affects. The{' '}
+                <A href="/security/disclosure">disclosure page</A> has the full policy, what is in scope and the ground rules.
               </p>
               <Bullets
                 items={[

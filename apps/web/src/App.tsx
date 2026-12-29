@@ -30,6 +30,7 @@ import { Navigation } from './components/Navigation'
 import { ScrollManager } from './components/ScrollManager'
 import { DOCS_URL, soonPages } from './lib/site'
 import ComingSoon from './pages/ComingSoon'
+import Disclosure from './pages/Disclosure'
 import NotFound from './pages/NotFound'
 import Partners from './pages/Partners'
 import Contact from './pages/Contact'
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/status" element={<Status />} />
           <Route path="/security" element={<Security />} />
+          <Route path="/security/disclosure" element={<Disclosure />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           {soonPages.map((page) => (
