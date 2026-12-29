@@ -13,12 +13,12 @@ import { newId, now, type Db } from './db.ts'
  */
 
 export const categories = [
-  { id: 'announcements', name: 'Announcements', text: 'News from the Oryne team', staffOnly: true },
-  { id: 'help', name: 'Help', text: 'Stuck? Ask here', staffOnly: false },
-  { id: 'show', name: 'Show and tell', text: 'What you built with Oryne', staffOnly: false },
-  { id: 'ideas', name: 'Ideas and feedback', text: 'What should we build or change?', staffOnly: false },
-  { id: 'integrations', name: 'Integrations', text: 'SDKs, MCP, frameworks and the languages you use', staffOnly: false },
-  { id: 'general', name: 'General', text: 'Anything else about agents that pay', staffOnly: false },
+  { id: 'announcements', name: 'Announcements', text: 'News from the Oryne team', staffOnly: true, color: '#fc771f' },
+  { id: 'help', name: 'Help', text: 'Stuck? Ask here', staffOnly: false, color: '#43305a' },
+  { id: 'show', name: 'Show and tell', text: 'What you built with Oryne', staffOnly: false, color: '#1f7a4d' },
+  { id: 'ideas', name: 'Ideas and feedback', text: 'What should we build or change?', staffOnly: false, color: '#b8aea1' },
+  { id: 'integrations', name: 'Integrations', text: 'SDKs, MCP, frameworks and the languages you use', staffOnly: false, color: '#0f1b30' },
+  { id: 'general', name: 'General', text: 'Anything else about agents that pay', staffOnly: false, color: '#6e1f2a' },
 ] as const
 
 const TITLE_MAX = 140
@@ -38,6 +38,7 @@ type TopicRow = {
   created_at: number
   last_activity: number
   replies: number
+  views: number
   pinned: number
   locked: number
   deleted: number
@@ -107,7 +108,10 @@ export function createCommunity(config: Config, db: Db) {
     staff: isModerator(row.author, row.email),
   })
 
-  const topicView = (row: TopicRow, withBody = false) => ({
+  /** The start of a post as plain text, for the list. */
+  const excerpt = (body: string) => body.replace(/```[\s\S]*?```/g, ' ').replace(/[`*#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 220)
+
+  const topicView = (row: TopicRow, withBody = false, posters: Array<{ name: string; avatar: string | null }> = []) => ({
     id: row.id,
     category: row.category,
     title: row.deleted ? '[removed]' : row.title,
@@ -116,6 +120,9 @@ export function createCommunity(config: Config, db: Db) {
     createdAt: row.created_at,
     lastActivity: row.last_activity,
     replies: row.replies,
+    views: Number(row.views ?? 0),
+    excerpt: row.deleted ? '' : excerpt(row.body),
+    posters,
     pinned: !!row.pinned,
     locked: !!row.locked,
     removed: !!row.deleted,
@@ -128,30 +135,81 @@ export function createCommunity(config: Config, db: Db) {
     return Number(row?.n ?? 0)
   }
 
-  app.get('/categories', (c) => c.json({ categories }))
+  app.get('/categories', async (c) => {
+    const counts = await db.prepare('select category, count(*) as n from community_topics where deleted = 0 group by category').all<{ category: string; n: number | string }>()
+    return c.json({ categories: categories.map((entry) => ({ ...entry, topics: Number(counts.find((row) => row.category === entry.id)?.n ?? 0) })) })
+  })
 
   app.get('/me', async (c) => {
     const who = await requireViewer(c.req.header('authorization'))
     return c.json({ name: who.name, avatar: who.avatar, moderator: who.moderator })
   })
 
+  /** The people in a topic: its author and the first few who replied. */
+  async function postersOf(rows: TopicRow[]) {
+    if (rows.length === 0) return new Map<string, Array<{ name: string; avatar: string | null }>>()
+    const ids = rows.map((row) => row.id)
+    const marks = ids.map(() => '?').join(',')
+    const repliers = await db
+      .prepare(
+        `select r.topic, r.author, u.name, u.avatar, min(r.created_at) as first from community_replies r
+         left join users u on u.subject = r.author where r.deleted = 0 and r.topic in (${marks})
+         group by r.topic, r.author, u.name, u.avatar order by first asc`,
+      )
+      .all<{ topic: string; author: string; name: string | null; avatar: string | null }>(...ids)
+    const map = new Map<string, Array<{ name: string; avatar: string | null; subject: string }>>()
+    for (const row of rows) map.set(row.id, [{ subject: row.author, name: displayName(row.name, row.author), avatar: row.avatar ?? null }])
+    for (const reply of repliers) {
+      const list = map.get(reply.topic)!
+      if (!list.some((person) => person.subject === reply.author) && list.length < 5) {
+        list.push({ subject: reply.author, name: displayName(reply.name, reply.author), avatar: reply.avatar ?? null })
+      }
+    }
+    return new Map([...map].map(([id, list]) => [id, list.map(({ name, avatar }) => ({ name, avatar }))]))
+  }
+
+  /**
+   * Latest: newest activity first, pinned on top. Hot: what people are replying to and reading now, with a
+   * newer topic counting for more. ?q= searches titles and posts. ?category= narrows to one.
+   */
   app.get('/topics', async (c) => {
     const category = c.req.query('category')
     if (category && !categories.some((entry) => entry.id === category)) throw new HTTPException(404, { message: 'No such category' })
     const page = Math.max(1, Math.floor(Number(c.req.query('page') ?? 1)) || 1)
+    const search = (c.req.query('q') ?? '').trim().toLowerCase().slice(0, 80)
+    const hot = c.req.query('sort') === 'hot'
     const params: Array<string | number> = []
     let where = 't.deleted = 0'
     if (category) {
       where += ' and t.category = ?'
       params.push(category)
     }
-    const rows = await db
-      .prepare(
-        `select t.*, u.name, u.avatar, u.email from community_topics t left join users u on u.subject = t.author
-         where ${where} order by t.pinned desc, t.last_activity desc limit ? offset ?`,
-      )
-      .all<TopicRow>(...params, PAGE + 1, (page - 1) * PAGE)
-    return c.json({ topics: rows.slice(0, PAGE).map((row) => topicView(row)), page, hasMore: rows.length > PAGE })
+    if (search) {
+      where += ' and (lower(t.title) like ? or lower(t.body) like ?)'
+      params.push(`%${search}%`, `%${search}%`)
+    }
+    const select = `select t.*, u.name, u.avatar, u.email from community_topics t left join users u on u.subject = t.author where ${where}`
+    if (hot) {
+      const rows = await db.prepare(`${select} order by t.last_activity desc limit 200`).all<TopicRow>(...params)
+      const score = (row: TopicRow) => {
+        const hours = Math.max(0, (now() - row.last_activity) / 3600)
+        return ((Number(row.replies) * 4 + Number(row.views) + 1) * (row.pinned ? 2 : 1)) / Math.pow(hours + 2, 1.3)
+      }
+      const ranked = rows.sort((a, b) => score(b) - score(a))
+      const slice = ranked.slice((page - 1) * PAGE, page * PAGE)
+      const posters = await postersOf(slice)
+      return c.json({ topics: slice.map((row) => topicView(row, false, posters.get(row.id))), page, hasMore: ranked.length > page * PAGE })
+    }
+    const rows = await db.prepare(`${select} order by t.pinned desc, t.last_activity desc limit ? offset ?`).all<TopicRow>(...params, PAGE + 1, (page - 1) * PAGE)
+    const slice = rows.slice(0, PAGE)
+    const posters = await postersOf(slice)
+    return c.json({ topics: slice.map((row) => topicView(row, false, posters.get(row.id))), page, hasMore: rows.length > PAGE })
+  })
+
+  /** Counted once per visitor per topic by the site (it remembers what this browser has already counted). */
+  app.post('/topics/:id/view', async (c) => {
+    await db.prepare('update community_topics set views = views + 1 where id = ? and deleted = 0').run(c.req.param('id'))
+    return c.json({ ok: true })
   })
 
   app.get('/topics/:id', async (c) => {

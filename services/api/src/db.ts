@@ -210,7 +210,7 @@ create table if not exists community_topics (
   id text primary key, author text not null, category text not null,
   title text not null, body text not null,
   created_at ${int} not null, last_activity ${int} not null,
-  replies ${int} not null default 0,
+  replies ${int} not null default 0, views ${int} not null default 0,
   pinned ${int} not null default 0, locked ${int} not null default 0, deleted ${int} not null default 0
 );
 create index if not exists community_topics_list on community_topics(category, pinned desc, last_activity desc);
@@ -241,6 +241,7 @@ const sqliteAdditions = [
   'alter table apps add column verify_token text',
   'alter table apps add column verified_host text',
   'alter table apps add column verified_at integer',
+  'alter table community_topics add column views integer not null default 0',
 ]
 
 /** Columns added after a table first shipped, for Postgres databases that already have it. */
@@ -251,6 +252,7 @@ const postgresAdditions = [
   'alter table apps add column if not exists verify_token text',
   'alter table apps add column if not exists verified_host text',
   'alter table apps add column if not exists verified_at bigint',
+  'alter table community_topics add column if not exists views bigint not null default 0',
 ]
 
 type Param = string | number | bigint | null | undefined | Uint8Array

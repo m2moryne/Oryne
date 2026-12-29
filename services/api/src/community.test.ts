@@ -93,3 +93,32 @@ test('sign-in may return to the dashboard or the community site, and nowhere els
   assert.equal(returnTarget(config, 'https://community.oryne.org.evil.example/x'), '/app')
   assert.equal(returnTarget(config, 'https://community.oryne.org/x#frag'), '/app')
 })
+
+test('the list shows who took part, counts views once told, finds words, and ranks hot topics', async () => {
+  const { app, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada Lovelace')
+  const bob = await sign('github:bob', 'Bob Stone')
+  const first = (await (await post(app, '/topics', ada, { category: 'help', title: 'Mandates and expiry', body: 'How does an expiry date work for an agent?' })).json()) as { id: string }
+  const second = (await (await post(app, '/topics', ada, { category: 'general', title: 'Quiet topic here', body: 'Nothing much to say about it' })).json()) as { id: string }
+  await post(app, `/topics/${first.id}/replies`, bob, { body: 'It stops the agent at the date.' })
+  await post(app, `/topics/${first.id}/view`, undefined, {})
+  await post(app, `/topics/${first.id}/view`, undefined, {})
+
+  const latest = (await (await app.request('/topics')).json()) as { topics: Array<{ id: string; views: number; replies: number; posters: Array<{ name: string }>; excerpt: string }> }
+  const item = latest.topics.find((entry) => entry.id === first.id)!
+  assert.equal(item.views, 2)
+  assert.equal(item.replies, 1)
+  assert.deepEqual(item.posters.map((person) => person.name), ['Ada L.', 'Bob S.'])
+  assert.match(item.excerpt, /expiry date/)
+
+  const hot = (await (await app.request('/topics?sort=hot')).json()) as { topics: Array<{ id: string }> }
+  assert.equal(hot.topics[0].id, first.id)
+  assert.equal(hot.topics.length, 2)
+
+  const found = (await (await app.request('/topics?q=quiet')).json()) as { topics: Array<{ id: string }> }
+  assert.deepEqual(found.topics.map((entry) => entry.id), [second.id])
+
+  const cats = (await (await app.request('/categories')).json()) as { categories: Array<{ id: string; topics: number; color: string }> }
+  assert.equal(cats.categories.find((entry) => entry.id === 'help')!.topics, 1)
+  assert.match(cats.categories[0].color, /^#[0-9a-f]{6}$/)
+})
