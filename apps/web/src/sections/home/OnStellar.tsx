@@ -18,9 +18,9 @@ export function OnStellar() {
       </Reveal>
       <Reveal delay={120}>
         <p className="type-lede mt-10 max-w-lg text-muted">
-          Machine payments are small and constant. They need a network where a payment of a tenth of a cent still makes
-          sense. Oryne speaks the open protocols already live on Stellar, x402 and MPP, so any service that accepts them
-          accepts Oryne agents.
+          Machine payments are tiny and constant, so they need a network where a tenth of a cent still makes sense. Oryne
+          speaks the open protocols already live on Stellar, x402 and MPP, so any service that accepts them accepts
+          Oryne agents.
         </p>
       </Reveal>
       <Reveal delay={180}>

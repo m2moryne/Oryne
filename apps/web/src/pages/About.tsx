@@ -23,9 +23,9 @@ export default function About() {
                 that means handing an agent a card number or an API key with no ceiling, and hoping it behaves.
               </p>
               <p>
-                We think the limits should be part of the money itself. With Oryne you set a budget, a cap per payment and
-                the services an agent may pay, and the network checks every payment against them. If a payment breaks a
-                rule it doesn’t happen, whatever the agent, its prompt or our servers say.
+                We think the limits belong in the money itself. You set a budget, a cap per payment and the services an
+                agent may pay, and the network checks every payment against them. A payment that breaks a rule doesn’t
+                happen, whatever the agent, its prompt or our servers say.
               </p>
             </>
           ),
