@@ -79,8 +79,8 @@ export function Film() {
         </h2>
       </Reveal>
 
-      <Reveal delay={120} className="mt-14">
-        <div className="overflow-hidden bg-[#0b0613]">
+      <Reveal delay={120} className="mt-12 grid items-center gap-x-10 gap-y-8 lg:grid-cols-12">
+        <div className="overflow-hidden bg-[#0b0613] lg:col-span-7">
           <video
             ref={video}
             muted
@@ -96,7 +96,7 @@ export function Film() {
           </video>
         </div>
 
-        <ol className="mt-6 grid gap-x-6 gap-y-3 md:grid-cols-4">
+        <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
           {beats.map((beat, index) => (
             <li key={beat.title}>
               <button
