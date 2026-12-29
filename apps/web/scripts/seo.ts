@@ -7,7 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { disallowedPaths, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
+import { disallowedPaths, ogImage, publicPages, SITE_URL, type PageMeta } from '../src/lib/seo.ts'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const template = readFileSync(`${dist}index.html`, 'utf8')
@@ -42,6 +42,8 @@ function pageHtml({ title, description, path }: PageMeta & { path: string }) {
     [/(<meta property="og:title" content=")[^"]*"/, `$1${t}"`],
     [/(<meta\s+property="og:description"\s+content=")[^"]*"/, `$1${d}"`],
     [/(<meta property="og:url" content=")[^"]*"/, `$1${url}"`],
+    [/(<meta property="og:image" content=")[^"]*"/, `$1${escape(ogImage(path))}"`],
+    [/(<meta name="twitter:image" content=")[^"]*"/, `$1${escape(ogImage(path))}"`],
     [/(<meta name="twitter:title" content=")[^"]*"/, `$1${t}"`],
     [/(<meta\s+name="twitter:description"\s+content=")[^"]*"/, `$1${d}"`],
   ]

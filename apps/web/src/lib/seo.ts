@@ -10,6 +10,13 @@
 /** Oryne Pay lives on its own subdomain; oryne.org is the company site (Oryne Northbridge Network Limited). */
 export const SITE_URL = 'https://pay.oryne.org'
 
+/** The share image for a page (public/og, made by design/og/generate.py). Pages without their own use the home one. */
+export function ogImage(path: string) {
+  const name = path === '/' ? 'home' : path.split('/')[1]
+  const own = ['how-it-works', 'product', 'pricing', 'partners', 'security', 'about', 'vision', 'contact', 'status']
+  return `${SITE_URL}/og/${own.includes(name) ? name : 'home'}.png`
+}
+
 export type PageMeta = {
   title: string
   description: string

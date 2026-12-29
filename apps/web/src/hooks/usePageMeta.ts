@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { SITE_URL, type PageMeta } from '../lib/seo'
+import { ogImage, SITE_URL, type PageMeta } from '../lib/seo'
 
 /** Finds the head tag matching `selector`, creating it from `create` when missing. */
 function headTag<T extends Element>(selector: string, create: () => T) {
@@ -30,6 +30,8 @@ export function usePageMeta({ title, description, path, noindex }: PageMeta) {
     meta('property', 'og:title', title)
     meta('property', 'og:description', description)
     meta('property', 'og:url', url)
+    meta('property', 'og:image', ogImage(path ?? pathname))
+    meta('name', 'twitter:image', ogImage(path ?? pathname))
     meta('name', 'twitter:title', title)
     meta('name', 'twitter:description', description)
     meta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow')
