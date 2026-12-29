@@ -8,8 +8,6 @@ type ButtonProps = {
   children: ReactNode
   variant?: 'primary' | 'accent' | 'light' | 'stellar' | 'outline' | 'outlineLight'
   size?: 'sm' | 'md'
-  /** Trailing icon; nudges forward on hover. */
-  icon?: LucideIcon
   /** Leading icon; stays put. */
   leadingIcon?: LucideIcon
   /** Internal route. Renders a router link. */
@@ -42,7 +40,6 @@ export function Button({
   children,
   variant = 'primary',
   size = 'md',
-  icon,
   leadingIcon,
   to,
   type = 'button',
@@ -61,13 +58,6 @@ export function Button({
     <>
       {leadingIcon && <Icon icon={leadingIcon} size={16} />}
       {children}
-      {icon && (
-        <Icon
-          icon={icon}
-          size={16}
-          className="transition-transform duration-300 ease-quiet group-hover:translate-x-1"
-        />
-      )}
     </>
   )
 

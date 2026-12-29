@@ -7,7 +7,6 @@ export default function Privacy() {
   usePageMeta(publicPages.privacy)
   return (
     <ProsePage
-      label="Privacy"
       title="Privacy policy"
       lede="What Oryne collects, why, who else sees it and what you can ask us to do with it. We collect what’s needed to run your wallet and nothing to sell."
       updated="November 3, 2026"

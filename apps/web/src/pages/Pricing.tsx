@@ -85,7 +85,6 @@ export default function Pricing() {
   return (
     <>
       <PageHero
-        label="Pricing"
         title="Pay when your agents do."
         lede={`No subscription. Every feature on every account. Your agents’ first ${dollars(pricing.freeMonthly)} of payments each month are free; after that, ${feePercent} of each payment, never more than ${dollars(pricing.capPerPayment)}.`}
       />

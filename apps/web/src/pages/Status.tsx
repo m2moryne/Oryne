@@ -182,7 +182,6 @@ export default function Status() {
   return (
     <>
       <PageHero
-        label="Status"
         title="Is Oryne working?"
         lede="These checks run live from your browser against the same API, facilitator and Stellar network your agents use."
       />

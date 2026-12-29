@@ -10,7 +10,6 @@ export default function About() {
   usePageMeta(publicPages.about)
   return (
     <ProsePage
-      label="About"
       title="Wallets for software that pays."
       lede="Oryne gives AI agents a wallet they can spend from, with limits written into a smart contract on Stellar. The agent can pay for what it needs; it can’t spend past what you allowed."
       sections={[

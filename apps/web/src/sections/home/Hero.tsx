@@ -1,4 +1,4 @@
-import { ArrowRight, Code } from 'lucide-react'
+import { Code } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Container } from '../../components/Section'
 import { HeroField } from './HeroField'
@@ -28,7 +28,7 @@ export function Hero() {
           </p>
           {/* Equal columns keep both calls to action the same size; on phones they stack full width. */}
           <div className="mt-10 grid gap-4 sm:inline-grid sm:grid-cols-2">
-            <Button to="/app/agents?connect=1" variant="accent" icon={ArrowRight}>
+            <Button to="/app/agents?connect=1" variant="accent">
               Connect an agent
             </Button>
             <Button to="/app/developers" variant="outline" leadingIcon={Code}>

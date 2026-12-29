@@ -1,4 +1,4 @@
-import { ArrowRight, Code2, KeyRound, LayoutDashboard, MessageSquare, ShieldCheck, Smartphone, Store, Wallet, type LucideIcon } from 'lucide-react'
+import { Code2, Plus, KeyRound, LayoutDashboard, MessageSquare, ShieldCheck, Smartphone, Store, Wallet, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
@@ -142,7 +142,7 @@ export default function HowItWorks() {
         lede="Oryne gives an AI agent a way to pay for things from your wallet, while the wallet itself checks every payment against rules only you can change. Here is what happens, step by step."
       >
         <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-          <Button to="/app" icon={ArrowRight}>
+          <Button to="/app">
             Get started
           </Button>
           <TextLink to="/app/developers" className="type-label">
@@ -249,32 +249,39 @@ export default function HowItWorks() {
             Four ways people use it.
           </h2>
         </Reveal>
-        <div className="mt-14 grid gap-4 lg:grid-cols-2">
+        <div className="mt-14 divide-y divide-line border-y border-line">
           {stories.map((story, index) => (
-            <Reveal key={story.who} delay={index * 80}>
-              <article className="tone-white flex h-full flex-col border-t-2 border-t-stellar bg-white p-6 md:p-8">
-                <div className="flex items-start justify-between gap-4 text-muted">
-                  <Icon icon={story.icon} size={20} />
-                  {story.soon && (
-                    <span className="border border-taupe px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em]">
-                      Coming soon
-                    </span>
-                  )}
+            <Reveal key={story.who} delay={index * 60}>
+              <details className="tone-white group bg-white">
+                <summary className="grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 px-5 py-4 md:px-7 lg:grid-cols-[auto_minmax(0,5fr)_minmax(0,6fr)_auto] [&::-webkit-details-marker]:hidden">
+                  <Icon icon={story.icon} size={20} className="text-muted" />
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 className="text-base font-medium tracking-[-0.01em]">{story.who}</h3>
+                    {story.soon && (
+                      <span className="border border-taupe px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted">
+                        Coming soon
+                      </span>
+                    )}
+                  </span>
+                  <span className="col-span-3 col-start-1 row-start-2 text-sm leading-relaxed text-muted lg:col-span-1 lg:col-start-3 lg:row-start-1">
+                    {story.person}
+                  </span>
+                  <Icon icon={Plus} size={18} className="text-muted transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <div className="border-t border-line px-5 py-5 md:px-7 lg:pl-[3.75rem]">
+                  <p className="text-sm text-muted">
+                    <span className="text-charcoal">What they need:</span> {story.has}
+                  </p>
+                  <ol className="mt-4 space-y-2.5">
+                    {story.steps.map((step, stepIndex) => (
+                      <li key={step} className="grid grid-cols-[1.75rem_1fr] text-sm leading-relaxed text-muted">
+                        <span className="tabular-nums">{stepIndex + 1}.</span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-                <h3 className="mt-8 text-xl tracking-[-0.02em]">{story.who}</h3>
-                <p className="mt-3 text-sm leading-relaxed">{story.person}</p>
-                <p className="mt-2 text-sm text-muted">
-                  <span className="text-charcoal">What they need:</span> {story.has}
-                </p>
-                <ol className="mt-6 space-y-3 border-t border-line pt-6">
-                  {story.steps.map((step, stepIndex) => (
-                    <li key={step} className="grid grid-cols-[1.75rem_1fr] text-sm leading-relaxed text-muted">
-                      <span className="tabular-nums">{stepIndex + 1}.</span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </article>
+              </details>
             </Reveal>
           ))}
         </div>
@@ -322,7 +329,7 @@ export default function HowItWorks() {
             Give your agent a wallet. Keep the keys to it.
           </h2>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-            <Button to="/app" variant="accent" icon={ArrowRight}>
+            <Button to="/app" variant="accent">
               Open the dashboard
             </Button>
             <TextLink to="/contact" className="type-label">

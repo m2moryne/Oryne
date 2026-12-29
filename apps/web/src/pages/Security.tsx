@@ -9,7 +9,6 @@ export default function Security() {
   usePageMeta(publicPages.security)
   return (
     <ProsePage
-      label="Security"
       title="Limits that hold even if we don’t."
       lede="Oryne is built so that the things that matter most, who owns the money and what agents may spend, don’t depend on trusting our servers."
       sections={[

@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { Button } from '../../components/Button'
 import { EMAIL } from '../../lib/social'
@@ -69,14 +68,14 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
-        <Button type="submit" variant="accent" icon={ArrowRight}>
+        <Button type="submit" variant="accent">
           Send message
         </Button>
-        <p role="status" className="max-w-xs text-sm leading-relaxed text-muted">
-          {drafted
-            ? `Your message has been drafted in your email client. If nothing opened, write to ${EMAIL}.`
-            : 'Opens a draft in your email client.'}
-        </p>
+        {drafted && (
+          <p role="status" className="max-w-xs text-sm leading-relaxed text-muted">
+            {`Your message has been drafted in your email client. If nothing opened, write to ${EMAIL}.`}
+          </p>
+        )}
       </div>
     </form>
   )

@@ -55,7 +55,6 @@ export function Guarantee() {
         </div>
 
         <Reveal delay={160} className="lg:col-span-6 lg:col-start-7 lg:self-center">
-          <p className="type-label mb-4 text-muted">Try to break it</p>
           <MandateSimulator />
         </Reveal>
       </div>

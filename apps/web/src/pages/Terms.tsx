@@ -8,7 +8,6 @@ export default function Terms() {
   usePageMeta(publicPages.terms)
   return (
     <ProsePage
-      label="Terms"
       title="Terms of use"
       lede="The agreement between you and Oryne when you use the website, the dashboard, the API and our packages. Please read it; it’s short."
       updated="November 3, 2026"

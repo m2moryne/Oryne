@@ -9,13 +9,11 @@ export type ProseSection = { id: string; title: string; body: ReactNode }
  * sections with their titles in a left column on wide screens.
  */
 export function ProsePage({
-  label,
   title,
   lede,
   updated,
   sections,
 }: {
-  label: string
   title: ReactNode
   lede: ReactNode
   /** "Last updated" date for policies. */
@@ -24,7 +22,7 @@ export function ProsePage({
 }) {
   return (
     <>
-      <PageHero label={label} title={title} lede={lede}>
+      <PageHero title={title} lede={lede}>
         {updated && <p className="text-sm text-muted">Last updated {updated}</p>}
       </PageHero>
       <section className="tone-white pb-24 md:pb-32">

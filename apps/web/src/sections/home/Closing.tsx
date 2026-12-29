@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Reveal } from '../../components/Reveal'
 import { Section } from '../../components/Section'
@@ -18,7 +17,7 @@ export function Closing() {
             {'Create a wallet on Stellar testnet: connect an agent, set its mandate, watch it pay, approve what it asks for.'}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-            <Button to="/app/agents?connect=1" variant="accent" icon={ArrowRight}>
+            <Button to="/app/agents?connect=1" variant="accent">
               Try the dashboard
             </Button>
             <TextLink to="/contact" className="type-label">

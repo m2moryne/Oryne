@@ -13,7 +13,7 @@ type TextLinkProps = {
 
 export function TextLink({ children, to, href, className }: TextLinkProps) {
   const classes = cn(
-    'inline-flex items-center gap-2 border-b border-current/30 pb-1 transition-colors duration-300 ease-quiet hover:border-current',
+    'inline-flex h-10 items-center justify-center gap-2 border border-current/35 px-5 text-[0.8125rem] font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors duration-300 ease-quiet hover:border-current hover:bg-current/10',
     className,
   )
 
