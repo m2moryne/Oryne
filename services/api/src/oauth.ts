@@ -54,8 +54,7 @@ export function returnTarget(config: Config, value: unknown) {
   if (typeof value === 'string' && /^https?:\/\//.test(value)) {
     try {
       const url = new URL(value)
-      const allowed = config.communityOrigins ?? [config.communityUrl]
-      if (allowed.includes(url.origin) && !url.hash) return `${url.origin}${url.pathname}${url.search}`
+      if (url.origin === new URL(config.communityUrl).origin && !url.hash) return `${url.origin}${url.pathname}${url.search}`
     } catch {
       // not a URL: fall through to the dashboard
     }

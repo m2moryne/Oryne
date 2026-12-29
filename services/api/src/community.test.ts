@@ -8,11 +8,7 @@ import { openDb, now } from './db.ts'
 import { returnTarget } from './oauth.ts'
 import type { Config } from './config.ts'
 
-const config = {
-  communityUrl: 'https://community.oryne.org',
-  communityOrigins: ['https://community.oryne.org', 'https://community-preview.vercel.app'],
-  communityModerators: ['google:mod'],
-} as unknown as Config
+const config = { communityUrl: 'https://community.oryne.org', communityModerators: ['google:mod'] } as unknown as Config
 
 async function setup() {
   const db = await openDb({ dataDir: mkdtempSync(join(tmpdir(), 'oryne-community-')) })
@@ -93,7 +89,6 @@ test('the same reply twice is refused, and hourly limits hold', async () => {
 test('sign-in may return to the dashboard or the community site, and nowhere else', () => {
   assert.equal(returnTarget(config, '/app/developers'), '/app/developers')
   assert.equal(returnTarget(config, 'https://community.oryne.org/t/abc?x=1'), 'https://community.oryne.org/t/abc?x=1')
-  assert.equal(returnTarget(config, 'https://community-preview.vercel.app/t/abc'), 'https://community-preview.vercel.app/t/abc')
   assert.equal(returnTarget(config, 'https://evil.example/steal'), '/app')
   assert.equal(returnTarget(config, 'https://community.oryne.org.evil.example/x'), '/app')
   assert.equal(returnTarget(config, 'https://community.oryne.org/x#frag'), '/app')

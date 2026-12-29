@@ -20,8 +20,6 @@ export type Config = {
   corsOrigins: string[]
   /** The community site. Sign-in may send people back to it (and only to it, besides the dashboard). */
   communityUrl: string
-  /** Every address the community may be served from: communityUrl, plus any in COMMUNITY_EXTRA_ORIGINS (a preview address while the domain is being set up). */
-  communityOrigins: string[]
   /** People who moderate the community: sign-in emails or subjects (google:…, github:…), comma separated in the env. */
   communityModerators: string[]
   /** Public URL of this API, put in 402 responses as the facilitator. */
@@ -150,10 +148,8 @@ export function loadConfig(): Config {
       env('ADMIN_URL'),
       DOCS_ORIGIN,
       env('COMMUNITY_URL') ?? COMMUNITY_ORIGIN,
-      ...(env('COMMUNITY_EXTRA_ORIGINS') ?? '').split(/[\s,]+/),
     ),
     communityUrl: (env('COMMUNITY_URL') ?? COMMUNITY_ORIGIN).replace(/\/$/, ''),
-    communityOrigins: corsOrigins([env('COMMUNITY_URL') ?? COMMUNITY_ORIGIN, env('COMMUNITY_EXTRA_ORIGINS')].filter(Boolean).join(',')),
     communityModerators: (env('COMMUNITY_MODERATORS') ?? '')
       .split(/[\s,]+/)
       .map((entry) => entry.trim().toLowerCase())
