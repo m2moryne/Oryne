@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { createCommunity, displayName } from './community.ts'
+import { openDb, now } from './db.ts'
+import { returnTarget } from './oauth.ts'
+import type { Config } from './config.ts'
+
+const config = { communityUrl: 'https://community.oryne.org', communityModerators: ['google:mod'] } as unknown as Config
+
+async function setup() {
+  const db = await openDb({ dataDir: mkdtempSync(join(tmpdir(), 'oryne-community-')) })
+  const sign = async (subject: string, name: string) => {
+    await db.prepare('insert into users (subject, provider, email, name, avatar, created_at) values (?, ?, ?, ?, ?, ?)').run(subject, 'google', `${name}@example.com`, name, null, now())
+    await db.prepare('insert into sessions (token, address, expires_at) values (?, ?, ?)').run(`tok-${subject}`, subject, now() + 3600)
+    return { authorization: `Bearer tok-${subject}`, 'content-type': 'application/json' }
+  }
+  return { app: createCommunity(config, db), db, sign }
+}
+
+const post = (app: ReturnType<typeof createCommunity>, path: string, headers: Record<string, string> | undefined, body: unknown) =>
+  app.request(path, { method: 'POST', headers, body: JSON.stringify(body) })
+
+test('names show a first name and last initial, never the full name', () => {
+  assert.equal(displayName('Ada Lovelace', 'google:1'), 'Ada L.')
+  assert.equal(displayName('Ada', 'google:1'), 'Ada')
+  assert.equal(displayName(null, 'google:1'), 'Member')
+  assert.equal(displayName(null, `G${'A'.repeat(55)}`), 'GAAA…AAAA')
+})
+
+test('anyone can read, but posting needs a sign-in', async () => {
+  const { app } = await setup()
+  assert.equal((await app.request('/topics')).status, 200)
+  assert.equal((await post(app, '/topics', undefined, { category: 'help', title: 'Hello there', body: 'A question about mandates' })).status, 401)
+})
+
+test('a topic, a reply, and the list and counts that follow', async () => {
+  const { app, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada Lovelace')
+  const created = await post(app, '/topics', ada, { category: 'help', title: 'How do mandates expire?', body: 'I set an expiry date but want to extend it.' })
+  assert.equal(created.status, 201)
+  const { id } = (await created.json()) as { id: string }
+  const reply = await post(app, `/topics/${id}/replies`, await sign('github:bob', 'Bob'), { body: 'Replace the agent’s mandate from the dashboard.' })
+  assert.equal(reply.status, 201)
+  const topic = (await (await app.request(`/topics/${id}`)).json()) as { topic: { author: { name: string }; replies: number }; replies: Array<{ body: string }> }
+  assert.equal(topic.topic.author.name, 'Ada L.')
+  assert.equal(topic.topic.replies, 1)
+  assert.equal(topic.replies.length, 1)
+  const list = (await (await app.request('/topics?category=help')).json()) as { topics: Array<{ id: string }> }
+  assert.deepEqual(list.topics.map((entry) => entry.id), [id])
+})
+
+test('input is checked, and the announcements category is for the team', async () => {
+  const { app, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada')
+  assert.equal((await post(app, '/topics', ada, { category: 'nope', title: 'Hello there', body: 'long enough body' })).status, 400)
+  assert.equal((await post(app, '/topics', ada, { category: 'help', title: 'x', body: 'long enough body' })).status, 400)
+  assert.equal((await post(app, '/topics', ada, { category: 'announcements', title: 'Big news', body: 'long enough body' })).status, 403)
+  const mod = await sign('google:mod', 'Mia')
+  assert.equal((await post(app, '/topics', mod, { category: 'announcements', title: 'Big news', body: 'long enough body' })).status, 201)
+})
+
+test('a locked topic takes no replies; removing is for the author and moderators only', async () => {
+  const { app, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada')
+  const bob = await sign('github:bob', 'Bob')
+  const mod = await sign('google:mod', 'Mia')
+  const { id } = (await (await post(app, '/topics', ada, { category: 'general', title: 'A topic here', body: 'with a decent body' })).json()) as { id: string }
+  assert.equal((await post(app, `/topics/${id}/lock`, bob, {})).status, 403)
+  assert.equal((await post(app, `/topics/${id}/lock`, mod, { value: true })).status, 200)
+  assert.equal((await post(app, `/topics/${id}/replies`, bob, { body: 'late reply' })).status, 403)
+  assert.equal((await app.request(`/topics/${id}`, { method: 'DELETE', headers: bob })).status, 403)
+  assert.equal((await app.request(`/topics/${id}`, { method: 'DELETE', headers: ada })).status, 200)
+  assert.equal((await app.request(`/topics/${id}`)).status, 404)
+})
+
+test('the same reply twice is refused, and hourly limits hold', async () => {
+  const { app, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada')
+  const { id } = (await (await post(app, '/topics', ada, { category: 'general', title: 'A topic here', body: 'with a decent body' })).json()) as { id: string }
+  assert.equal((await post(app, `/topics/${id}/replies`, ada, { body: 'same words' })).status, 201)
+  assert.equal((await post(app, `/topics/${id}/replies`, ada, { body: 'same words' })).status, 409)
+  for (let i = 0; i < 4; i++) await post(app, '/topics', ada, { category: 'general', title: `Topic number ${i}`, body: 'with a decent body' })
+  assert.equal((await post(app, '/topics', ada, { category: 'general', title: 'One too many', body: 'with a decent body' })).status, 429)
+})
+
+test('sign-in may return to the dashboard or the community site, and nowhere else', () => {
+  assert.equal(returnTarget(config, '/app/developers'), '/app/developers')
+  assert.equal(returnTarget(config, 'https://community.oryne.org/t/abc?x=1'), 'https://community.oryne.org/t/abc?x=1')
+  assert.equal(returnTarget(config, 'https://evil.example/steal'), '/app')
+  assert.equal(returnTarget(config, 'https://community.oryne.org.evil.example/x'), '/app')
+  assert.equal(returnTarget(config, 'https://community.oryne.org/x#frag'), '/app')
+})

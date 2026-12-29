@@ -18,6 +18,7 @@ import { createKey, listKeys, revokeKey, scopes as keyScopes } from './api-keys.
 import { agentAuth, createChallenge, ownerAuth, verifyChallenge, type AgentRow, type OwnerVariables } from './auth.ts'
 import { createEmailCodes } from './email-codes.ts'
 import { createFunding } from './funding.ts'
+import { createCommunity } from './community.ts'
 import { createWallets, emailOf, type WalletRequest } from './wallets.ts'
 import { createTeam } from './team.ts'
 import { createSession, finish, providers, startUrl, type Provider } from './oauth.ts'
@@ -273,6 +274,9 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       exposeHeaders: ['x-request-id'],
     }),
   )
+
+  // The community: public to read, a signed-in account to post (community.ts).
+  app.route('/v1/community', createCommunity(config, db))
 
   app.onError((error, c) => {
     if (error instanceof HTTPException) return c.json({ error: error.message }, error.status)

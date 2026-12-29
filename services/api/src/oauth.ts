@@ -45,6 +45,23 @@ function credentials(config: Config, provider: Provider) {
 const dashboardPath = (value: unknown) =>
   typeof value === 'string' && /^\/app(\/[A-Za-z0-9/_-]*)?$/.test(value) ? value : '/app'
 
+/**
+ * Where to come back to: a dashboard path, or an address on the community site
+ * (https://community.oryne.org/…). Nothing else, so sign-in can't be used to
+ * send a session to another site.
+ */
+export function returnTarget(config: Config, value: unknown) {
+  if (typeof value === 'string' && /^https?:\/\//.test(value)) {
+    try {
+      const url = new URL(value)
+      if (url.origin === new URL(config.communityUrl).origin && !url.hash) return `${url.origin}${url.pathname}${url.search}`
+    } catch {
+      // not a URL: fall through to the dashboard
+    }
+  }
+  return dashboardPath(value)
+}
+
 /** Where to send the browser to start signing in. `next` is where to come back to. */
 export async function startUrl(config: Config, db: Db, provider: Provider, next?: string) {
   const app = credentials(config, provider)
@@ -53,7 +70,7 @@ export async function startUrl(config: Config, db: Db, provider: Provider, next?
   await db.prepare('insert into challenges (nonce, address, message, expires_at) values (?, ?, ?, ?)').run(
     state,
     provider,
-    `oauth:${dashboardPath(next)}`,
+    `oauth:${returnTarget(config, next)}`,
     now() + STATE_TTL,
   )
   const url = new URL(endpoints[provider].authorize)
@@ -132,8 +149,9 @@ export async function finish(config: Config, db: Db, provider: Provider, code?: 
         | undefined)
     : undefined
   // Back to the page sign-in started from, so Developers sign-ins land in the developer console.
-  const path = dashboardPath(row?.message.startsWith('oauth:') ? row.message.slice(6) : undefined)
-  const back = (params: Record<string, string>) => `${config.webUrl}${path}#${new URLSearchParams(params)}`
+  const target = returnTarget(config, row?.message.startsWith('oauth:') ? row.message.slice(6) : undefined)
+  const back = (params: Record<string, string>) =>
+    `${target.startsWith('http') ? '' : config.webUrl}${target}#${new URLSearchParams(params)}`
   if (state) await db.prepare('delete from challenges where nonce = ?').run(state)
   if (!code || !row || row.address !== provider || row.expires_at < now()) {
     return back({ error: 'Sign-in expired or was cancelled. Try again.' })

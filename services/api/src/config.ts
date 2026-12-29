@@ -18,6 +18,10 @@ export type Config = {
   databaseUrl?: string
   /** Origins allowed to call the API from a browser. */
   corsOrigins: string[]
+  /** The community site. Sign-in may send people back to it (and only to it, besides the dashboard). */
+  communityUrl: string
+  /** People who moderate the community: sign-in emails or subjects (google:…, github:…), comma separated in the env. */
+  communityModerators: string[]
   /** Public URL of this API, put in 402 responses as the facilitator. */
   publicUrl: string
   /** Secret of the account that pays fees and deploys wallets. Generated on testnet if unset. */
@@ -110,6 +114,7 @@ function secret(name: string) {
  */
 /** The docs site talks to the public OryneAI assistant, so its origin is always allowed. */
 const DOCS_ORIGIN = 'https://docs.oryne.org'
+const COMMUNITY_ORIGIN = 'https://community.oryne.org'
 
 function corsOrigins(list: string, ...alwaysAllowed: Array<string | undefined>) {
   const origins = [...list.split(/[\s,]+/), ...alwaysAllowed.map((url) => url ?? '')]
@@ -142,7 +147,13 @@ export function loadConfig(): Config {
       env('WEB_URL'),
       env('ADMIN_URL'),
       DOCS_ORIGIN,
+      env('COMMUNITY_URL') ?? COMMUNITY_ORIGIN,
     ),
+    communityUrl: (env('COMMUNITY_URL') ?? COMMUNITY_ORIGIN).replace(/\/$/, ''),
+    communityModerators: (env('COMMUNITY_MODERATORS') ?? '')
+      .split(/[\s,]+/)
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean),
     publicUrl: env('PUBLIC_URL') ?? `http://localhost:${port}`,
     sponsorSecret: secret('SPONSOR_SECRET'),
     tokenId: env('TOKEN_ID'),

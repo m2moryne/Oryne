@@ -204,6 +204,25 @@ create table if not exists apps (
   verify_token text, verified_host text, verified_at ${int}   -- proof the developer controls the website
 );
 create index if not exists apps_owner on apps(owner, created_at desc);
+
+-- The community (community.ts): topics, replies and reports.
+create table if not exists community_topics (
+  id text primary key, author text not null, category text not null,
+  title text not null, body text not null,
+  created_at ${int} not null, last_activity ${int} not null,
+  replies ${int} not null default 0,
+  pinned ${int} not null default 0, locked ${int} not null default 0, deleted ${int} not null default 0
+);
+create index if not exists community_topics_list on community_topics(category, pinned desc, last_activity desc);
+create table if not exists community_replies (
+  id text primary key, topic text not null, author text not null, body text not null,
+  created_at ${int} not null, deleted ${int} not null default 0
+);
+create index if not exists community_replies_topic on community_replies(topic, created_at);
+create table if not exists community_reports (
+  id text primary key, kind text not null, target text not null, reporter text not null,
+  reason text not null, created_at ${int} not null
+);
 `
 
 /**
