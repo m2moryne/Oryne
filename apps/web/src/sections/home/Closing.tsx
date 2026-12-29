@@ -16,11 +16,11 @@ export function Closing() {
           <p className="type-lede text-muted">
             {'Create a wallet on Stellar testnet: connect an agent, set its mandate, watch it pay, approve what it asks for.'}
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <div className="mt-10 grid gap-4 sm:inline-grid sm:grid-cols-2">
             <Button to="/app/agents?connect=1" variant="accent">
               Try the dashboard
             </Button>
-            <TextLink to="/contact" className="type-label">
+            <TextLink to="/contact">
               Talk to us
             </TextLink>
           </div>

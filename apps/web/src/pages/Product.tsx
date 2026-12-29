@@ -175,11 +175,11 @@ export default function Product() {
         title="A wallet for every agent, and a contract that keeps it honest."
         lede="Oryne is a small set of parts that fit together: a smart wallet you own on Stellar, mandates enforced inside it, tools that let any agent pay, and a kit that lets any service get paid."
       >
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <div className="grid gap-4 sm:inline-grid sm:grid-cols-2">
           <Button to="/app">
             Open the dashboard
           </Button>
-          <TextLink to="/app/developers" className="type-label">
+          <TextLink to="/app/developers">
             For developers
           </TextLink>
         </div>

@@ -28,7 +28,7 @@ export function OnStellar() {
           {facts.map((fact) => (
             <div key={fact.label} className="border-t border-line pt-4">
               <dt className="type-label text-muted">{fact.label}</dt>
-              <dd className="mt-3 text-3xl tracking-[-0.03em] text-stellar">{fact.value}</dd>
+              <dd className="mt-3 text-3xl tracking-[-0.03em]">{fact.value}</dd>
               <dd className="mt-2 text-sm leading-relaxed text-muted">{fact.note}</dd>
             </div>
           ))}

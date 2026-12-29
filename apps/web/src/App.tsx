@@ -30,6 +30,8 @@ import { Navigation } from './components/Navigation'
 import { ScrollManager } from './components/ScrollManager'
 import { DOCS_URL, soonPages } from './lib/site'
 import ComingSoon from './pages/ComingSoon'
+import NotFound from './pages/NotFound'
+import Partners from './pages/Partners'
 import Contact from './pages/Contact'
 import Home from './pages/Home'
 import HowItWorks from './pages/HowItWorks'
@@ -84,6 +86,7 @@ export default function App() {
           <Route path="/docs/*" element={<DocsMoved />} />
           <Route path="/vision" element={<Vision />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/partners" element={<Partners />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/about" element={<About />} />
           <Route path="/status" element={<Status />} />
@@ -143,7 +146,9 @@ export default function App() {
         <Route path="/dev/*" element={<Navigate to="/app/developers" replace />} />
         <Route path="/developers" element={<Navigate to="/app/developers" replace />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<SiteLayout />}>
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </>
   )

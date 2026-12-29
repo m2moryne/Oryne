@@ -106,13 +106,13 @@ export default function Pricing() {
                 <ul className="mt-6 space-y-2.5 text-sm">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex gap-2.5">
-                      <Icon icon={Check} size={16} className={cn('mt-0.5 shrink-0', plan.highlight ? 'text-stellar' : 'text-green')} />
+                      <Icon icon={Check} size={16} className={cn('mt-0.5 shrink-0', plan.highlight ? 'text-orange' : 'text-green')} />
                       {feature}
                     </li>
                   ))}
                 </ul>
                 <div className="mt-auto pt-8">
-                  <Button to={plan.cta.to} variant={plan.highlight ? 'accent' : plan.name === 'Volume' ? 'stellar' : 'primary'} className="w-full">
+                  <Button to={plan.cta.to} variant={plan.highlight ? 'accent' : 'primary'} className="w-full">
                     {plan.cta.label}
                   </Button>
                 </div>
@@ -144,7 +144,7 @@ export default function Pricing() {
           <h2 className="type-statement max-w-[14ch]">Free, always.</h2>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {free.map((item) => (
-              <div key={item.title} className="border-t-2 border-stellar pt-5">
+              <div key={item.title} className="border-t border-line pt-5">
                 <h3 className="font-medium">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
               </div>

@@ -28,9 +28,9 @@ export default function ComingSoon({ name }: { name: string }) {
             open as soon as it&rsquo;s ready to carry weight.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <div className="mt-10 grid gap-4 sm:inline-grid sm:grid-cols-2">
             <Button to="/">Back to home</Button>
-            <TextLink to="/contact" className="type-label">
+            <TextLink to="/contact">
               Start a conversation
             </TextLink>
           </div>

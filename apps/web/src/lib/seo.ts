@@ -51,6 +51,12 @@ export const publicPages = {
     description:
       'Talk to Oryne about agent wallets, accepting payments from AI agents, partnerships or research. Builders, researchers and companies welcome.',
   },
+  partners: {
+    path: '/partners',
+    title: 'Partner with Oryne Pay — Apps, services and infrastructure for agent payments',
+    description:
+      'Work with Oryne: let your users give your app a wallet with limits, charge agents for your API, or build the payment infrastructure agents need on Stellar.',
+  },
   pricing: {
     path: '/pricing',
     title: 'Pricing — No subscription, pay when your agents do | Oryne Pay',

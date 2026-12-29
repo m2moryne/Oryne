@@ -37,6 +37,7 @@ export const footerGroups: Array<{ title: string; links: FooterLink[] }> = [
     links: [
       { label: 'Oryne (company)', href: 'https://oryne.org' },
       { label: 'About', to: '/about' },
+      { label: 'Partners', to: '/partners' },
       { label: 'Vision', to: '/vision' },
       { label: 'Security', to: '/security' },
     ],

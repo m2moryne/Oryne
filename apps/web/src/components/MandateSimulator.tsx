@@ -13,7 +13,7 @@ const payees = [
 /**
  * A try-it-yourself version of the wallet contract's __check_auth: pick a
  * payment and see which rule lets it through or stops it. Runs in the page;
- * the rules match contracts/agent-wallet.
+ * the rules match contracts/agent-wallet. A dark card on any section.
  */
 export function MandateSimulator({ className }: { className?: string }) {
   const amountId = useId()
@@ -36,58 +36,87 @@ export function MandateSimulator({ className }: { className?: string }) {
   const failed = checks.find((check) => !check.ok)
 
   return (
-    <div className={cn('border border-line', className)}>
-      <div className="grid gap-6 border-b border-line p-5 md:grid-cols-[1fr_1fr_auto] md:items-end md:p-6">
-        <div>
-          <label htmlFor={amountId} className="type-label text-muted">
-            Agent tries to pay
+    <div className={cn('tone-charcoal overflow-hidden rounded-2xl bg-ink', className)}>
+      <div className="p-6 md:p-7">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <label htmlFor={amountId} className="text-xs text-muted">
+              Agent tries to pay
+            </label>
+            <p className="mt-1 text-4xl tracking-[-0.04em] tabular-nums">${amount.toFixed(2)}</p>
+          </div>
+          <label className="flex cursor-pointer items-center gap-2.5 pb-1.5 text-xs text-muted">
+            Owner paused the agent
+            <span
+              className={cn(
+                'relative h-5 w-9 rounded-full transition-colors duration-300',
+                paused ? 'bg-orange' : 'bg-cream/25',
+              )}
+            >
+              <input
+                type="checkbox"
+                checked={paused}
+                onChange={(event) => setPaused(event.target.checked)}
+                className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute left-0.5 top-0.5 size-4 rounded-full bg-white transition-transform duration-300',
+                  paused && 'translate-x-4',
+                )}
+              />
+            </span>
           </label>
-          <p className="mt-3 text-3xl tracking-[-0.03em] tabular-nums">${amount.toFixed(2)}</p>
-          <input
-            id={amountId}
-            type="range"
-            min={0.5}
-            max={60}
-            step={0.5}
-            value={amount}
-            onChange={(event) => setAmount(Number(event.target.value))}
-            className="mt-3 w-full accent-current"
-          />
         </div>
-        <fieldset>
-          <legend className="type-label text-muted">To</legend>
-          <div className="mt-3 space-y-1.5">
+        <input
+          id={amountId}
+          type="range"
+          min={0.5}
+          max={60}
+          step={0.5}
+          value={amount}
+          onChange={(event) => setAmount(Number(event.target.value))}
+          className="mt-4 w-full accent-orange"
+        />
+
+        <fieldset className="mt-5">
+          <legend className="text-xs text-muted">To</legend>
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {payees.map((option) => (
-              <label key={option.name} className="flex cursor-pointer items-center gap-2.5 text-sm">
+              <label
+                key={option.name}
+                className={cn(
+                  'cursor-pointer rounded-full border px-3.5 py-1.5 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange',
+                  payee === option.name ? 'border-cream bg-cream text-ink' : 'border-cream/25 text-cream/80 hover:border-cream/60',
+                )}
+              >
                 <input
                   type="radio"
                   name="sim-payee"
                   checked={payee === option.name}
                   onChange={() => setPayee(option.name)}
-                  className="accent-current"
+                  className="sr-only"
                 />
                 {option.name}
               </label>
             ))}
           </div>
         </fieldset>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-          <input
-            type="checkbox"
-            checked={paused}
-            onChange={(event) => setPaused(event.target.checked)}
-            className="accent-current"
-          />
-          Owner paused the agent
-        </label>
       </div>
 
-      <ul className="space-y-2.5 p-5 text-sm md:p-6">
+      <ul className="space-y-3 border-t border-cream/15 px-6 py-5 text-sm md:px-7">
         {checks.map((check) => (
-          <li key={check.label} className={cn('flex items-center gap-3', !check.ok && 'font-medium')}>
-            <Icon icon={check.ok ? Check : X} size={16} className={check.ok ? 'text-muted' : undefined} />
+          <li key={check.label} className={cn('flex items-center gap-3', check.ok ? 'text-cream/80' : 'text-orange')}>
+            <span
+              className={cn(
+                'flex size-5 shrink-0 items-center justify-center rounded-full border',
+                check.ok ? 'border-cream/30' : 'border-orange',
+              )}
+            >
+              <Icon icon={check.ok ? Check : X} size={12} />
+            </span>
             <span>{check.label}</span>
-            <span className="ml-auto text-xs text-muted">{check.ok ? 'passes' : 'fails'}</span>
           </li>
         ))}
       </ul>
@@ -95,8 +124,8 @@ export function MandateSimulator({ className }: { className?: string }) {
       <p
         role="status"
         className={cn(
-          'border-t border-line px-5 py-4 font-mono text-[0.8125rem] md:px-6',
-          failed && 'bg-accent/10',
+          'border-t border-cream/15 px-6 py-4 font-mono text-[0.8125rem] leading-relaxed md:px-7',
+          failed ? 'text-orange' : 'text-cream/80',
         )}
       >
         {failed

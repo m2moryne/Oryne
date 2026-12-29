@@ -141,11 +141,11 @@ export default function HowItWorks() {
         title="Your agent gets a card. You keep the limits."
         lede="Oryne gives an AI agent a way to pay for things from your wallet, while the wallet itself checks every payment against rules only you can change. Here is what happens, step by step."
       >
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <div className="grid gap-4 sm:inline-grid sm:grid-cols-2">
           <Button to="/app">
             Get started
           </Button>
-          <TextLink to="/app/developers" className="type-label">
+          <TextLink to="/app/developers">
             For developers
           </TextLink>
         </div>
@@ -328,11 +328,11 @@ export default function HowItWorks() {
           <h2 id="start-title" className="type-statement max-w-[14ch]">
             Give your agent a wallet. Keep the keys to it.
           </h2>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <div className="grid gap-4 sm:inline-grid sm:grid-cols-2">
             <Button to="/app" variant="accent">
               Open the dashboard
             </Button>
-            <TextLink to="/contact" className="type-label">
+            <TextLink to="/contact">
               Talk to us
             </TextLink>
           </div>

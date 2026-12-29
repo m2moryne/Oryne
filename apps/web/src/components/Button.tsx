@@ -6,7 +6,7 @@ import { Icon } from './Icon'
 
 type ButtonProps = {
   children: ReactNode
-  variant?: 'primary' | 'accent' | 'light' | 'stellar' | 'outline' | 'outlineLight'
+  variant?: 'primary' | 'accent' | 'light' | 'outline' | 'outlineLight'
   size?: 'sm' | 'md'
   /** Leading icon; stays put. */
   leadingIcon?: LucideIcon
@@ -24,8 +24,6 @@ const variants = {
   accent: 'border-orange bg-orange text-ink hover:border-orange-deep hover:bg-orange-deep hover:text-white',
   /** Orange on dark surfaces too, so it works as the call to action there. */
   light: 'border-orange bg-orange text-ink hover:border-orange-deep hover:bg-orange-deep hover:text-white',
-  /** Stellar yellow, for actions tied to the network. */
-  stellar: 'border-stellar bg-stellar text-ink hover:border-ink hover:bg-ink hover:text-stellar',
   outline: 'border-charcoal/30 bg-transparent text-charcoal hover:border-charcoal hover:bg-charcoal hover:text-cream',
   /** Outline for dark surfaces, beside an orange button. */
   outlineLight: 'border-cream/40 bg-transparent text-cream hover:border-cream hover:bg-cream hover:text-ink',
@@ -33,7 +31,7 @@ const variants = {
 
 const sizes = {
   sm: 'h-10 px-5 text-[0.8125rem]',
-  md: 'h-[3.25rem] px-7 text-sm',
+  md: 'h-[3.25rem] min-w-44 px-7 text-sm',
 }
 
 export function Button({
@@ -48,7 +46,7 @@ export function Button({
   className,
 }: ButtonProps) {
   const classes = cn(
-    'group inline-flex shrink-0 items-center justify-center gap-3 border font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors duration-300 ease-quiet disabled:pointer-events-none disabled:opacity-45',
+    'group inline-flex shrink-0 items-center justify-center gap-3 rounded-full border font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors duration-300 ease-quiet disabled:pointer-events-none disabled:opacity-45',
     variants[variant],
     sizes[size],
     className,

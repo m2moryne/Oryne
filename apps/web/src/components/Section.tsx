@@ -9,7 +9,7 @@ export function Container({ children, className }: { children: ReactNode; classN
   )
 }
 
-export type Tone = 'cream' | 'white' | 'charcoal' | 'purple' | 'burgundy' | 'plum' | 'navy' | 'stellar'
+export type Tone = 'cream' | 'white' | 'charcoal' | 'purple' | 'burgundy' | 'plum' | 'navy'
 
 type SectionProps = {
   children: ReactNode

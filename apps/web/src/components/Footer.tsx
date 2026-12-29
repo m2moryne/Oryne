@@ -7,7 +7,7 @@ import { Container } from './Section'
 import { SocialIcon } from './SocialIcon'
 import { Logo } from './Logo'
 
-const linkClasses = 'text-muted transition-colors duration-300 ease-quiet hover:text-stellar'
+const linkClasses = 'text-muted transition-colors duration-300 ease-quiet hover:text-cream'
 const iconClasses = `${linkClasses} -m-2 block p-2`
 
 function FooterLink({ label, to, href }: { label: string; to?: string; href?: string }) {

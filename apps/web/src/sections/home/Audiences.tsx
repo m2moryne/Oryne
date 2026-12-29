@@ -59,7 +59,7 @@ export function Audiences() {
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-              <TextLink to={audience.link.to} className="type-label mt-auto self-start">
+              <TextLink to={audience.link.to} className="mt-auto self-start">
                 {audience.link.label}
               </TextLink>
             </li>
