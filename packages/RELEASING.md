@@ -9,7 +9,7 @@ Seven packages, one set of test vectors. Nothing is published by merging: every 
 | Go | `github.com/m2moryne/Oryne/packages/go` | Go module proxy | **published**: tag `packages/go/v0.1.0-beta.1` |
 | Rust | `oryne` | crates.io | **published**: `0.1.0-beta.1` |
 | PHP | `oryne/oryne` | Packagist | mirror ready, **needs you to submit it** (below) |
-| Java | `io.github.orgoryne:oryne` | Maven Central | release workflow ready, **needs accounts** (below) |
+| Java | `io.github.orgoryne:oryne` | Maven Central | **published**: `0.1.0-beta.1` (**java-release** workflow) |
 
 The four new SDKs are `0.1.0-beta.1`. A pre-release is never picked up by default, so only developers who ask for
 it get it: that is the point of a first round of testers.
