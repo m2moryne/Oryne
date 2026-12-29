@@ -16,7 +16,7 @@ function FooterLink({ label, to, href }: { label: string; to?: string; href?: st
       {label}
     </Link>
   ) : (
-    <a href={href} className={linkClasses}>
+    <a href={href} className={linkClasses} {...(href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
       {label}
     </a>
   )

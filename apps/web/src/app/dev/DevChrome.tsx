@@ -143,7 +143,7 @@ export function AccountMenu({
             ))}
           </div>
           <div className="border-t border-taupe/40 py-1.5">
-            <a role="menuitem" href={DOCS_URL} onClick={close} className={menuItem}>
+            <a role="menuitem" href={DOCS_URL} target="_blank" rel="noopener noreferrer" onClick={close} className={menuItem}>
               <Icon icon={BookOpen} size={16} className="text-muted" />
               Documentation
             </a>

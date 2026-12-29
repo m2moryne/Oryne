@@ -1,9 +1,9 @@
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { loadSession } from '../live/api'
 import { cn } from '../lib/cn'
-import { navLinks } from '../lib/site'
+import { navItems, type NavEntry } from '../lib/site'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { Wordmark } from './Wordmark'
@@ -82,6 +82,96 @@ function SignInMenu() {
   )
 }
 
+/** A link in a dropdown: external ones open in a new tab. */
+function EntryLink({ entry, onClick, className, children }: { entry: NavEntry; onClick?: () => void; className?: string; children: React.ReactNode }) {
+  return entry.href ? (
+    <a href={entry.href} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={onClick} className={className}>
+      {children}
+    </a>
+  ) : (
+    <Link to={entry.to!} role="menuitem" onClick={onClick} className={className}>
+      {children}
+    </Link>
+  )
+}
+
+/** A top-level group with a dropdown: opens on hover or click, closes on Escape or a click outside. */
+function NavMenu({ label, entries }: { label: string; entries: NavEntry[] }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const timer = useRef<number>(0)
+  const { pathname } = useLocation()
+
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const id = `menu-${label.toLowerCase()}`
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onMouseEnter={() => {
+        window.clearTimeout(timer.current)
+        setOpen(true)
+      }}
+      onMouseLeave={() => {
+        timer.current = window.setTimeout(() => setOpen(false), 140)
+      }}
+    >
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+        className={cn(
+          'inline-flex items-center gap-1 px-3 py-2 text-[0.9rem] transition-colors duration-200',
+          open ? 'text-charcoal' : 'text-charcoal/70 hover:text-charcoal',
+        )}
+      >
+        {label}
+        <Icon icon={ChevronDown} size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <div
+          id={id}
+          role="menu"
+          aria-label={label}
+          className="absolute left-1/2 top-full w-80 -translate-x-1/2 pt-3"
+        >
+          <div className="border border-charcoal/15 bg-white p-2 shadow-[0_16px_40px_-16px_rgba(32,32,32,0.35)]">
+            {entries.map((entry) => (
+              <EntryLink
+                key={entry.label}
+                entry={entry}
+                onClick={() => setOpen(false)}
+                className="block px-4 py-3 transition-colors hover:bg-charcoal/[0.05] focus-visible:bg-charcoal/[0.05]"
+              >
+                <span className="block text-sm font-medium text-charcoal">{entry.label}</span>
+                {entry.text && <span className="mt-0.5 block text-xs leading-relaxed text-muted">{entry.text}</span>}
+              </EntryLink>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function Navigation() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -127,42 +217,34 @@ export function Navigation() {
             scrolled && 'shadow-[0_8px_24px_-16px_rgba(32,32,32,0.3)]',
           )}
         >
-          <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-6 px-6 md:px-10 lg:px-16">
+          <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-6 px-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-16">
             <Link to="/" onClick={close} aria-label="Oryne, home" className="shrink-0 text-[0.9375rem]">
               <Wordmark />
             </Link>
 
-            <nav aria-label="Primary" className="ml-auto hidden items-center gap-7 lg:flex">
-              {navLinks.map((link) =>
-                link.href ? (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className="border-b border-transparent py-1.5 text-[0.9rem] text-charcoal/70 transition-colors duration-200 hover:text-charcoal"
-                  >
-                    {link.label}
-                  </a>
+            <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+              {navItems.map((item) =>
+                item.menu ? (
+                  <NavMenu key={item.label} label={item.label} entries={item.menu} />
                 ) : (
-                <NavLink
-                  key={link.to}
-                  to={link.to!}
-                  end
-                  className={({ isActive }) =>
-                    cn(
-                      'border-b py-1.5 text-[0.9rem] transition-colors duration-200',
-                      isActive
-                        ? 'border-charcoal text-charcoal'
-                        : 'border-transparent text-charcoal/70 hover:text-charcoal',
-                    )
-                  }
-                >
-                  {link.label}
-                </NavLink>
+                  <NavLink
+                    key={item.to}
+                    to={item.to!}
+                    end
+                    className={({ isActive }) =>
+                      cn(
+                        'px-3 py-2 text-[0.9rem] transition-colors duration-200',
+                        isActive ? 'text-charcoal' : 'text-charcoal/70 hover:text-charcoal',
+                      )
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
                 ),
               )}
             </nav>
 
-            <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            <div className="ml-auto flex items-center gap-2 lg:justify-self-end">
               {signedIn ? (
                 <Link
                   to="/app"
@@ -197,23 +279,31 @@ export function Navigation() {
           <div className="flex min-h-full flex-col px-6 pb-10 pt-4 md:px-10">
             <nav aria-label="Mobile">
               <ul>
-                {navLinks.map((link) => (
-                  <li key={link.to ?? link.href} className="border-b border-line">
-                    {link.href ? (
-                      <a href={link.href} onClick={close} className="block py-5 text-3xl font-semibold tracking-[-0.035em] text-cream/55">
-                        {link.label}
-                      </a>
+                {navItems.map((item) => (
+                  <li key={item.label} className="border-b border-line py-5">
+                    {item.menu ? (
+                      <>
+                        <p className="type-label text-cream/55">{item.label}</p>
+                        <ul className="mt-3 space-y-1">
+                          {item.menu.map((entry) => (
+                            <li key={entry.label}>
+                              {entry.href ? (
+                                <a href={entry.href} target="_blank" rel="noopener noreferrer" onClick={close} className="block py-1.5 text-2xl font-semibold tracking-[-0.03em] text-cream">
+                                  {entry.label}
+                                </a>
+                              ) : (
+                                <Link to={entry.to!} onClick={close} className="block py-1.5 text-2xl font-semibold tracking-[-0.03em] text-cream">
+                                  {entry.label}
+                                </Link>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
                     ) : (
-                    <NavLink
-                      to={link.to!}
-                      end
-                      onClick={close}
-                      className={({ isActive }) =>
-                        cn('block py-5 text-3xl font-semibold tracking-[-0.035em]', isActive ? 'text-cream' : 'text-cream/55')
-                      }
-                    >
-                      {link.label}
-                    </NavLink>
+                      <NavLink to={item.to!} end onClick={close} className="block text-2xl font-semibold tracking-[-0.03em] text-cream">
+                        {item.label}
+                      </NavLink>
                     )}
                   </li>
                 ))}

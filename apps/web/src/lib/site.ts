@@ -5,18 +5,43 @@ export const DOCS_URL = 'https://docs.oryne.org'
 
 type FooterLink = { label: string; to?: string; href?: string }
 
+/** One entry in a dropdown. External links open in a new tab. */
+export type NavEntry = { label: string; text?: string; to?: string; href?: string }
+
 /**
- * Top navigation. Product is left out for now; its page still exists and is
- * linked from the footer. The dashboard and the developer console are reached
+ * Top navigation: groups that open a dropdown, and plain links. Every page is
+ * reachable from here. The dashboard and the developer console are reached
  * through "Sign in" (Navigation.tsx), which asks which one.
  */
-export const navLinks: Array<{ to?: string; href?: string; label: string }> = [
-  { to: '/', label: 'Home' },
-  { to: '/how-it-works', label: 'How it works' },
-  { href: DOCS_URL, label: 'Docs' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/partners', label: 'Partners' },
-  { to: '/contact', label: 'Contact' },
+export const navItems: Array<{ label: string; to?: string; menu?: NavEntry[] }> = [
+  {
+    label: 'Product',
+    menu: [
+      { label: 'Overview', text: 'The wallet, the mandate and the tools around it', to: '/product' },
+      { label: 'How it works', text: 'One payment, step by step', to: '/how-it-works' },
+      { label: 'Security', text: 'Who can move money, and what we can’t', to: '/security' },
+      { label: 'Status', text: 'Live checks of the API and network', to: '/status' },
+    ],
+  },
+  {
+    label: 'Developers',
+    menu: [
+      { label: 'Documentation', text: 'Guides, SDKs and the API reference', href: DOCS_URL },
+      { label: 'Developer console', text: 'API keys, logs and webhooks', to: '/app/developers' },
+      { label: 'GitHub', text: 'Open source: contract, SDKs and tools', href: 'https://github.com/m2moryne/Oryne' },
+      { label: 'npm packages', text: '@oryne/agent, merchant, mcp and core', href: 'https://www.npmjs.com/org/oryne' },
+    ],
+  },
+  { label: 'Pricing', to: '/pricing' },
+  {
+    label: 'Company',
+    menu: [
+      { label: 'About', text: 'Why we are building this', to: '/about' },
+      { label: 'Vision', text: 'An economy where software can pay', to: '/vision' },
+      { label: 'Partners', text: 'Build with us', to: '/partners' },
+      { label: 'Contact', text: 'Write to the team', to: '/contact' },
+    ],
+  },
 ]
 
 /** Footer link columns. `to` is an internal route, `href` an external link. */
