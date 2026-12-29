@@ -44,10 +44,6 @@ export function Audiences() {
         <ul className="grid gap-4 lg:grid-cols-3">
           {audiences.map((audience) => (
             <li key={audience.index} className="group relative flex flex-col border border-line p-6 md:p-8">
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-accent transition-transform duration-700 ease-quiet group-hover:scale-x-100"
-              />
               <div className="flex items-start justify-between text-muted">
                 <span className="type-label tabular-nums">{audience.index}</span>
                 <Icon icon={audience.icon} size={20} />

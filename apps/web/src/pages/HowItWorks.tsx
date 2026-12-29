@@ -1,5 +1,6 @@
 import { Code2, Plus, KeyRound, LayoutDashboard, MessageSquare, ShieldCheck, Smartphone, Store, Wallet, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import mandate from '../assets/illustrations/mandate.webp'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { PageHero } from '../components/PageHero'
@@ -138,6 +139,7 @@ export default function HowItWorks() {
     <>
       <PageHero
         fill
+        art={mandate}
         title="Your agent gets a card. You keep the limits."
         lede="Oryne gives an AI agent a way to pay for things from your wallet, while the wallet itself checks every payment against rules only you can change. Here is what happens, step by step."
       >

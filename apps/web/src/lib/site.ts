@@ -15,6 +15,7 @@ export const navLinks: Array<{ to?: string; href?: string; label: string }> = [
   { to: '/how-it-works', label: 'How it works' },
   { href: DOCS_URL, label: 'Docs' },
   { to: '/pricing', label: 'Pricing' },
+  { to: '/partners', label: 'Partners' },
   { to: '/contact', label: 'Contact' },
 ]
 

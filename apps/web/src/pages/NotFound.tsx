@@ -1,3 +1,4 @@
+import wallet from '../assets/illustrations/wallet.webp'
 import { Button } from '../components/Button'
 import { Container } from '../components/Section'
 import { TextLink } from '../components/TextLink'
@@ -14,7 +15,8 @@ export default function NotFound() {
 
   return (
     <section aria-labelledby="nf-title" className="tone-white flex min-h-svh flex-col pt-(--nav-h)">
-      <Container className="flex flex-1 flex-col justify-center py-20">
+      <Container className="grid flex-1 items-center gap-x-8 gap-y-12 py-20 lg:grid-cols-12">
+        <div className="lg:col-span-7">
         <p aria-hidden="true" className="type-display text-muted">
           402
         </p>
@@ -26,6 +28,8 @@ export default function NotFound() {
           <Button to="/">Back to home</Button>
           <TextLink to="/contact">Tell us</TextLink>
         </div>
+        </div>
+        <img src={wallet} alt="" width={1200} height={900} className="mx-auto h-auto w-full max-w-md lg:col-span-5 lg:max-w-none" />
       </Container>
     </section>
   )

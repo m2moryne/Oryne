@@ -17,10 +17,6 @@ export function Card({ index, title, icon, children, className }: CardProps) {
     <article
       className={cn('group relative flex h-full flex-col border border-line p-8 md:p-10', className)}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-accent transition-transform duration-700 ease-quiet group-hover:scale-x-100"
-      />
       <div className="flex items-start justify-between text-muted">
         <span className="type-label tabular-nums">{index}</span>
         <Icon icon={icon} size={20} />

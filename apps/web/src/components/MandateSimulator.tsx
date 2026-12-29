@@ -36,7 +36,7 @@ export function MandateSimulator({ className }: { className?: string }) {
   const failed = checks.find((check) => !check.ok)
 
   return (
-    <div className={cn('tone-charcoal overflow-hidden rounded-2xl bg-ink', className)}>
+    <div className={cn('tone-charcoal overflow-hidden bg-ink', className)}>
       <div className="p-6 md:p-7">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -49,7 +49,7 @@ export function MandateSimulator({ className }: { className?: string }) {
             Owner paused the agent
             <span
               className={cn(
-                'relative h-5 w-9 rounded-full transition-colors duration-300',
+                'relative h-5 w-9 transition-colors duration-300',
                 paused ? 'bg-orange' : 'bg-cream/25',
               )}
             >
@@ -62,7 +62,7 @@ export function MandateSimulator({ className }: { className?: string }) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'absolute left-0.5 top-0.5 size-4 rounded-full bg-white transition-transform duration-300',
+                  'absolute left-0.5 top-0.5 size-4 bg-white transition-transform duration-300',
                   paused && 'translate-x-4',
                 )}
               />
@@ -87,7 +87,7 @@ export function MandateSimulator({ className }: { className?: string }) {
               <label
                 key={option.name}
                 className={cn(
-                  'cursor-pointer rounded-full border px-3.5 py-1.5 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange',
+                  'cursor-pointer border px-3.5 py-1.5 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-orange',
                   payee === option.name ? 'border-cream bg-cream text-ink' : 'border-cream/25 text-cream/80 hover:border-cream/60',
                 )}
               >
@@ -110,7 +110,7 @@ export function MandateSimulator({ className }: { className?: string }) {
           <li key={check.label} className={cn('flex items-center gap-3', check.ok ? 'text-cream/80' : 'text-orange')}>
             <span
               className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-full border',
+                'flex size-5 shrink-0 items-center justify-center border',
                 check.ok ? 'border-cream/30' : 'border-orange',
               )}
             >

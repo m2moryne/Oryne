@@ -1,3 +1,4 @@
+import network from '../assets/illustrations/network.webp'
 import { Reveal } from '../components/Reveal'
 import { PageHero } from '../components/PageHero'
 import { Container, Section } from '../components/Section'
@@ -37,6 +38,7 @@ export default function Partners() {
   return (
     <>
       <PageHero
+        art={network}
         title="Build the machine economy with us."
         lede="Oryne gives AI agents wallets with limits enforced on Stellar. We are looking for teams that want their users, services or infrastructure to work with it."
       />

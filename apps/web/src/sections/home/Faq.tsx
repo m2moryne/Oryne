@@ -54,21 +54,18 @@ export function Faq() {
           </div>
         </Reveal>
 
-        <Reveal delay={120} className="space-y-3 lg:col-span-8">
-          {faqs.map((faq, index) => (
-            <details
-              key={faq.question}
-              name="faq"
-              className="group rounded-2xl border border-line transition-colors duration-300 ease-quiet open:bg-charcoal/[0.04] hover:border-charcoal/40"
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-5 px-6 py-5 md:px-7 [&::-webkit-details-marker]:hidden">
-                <span className="type-label tabular-nums text-muted">{String(index + 1).padStart(2, '0')}</span>
-                <span className="flex-1 text-base font-medium tracking-[-0.01em] md:text-lg">{faq.question}</span>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-muted">
-                  <Icon icon={Plus} size={16} className="transition-transform duration-300 ease-quiet group-open:rotate-45" />
-                </span>
+        <Reveal delay={120} className="lg:col-span-8">
+          {faqs.map((faq) => (
+            <details key={faq.question} name="faq" className="group py-1">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg tracking-[-0.01em] md:text-xl [&::-webkit-details-marker]:hidden">
+                <span className="transition-opacity duration-300 group-open:font-medium">{faq.question}</span>
+                <Icon
+                  icon={Plus}
+                  size={20}
+                  className="shrink-0 text-muted transition-transform duration-300 ease-quiet group-open:rotate-45"
+                />
               </summary>
-              <p className="max-w-2xl px-6 pb-6 leading-relaxed text-muted md:pl-[4.75rem] md:pr-7">{faq.answer}</p>
+              <p className="max-w-2xl pb-5 leading-relaxed text-muted">{faq.answer}</p>
             </details>
           ))}
         </Reveal>

@@ -19,6 +19,7 @@ import { Container, type Tone } from '../components/Section'
 import { TextLink } from '../components/TextLink'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { publicPages } from '../lib/seo'
+import agent from '../assets/illustrations/agent.webp'
 import { cn } from '../lib/cn'
 
 type Module = { icon: LucideIcon; title: string; body: string; stage: 'MVP' | 'Next' }
@@ -172,6 +173,7 @@ export default function Product() {
   return (
     <>
       <PageHero
+        art={agent}
         title="A wallet for every agent, and a contract that keeps it honest."
         lede="Oryne is a small set of parts that fit together: a smart wallet you own on Stellar, mandates enforced inside it, tools that let any agent pay, and a kit that lets any service get paid."
       >
