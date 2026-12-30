@@ -132,3 +132,31 @@ test('moderators added in the admin site take effect without touching the server
   const again = createCommunity(config, db)
   assert.equal((await post(again, '/topics', grace, { category: 'announcements', title: 'Big news', body: 'long enough body' })).status, 201)
 })
+
+test('a bounty: only moderators post one, it needs its terms, and entries stop when it closes', async () => {
+  const { app, db, sign } = await setup()
+  const ada = await sign('google:ada', 'Ada Lovelace')
+  const mod = await sign('google:mod', 'Mia')
+  const bounty = { category: 'bounties', title: 'Make a first payment', body: 'Pay for a quote from code.\n\nWhat to do:\n\n- Install it', reward: 'KSh 300', winners: 2, closesAt: now() + 86_400, rules: '- Testnet only\n- One entry each' }
+  assert.equal((await post(app, '/topics', ada, bounty)).status, 403)
+  for (const wrong of [{ reward: '' }, { winners: 0 }, { winners: 1.5 }, { closesAt: now() - 1 }, { closesAt: undefined }, { rules: '' }]) {
+    assert.equal((await post(app, '/topics', mod, { ...bounty, ...wrong })).status, 400, JSON.stringify(wrong))
+  }
+  const { id } = (await (await post(app, '/topics', mod, bounty)).json()) as { id: string }
+
+  type Shown = { excerpt: string; bounty: { reward: string; winners: number; closesAt: number; rules?: string } | null }
+  const read = async () => ((await (await app.request(`/topics/${id}`)).json()) as { topic: Shown }).topic.bounty
+  assert.deepEqual(await read(), { reward: 'KSh 300', winners: 2, closesAt: bounty.closesAt, rules: bounty.rules })
+  const [listed] = ((await (await app.request('/topics?category=bounties')).json()) as { topics: Shown[] }).topics
+  assert.equal(listed.excerpt, 'Pay for a quote from code.')
+  assert.deepEqual(listed.bounty, { reward: 'KSh 300', winners: 2, closesAt: bounty.closesAt })
+
+  assert.equal((await post(app, `/topics/${id}/replies`, ada, { body: 'My entry' })).status, 201)
+  await db.prepare('update community_topics set closes_at = ? where id = ?').run(now() - 1, id)
+  assert.equal((await post(app, `/topics/${id}/replies`, ada, { body: 'A late entry' })).status, 403)
+  assert.equal((await post(app, `/topics/${id}/replies`, mod, { body: 'And the winners are' })).status, 201)
+
+  // Terms sent with an ordinary topic are ignored.
+  const plain = (await (await post(app, '/topics', ada, { ...bounty, category: 'general' })).json()) as { id: string }
+  assert.equal(((await (await app.request(`/topics/${plain.id}`)).json()) as { topic: Shown }).topic.bounty, null)
+})

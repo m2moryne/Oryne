@@ -14,6 +14,7 @@ import { newId, now, type Db } from './db.ts'
 
 export const categories = [
   { id: 'announcements', name: 'Announcements', text: 'News from the Oryne team', staffOnly: true, color: '#fc771f' },
+  { id: 'bounties', name: 'Bounties', text: 'Small paid challenges. The team posts them, you reply with your entry', staffOnly: true, color: '#0576fe' },
   { id: 'help', name: 'Help', text: 'Stuck? Ask here', staffOnly: false, color: '#43305a' },
   { id: 'show', name: 'Show and tell', text: 'What you built with Oryne', staffOnly: false, color: '#1f7a4d' },
   { id: 'ideas', name: 'Ideas and feedback', text: 'What should we build or change?', staffOnly: false, color: '#b8aea1' },
@@ -24,6 +25,9 @@ export const categories = [
 const TITLE_MAX = 140
 const TOPIC_MAX = 8000
 const REPLY_MAX = 5000
+const RULES_MAX = 5000
+const REWARD_MAX = 40
+const WINNERS_MAX = 100
 /** Per account, per hour. */
 const TOPICS_PER_HOUR = 5
 const REPLIES_PER_HOUR = 30
@@ -42,6 +46,10 @@ type TopicRow = {
   pinned: number
   locked: number
   deleted: number
+  reward?: string | null
+  winners?: number | string | null
+  closes_at?: number | string | null
+  rules?: string | null
   name?: string | null
   avatar?: string | null
   email?: string | null
@@ -134,12 +142,26 @@ export function createCommunity(config: Config, db: Db) {
     lastActivity: row.last_activity,
     replies: row.replies,
     views: Number(row.views ?? 0),
-    excerpt: row.deleted ? '' : excerpt(row.body),
+    // A bounty opens with what it is; the steps after that don't read well on one line.
+    excerpt: row.deleted ? '' : excerpt(row.category === 'bounties' ? row.body.split('\n\n')[0] : row.body),
     posters,
     pinned: !!row.pinned,
     locked: !!row.locked,
     removed: !!row.deleted,
+    bounty:
+      row.category === 'bounties' && !row.deleted && row.reward
+        ? { reward: row.reward, winners: Number(row.winners), closesAt: Number(row.closes_at), ...(withBody ? { rules: row.rules ?? '' } : {}) }
+        : null,
   })
+
+  /** A bounty says up front what it pays, how many win and when it closes. Its rules are kept apart from the post, so the site can fold them away. */
+  function bountyFields(input: { reward?: unknown; winners?: unknown; closesAt?: unknown; rules?: unknown }) {
+    const winners = Number(input.winners)
+    if (!Number.isInteger(winners) || winners < 1 || winners > WINNERS_MAX) throw new HTTPException(400, { message: `Winners must be a whole number from 1 to ${WINNERS_MAX}` })
+    const closesAt = Number(input.closesAt)
+    if (!Number.isInteger(closesAt) || closesAt <= now() || closesAt > now() + 366 * 86_400) throw new HTTPException(400, { message: 'The closing date must be in the next 12 months' })
+    return { reward: text(input.reward, 'A reward', REWARD_MAX), winners, closesAt, rules: text(input.rules, 'The rules', RULES_MAX, 10) }
+  }
 
   async function recent(table: 'community_topics' | 'community_replies', subject: string) {
     const row = await db
@@ -255,28 +277,30 @@ export function createCommunity(config: Config, db: Db) {
 
   app.post('/topics', async (c) => {
     const who = await requireViewer(c.req.header('authorization'))
-    const input = await json<{ category?: unknown; title?: unknown; body?: unknown }>(c)
+    const input = await json<{ category?: unknown; title?: unknown; body?: unknown; reward?: unknown; winners?: unknown; closesAt?: unknown; rules?: unknown }>(c)
     const category = categories.find((entry) => entry.id === input.category)
     if (!category) throw new HTTPException(400, { message: 'Pick a category' })
     if (category.staffOnly && !who.moderator) throw new HTTPException(403, { message: 'Only the Oryne team posts here' })
     const title = text(input.title, 'A title', TITLE_MAX, 4)
     const body = text(input.body, 'The post', TOPIC_MAX, 10)
+    const bounty = category.id === 'bounties' ? bountyFields(input) : null
     if ((await recent('community_topics', who.subject)) >= TOPICS_PER_HOUR && !who.moderator) {
       throw new HTTPException(429, { message: 'That’s a lot of topics in an hour. Try again a bit later.' })
     }
     const id = newId('t')
     const at = now()
     await db
-      .prepare('insert into community_topics (id, author, category, title, body, created_at, last_activity) values (?, ?, ?, ?, ?, ?, ?)')
-      .run(id, who.subject, category.id, title, body, at, at)
+      .prepare('insert into community_topics (id, author, category, title, body, created_at, last_activity, reward, winners, closes_at, rules) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(id, who.subject, category.id, title, body, at, at, bounty?.reward, bounty?.winners, bounty?.closesAt, bounty?.rules)
     return c.json({ id }, 201)
   })
 
   app.post('/topics/:id/replies', async (c) => {
     const who = await requireViewer(c.req.header('authorization'))
-    const topic = await db.prepare('select id, locked, deleted from community_topics where id = ?').get<{ id: string; locked: number; deleted: number }>(c.req.param('id'))
+    const topic = await db.prepare('select id, locked, deleted, closes_at from community_topics where id = ?').get<{ id: string; locked: number; deleted: number; closes_at: number | string | null }>(c.req.param('id'))
     if (!topic || topic.deleted) throw new HTTPException(404, { message: 'That topic is gone' })
     if (topic.locked && !who.moderator) throw new HTTPException(403, { message: 'This topic is closed to new replies' })
+    if (topic.closes_at && Number(topic.closes_at) <= now() && !who.moderator) throw new HTTPException(403, { message: 'This bounty has closed. No more entries.' })
     const input = await json<{ body?: unknown }>(c)
     const body = text(input.body, 'The reply', REPLY_MAX)
     if ((await recent('community_replies', who.subject)) >= REPLIES_PER_HOUR && !who.moderator) {

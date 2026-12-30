@@ -219,7 +219,9 @@ create table if not exists community_topics (
   title text not null, body text not null,
   created_at ${int} not null, last_activity ${int} not null,
   replies ${int} not null default 0, views ${int} not null default 0,
-  pinned ${int} not null default 0, locked ${int} not null default 0, deleted ${int} not null default 0
+  pinned ${int} not null default 0, locked ${int} not null default 0, deleted ${int} not null default 0,
+  -- Bounties only: what a winner gets, how many win, when entries close, and its own rules.
+  reward text, winners ${int}, closes_at ${int}, rules text
 );
 create index if not exists community_topics_list on community_topics(category, pinned desc, last_activity desc);
 create table if not exists community_replies (
@@ -263,6 +265,10 @@ const sqliteAdditions = [
   'alter table apps add column verified_host text',
   'alter table apps add column verified_at integer',
   'alter table community_topics add column views integer not null default 0',
+  'alter table community_topics add column reward text',
+  'alter table community_topics add column winners integer',
+  'alter table community_topics add column closes_at integer',
+  'alter table community_topics add column rules text',
 ]
 
 /** Columns added after a table first shipped, for Postgres databases that already have it. */
@@ -274,6 +280,10 @@ const postgresAdditions = [
   'alter table apps add column if not exists verified_host text',
   'alter table apps add column if not exists verified_at bigint',
   'alter table community_topics add column if not exists views bigint not null default 0',
+  'alter table community_topics add column if not exists reward text',
+  'alter table community_topics add column if not exists winners bigint',
+  'alter table community_topics add column if not exists closes_at bigint',
+  'alter table community_topics add column if not exists rules text',
 ]
 
 type Param = string | number | bigint | null | undefined | Uint8Array
