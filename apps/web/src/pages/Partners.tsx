@@ -1,4 +1,5 @@
 import network from '../assets/illustrations/network.webp'
+import connectShot from '../assets/screenshots/connect.webp'
 import { Reveal } from '../components/Reveal'
 import { PageHero } from '../components/PageHero'
 import { Container, Section } from '../components/Section'
@@ -60,6 +61,32 @@ export default function Partners() {
             ))}
           </ul>
         </Reveal>
+      </Section>
+
+      <Section id="consent" labelledBy="consent-title" tone="cream">
+        <div className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-12">
+          <Reveal className="lg:col-span-5">
+            <h2 id="consent-title" className="type-statement max-w-[12ch]">
+              What your users see.
+            </h2>
+            <p className="type-lede mt-8 max-w-md text-muted">
+              With “Connect with Oryne”, your user approves the limits on Oryne’s own screen: how much per payment, how much in
+              total, and for how long. The contract enforces them. Your app only ever holds an agent key, never their money.
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="lg:col-span-6 lg:col-start-7">
+            <div className="border border-line bg-white shadow-[0_24px_60px_-30px_rgba(32,32,32,0.35)]">
+              <img
+                src={connectShot}
+                alt="Oryne’s consent screen: Voyage, a verified app, asks to spend up to 5 USDC per payment and 100 USDC every 30 days, with Not now and Approve and connect buttons."
+                width={1280}
+                height={1485}
+                loading="lazy"
+                className="block h-auto w-full"
+              />
+            </div>
+          </Reveal>
+        </div>
       </Section>
 
       <Section id="offer" labelledBy="offer-title" tone="plum">

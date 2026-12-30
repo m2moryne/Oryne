@@ -20,6 +20,12 @@ import { TextLink } from '../components/TextLink'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { publicPages } from '../lib/seo'
 import agent from '../assets/illustrations/agent.webp'
+import activityShot from '../assets/screenshots/activity.webp'
+import agentsShot from '../assets/screenshots/agents.webp'
+import approvalsShot from '../assets/screenshots/approvals.webp'
+import mandateShot from '../assets/screenshots/mandate.webp'
+import overviewShot from '../assets/screenshots/overview.webp'
+import { ShotTabs, type Shot } from '../components/ShotTabs'
 import { cn } from '../lib/cn'
 
 type Module = { icon: LucideIcon; title: string; body: string; stage: 'MVP' | 'Next' }
@@ -167,6 +173,54 @@ const Arrow = ({ label }: { label: string }) => (
   </p>
 )
 
+const dashboard: Shot[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    src: overviewShot,
+    width: 1800,
+    height: 918,
+    alt: 'The dashboard overview: a balance of 499.66 USDC, 10 payments made by agents, 2 active agents and 1 approval waiting.',
+    caption: 'Your balance, what your agents have paid, and what is waiting for you.',
+  },
+  {
+    id: 'agents',
+    label: 'Agents',
+    src: agentsShot,
+    width: 1800,
+    height: 445,
+    alt: 'Two agents, Research agent and Claude, each with how much of its budget it has spent and its limits.',
+    caption: 'Every agent with what it has spent against its budget, and its limits.',
+  },
+  {
+    id: 'mandate',
+    label: 'Mandate',
+    src: mandateShot,
+    width: 1800,
+    height: 1220,
+    alt: 'An agent’s page with its budget, its payments including one refused for being over the per-payment limit, and the mandate form.',
+    caption: 'Set the limits: per payment, budget, days and who it may pay. The contract on Stellar enforces them.',
+  },
+  {
+    id: 'approvals',
+    label: 'Approvals',
+    src: approvalsShot,
+    width: 1800,
+    height: 409,
+    alt: 'An approval waiting: Claude asks to pay 30 USDC for a research report, over its per-payment limit, with Decline and Approve once buttons.',
+    caption: 'When an agent asks for more than its limit, it waits here. You approve it once, or decline.',
+  },
+  {
+    id: 'activity',
+    label: 'Activity',
+    src: activityShot,
+    width: 1800,
+    height: 1053,
+    alt: 'A list of payments: settled ones with their transaction, and two refused as over the per-payment limit.',
+    caption: 'Every payment, settled or refused, with the reason and a link to the transaction.',
+  },
+]
+
 export default function Product() {
   usePageMeta(publicPages.product)
 
@@ -186,6 +240,15 @@ export default function Product() {
           </TextLink>
         </div>
       </PageHero>
+
+      <Band labelledBy="dashboard-title" className="pt-0 md:pt-0">
+        <h2 id="dashboard-title" className="type-statement max-w-[16ch]">
+          The dashboard, in Test mode.
+        </h2>
+        <div className="mt-12">
+          <ShotTabs shots={dashboard} note="Test USDC on Stellar testnet" />
+        </div>
+      </Band>
 
       <Band labelledBy="modules-title" className="pt-0 md:pt-0">
         <h2 id="modules-title" className="sr-only">
