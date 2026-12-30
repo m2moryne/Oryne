@@ -1,4 +1,4 @@
-"""Eight small illustrations, one for each part of Oryne on the Product page. Same clay style and palette as
+"""Small illustrations: one for each part of Oryne on the Product page, and one for OryneAI. Same clay style and palette as
 illustrations.py, rendered with a transparent background.
 
 Run: blender -b -P modules.py -- <out_dir> [samples]
@@ -292,9 +292,61 @@ def money():
     stage(target=(0, 0, 0.9), cam=(8.4, -9.6, 5.4))
 
 
+def wedge(points, depth, m, bevel):
+    """A flat shape in the x-z plane, `depth` thick along y, centred on y = 0."""
+    n = len(points)
+    mesh = bpy.data.meshes.new('wedge')
+    verts = [(x, y, z) for y in (-depth / 2, depth / 2) for x, z in points]
+    faces = [list(range(n)), list(range(2 * n - 1, n - 1, -1))]
+    faces += [[i, i + n, (i + 1) % n + n, (i + 1) % n] for i in range(n)]
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new('wedge', mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return finish(obj, m, bevel=bevel)
+
+
+def robot_head(stem='ink'):
+    mat('orange').node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.95, 0.2, 0.02, 1)
+    z = 2.75
+    box((2.9, 1.5, 2.0), (0, 0.1, z), 'lilac', 0.48)                         # the head, a speech bubble
+    wedge([(-0.95, z - 0.7), (0.2, z - 0.7), (-0.9, z - 1.62)], 0.8, 'lilac', 0.1)
+    box((2.2, 0.16, 1.2), (0, -0.66, z + 0.03), 'ink', 0.075)                # its face
+    for x in (-0.46, 0.46):
+        eye = sphere(0.19, (x, -0.76, z + 0.14), 'orange')
+        eye.scale = (0.85, 0.4, 1.3)
+    tube([(0.3 * math.sin(a), -0.78, z - 0.12 - 0.2 * math.cos(a)) for a in [math.radians(d) for d in range(-65, 66, 10)]], 0.045, 'orange')
+    for side in (-1, 1):
+        coin(0.42, 0.28, (side * 1.52, 0.1, z), 'plum', rot=(0, math.pi / 2, 0))
+    rod((0, 0.1, z + 0.9), (0, 0.1, z + 1.5), 0.07 if stem == 'ink' else 0.12, stem)
+    sphere(0.24, (0, 0.1, z + 1.62), 'orange')
+
+
+def assistant_icon():
+    """OryneAI's icon: only the head, straight on, for 24 to 40 px on white or on black."""
+    robot_head(stem='lilac')
+    stage(target=(0, 0, 2.95), cam=(0, -12, 3.3), lens=80)
+    bpy.context.scene.view_settings.exposure = -0.45
+
+
+def assistant():
+    """OryneAI: a helper whose head is a speech bubble, reading from the open book of docs below it."""
+    ground()
+    for side in (-1, 1):                                                     # the book, open towards us
+        tilt = -side * 0.13
+        box((2.1, 2.3, 0.12), (side * 1.05, -0.1, 0.2), 'lilac', 0.05, (0, tilt, 0))
+        box((1.92, 2.1, 0.2), (side * 0.99, -0.1, 0.36), 'cream', 0.07, (0, tilt, 0))
+        for i, width in enumerate((1.25, 1.0, 1.15)):
+            box((width, 0.1, 0.05), (side * 1.05, -0.35 - i * 0.28, 0.47), 'ink', 0.02, (0, tilt, 0))
+    robot_head()
+    stage(target=(0, 0, 2.05), cam=(3.8, -10.8, 4.6))
+    bpy.context.scene.view_settings.exposure = -0.55                         # seen small and on white: deeper colours
+
+
 for name, build in [
     ('wallet', wallet), ('mandates', mandates), ('approvals', approvals), ('receipts', receipts),
     ('integrations', integrations), ('merchant', merchant), ('directory', directory), ('money', money),
+    ('assistant', assistant), ('assistant-icon', assistant_icon),
 ]:
     if os.environ.get('ONLY') and name not in os.environ['ONLY'].split(','):
         continue
