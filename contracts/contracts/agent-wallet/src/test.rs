@@ -676,31 +676,37 @@ fn changing_the_recovery_address_or_the_owner_stops_a_recovery() {
 
 #[test]
 fn nobody_but_the_recovery_address_can_start_or_complete() {
-    let (env, wallet, client, recovery) = recoverable();
-    let new_key = Some(uncompressed(&env, 6));
+    let s = setup();
+    let (env, wallet, client) = (&s.env, &s.wallet, &s.client);
+    let owner = client.owner();
+    let recovery = Address::generate(env);
+    client.set_recovery_address(&Some(recovery.clone()));
+
+    let new_key = Some(uncompressed(env, 6));
     let none = None::<Address>;
     let start = MockAuthInvoke {
-        contract: &wallet,
+        contract: wallet,
         fn_name: "start_recovery",
-        args: (none.clone(), new_key.clone()).into_val(&env),
+        args: (none.clone(), new_key.clone()).into_val(env),
         sub_invokes: &[],
     };
     let complete =
-        MockAuthInvoke { contract: &wallet, fn_name: "complete_recovery", args: ().into_val(&env), sub_invokes: &[] };
-    let stranger = Address::generate(&env);
+        MockAuthInvoke { contract: wallet, fn_name: "complete_recovery", args: vec![env], sub_invokes: &[] };
+    let stranger = Address::generate(env);
 
-    // Not a stranger, and not the owner either (the wallet itself).
-    for who in [&stranger, &wallet] {
+    // Not a stranger, and not the owner either.
+    for who in [&stranger, &owner] {
         assert!(client.mock_auths(&only(who, &start)).try_start_recovery(&none, &new_key).is_err());
     }
     assert!(client.mock_auths(&[]).try_start_recovery(&none, &new_key).is_err());
     client.mock_auths(&only(&recovery, &start)).start_recovery(&none, &new_key);
 
     env.ledger().set_timestamp(1_000_000 + 7 * DAY);
-    for who in [&stranger, &wallet] {
+    for who in [&stranger, &owner] {
         assert!(client.mock_auths(&only(who, &complete)).try_complete_recovery().is_err());
     }
     client.mock_auths(&only(&recovery, &complete)).complete_recovery();
+    assert_eq!(client.passkey(), new_key);
 }
 
 #[test]
