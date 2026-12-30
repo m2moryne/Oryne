@@ -51,6 +51,9 @@ export type Config = {
   deepseekModel?: string
   /** Bearer token for the admin API (32+ characters). The admin API is off without it. */
   adminToken?: string
+  /** The first superadmin of the admin site. Created on start if missing; the password is changed at first sign-in. */
+  adminEmail?: string
+  adminPasswordHash?: string
   /**
    * Card top-ups with Paystack. Off without a secret key. `rate` is how many
    * units of `currency` one USDC costs, e.g. 130 for KES.
@@ -172,6 +175,8 @@ export function loadConfig(): Config {
     deepseekApiKey: env('DEEPSEEK_API_KEY'),
     deepseekModel: env('DEEPSEEK_MODEL'),
     adminToken: env('ADMIN_TOKEN'),
+    adminEmail: env('ADMIN_EMAIL')?.toLowerCase(),
+    adminPasswordHash: env('ADMIN_PASSWORD_HASH'),
     paystack: paystackConfig(),
     treasurySecret: secret('TREASURY_SECRET'),
     access: accessMode(env('LIVE_ACCESS') ?? (networkName === 'mainnet' ? 'invite' : 'open')),

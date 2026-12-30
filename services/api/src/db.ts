@@ -219,6 +219,15 @@ create table if not exists community_replies (
   created_at ${int} not null, deleted ${int} not null default 0
 );
 create index if not exists community_replies_topic on community_replies(topic, created_at);
+-- People who sign in to the admin site with an email and a password (admin.ts). Only a hash of the password is kept.
+create table if not exists admins (
+  email text primary key, password_hash text not null, role text not null default 'admin',
+  must_change ${int} not null default 0, created_at ${int} not null
+);
+create table if not exists admin_sessions (
+  token_hash text primary key, email text not null, expires_at ${int} not null
+);
+
 -- Who moderates the community, added in the admin site. An email, or a subject such as google:123.
 create table if not exists community_moderators (
   who text primary key, added_at ${int} not null
