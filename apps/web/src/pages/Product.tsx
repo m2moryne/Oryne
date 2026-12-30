@@ -30,13 +30,13 @@ const modules: Module[] = [
   {
     image: walletTile,
     title: 'Agent wallet',
-    body: 'A Soroban smart account you own, unlocked by a passkey. Holds USDC; agents get session keys, never your key.',
+    body: 'A Soroban smart account you own, unlocked by a passkey, with a backup passkey and a recovery address if you lose it. Agents get session keys, never your key.',
     stage: 'MVP',
   },
   {
     image: mandatesTile,
     title: 'Mandates',
-    body: 'Budget per window, cap per payment, allowed services, expiry. Checked in __check_auth on every transfer.',
+    body: 'A rolling budget, cap per payment, allowed services and expiry for each agent, and one cap for all of them. Checked in __check_auth on every transfer.',
     stage: 'MVP',
   },
   {
@@ -48,7 +48,7 @@ const modules: Module[] = [
   {
     image: receiptsTile,
     title: 'Receipts',
-    body: 'Every payment indexed from contract events: which agent, which mandate, which transaction. Exportable.',
+    body: 'Every payment on record: which agent, which service, which transaction on Stellar, and why any was refused. Exports are coming soon.',
     stage: 'MVP',
   },
   {
@@ -60,7 +60,7 @@ const modules: Module[] = [
   {
     image: merchantTile,
     title: 'Merchant kit',
-    body: 'Middleware for Express, Next.js and FastAPI. Price a route; get paid in USDC by agents.',
+    body: 'Middleware for Hono, Express, FastAPI and Flask. Price a route; get paid in USDC by agents.',
     stage: 'MVP',
   },
   {
@@ -83,9 +83,15 @@ const contractFns = [
   ['set_paused(key, bool)', 'Owner', 'Freeze or resume an agent'],
   ['remove_agent(key)', 'Owner', 'Revoke a key for good'],
   ['approve_once(key, payee, amount, expiry)', 'Owner', 'Allow one out-of-policy payment'],
+  ['set_wallet_cap(token, cap)', 'Owner', 'Cap what all agents together may send'],
   ['withdraw(token, to, amount)', 'Owner', 'Move funds out'],
+  ['set_backup_passkey(key)', 'Owner', 'Add a second passkey'],
+  ['set_recovery_address(address)', 'Owner', 'Choose who may start a change of owner'],
+  ['cancel_recovery()', 'Owner', 'Stop a change of owner'],
+  ['start_recovery(new owner)', 'Recovery address', 'Start a change of owner, which waits 7 days'],
+  ['complete_recovery()', 'Recovery address', 'Make the new owner the owner, after the 7 days'],
   ['__check_auth(payload, sig, contexts)', 'Network', 'Verify the agent and enforce the mandate'],
-  ['remaining(key)', 'Anyone', 'Budget left in the current window'],
+  ['remaining(key)', 'Anyone', 'What an agent can still send now'],
 ]
 
 const code = {
@@ -109,7 +115,7 @@ const agent = new OryneAgent({ secret: process.env.ORYNE_AGENT_SECRET })
 const res = await agent.fetch('https://api.lumensearch.example/v1/search?q=stellar')
 
 console.log(await res.json())
-console.log((await agent.me(true)).agent.remaining) // budget left this window`,
+console.log((await agent.me(true)).agent.remaining) // what it can still send now`,
   'Python': `import os
 from oryne import OryneAgent
 
@@ -119,7 +125,7 @@ agent = OryneAgent(os.environ["ORYNE_AGENT_SECRET"])
 res = agent.fetch("https://api.lumensearch.example/v1/search", params={"q": "stellar"})
 
 print(res.json())
-print(agent.me(refresh=True)["agent"]["remaining"])  # budget left this window`,
+print(agent.me(refresh=True)["agent"]["remaining"])  # what it can still send now`,
   'Merchant middleware': `import express from 'express'
 import { expressPaywall } from '@oryne/merchant'
 
@@ -283,7 +289,7 @@ export default function Product() {
             </h2>
             <p className="type-lede mt-8 max-w-md text-muted">
               Everything that decides whether money moves is on-chain. Everything Oryne runs
-              off-chain (the API, the indexer, the directory, notifications) makes it pleasant to
+              off-chain (the API, receipts, the directory, webhooks) makes it pleasant to
               use, but cannot spend a cent.
             </p>
           </Reveal>
@@ -293,7 +299,7 @@ export default function Product() {
               <figcaption className="sr-only">
                 The owner controls the agent wallet with a passkey. The agent signs payments with a
                 session key. The wallet contract checks every payment against the mandate, then USDC
-                moves to the service over x402 or MPP. Oryne's servers only index and notify.
+                moves to the service over x402. Oryne's servers only record and notify.
               </figcaption>
               <div aria-hidden="true">
                 <div className="grid grid-cols-2 gap-3">
@@ -306,7 +312,7 @@ export default function Product() {
                   title="Agent wallet contract (Soroban)"
                   note="Holds USDC. __check_auth enforces token, payee, per-payment cap, budget, expiry, pause."
                 />
-                <Arrow label="USDC transfer · x402 or MPP" />
+                <Arrow label="USDC transfer · x402" />
                 <div className="grid grid-cols-2 gap-3">
                   <Node title="Service" note="Paid in ~5 s. Uses the Oryne merchant kit or any x402 server." />
                   <Node title="Stellar ledger" note="The public record of every payment and mandate change." />
@@ -314,7 +320,7 @@ export default function Product() {
                 <div className="mt-8 border border-dashed border-line p-4">
                   <p className="type-label text-muted">Off-chain, run by Oryne</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
-                    API and dashboard · event indexer and receipts · approval notifications ·
+                    API and dashboard · receipts · approvals and webhooks ·
                     directory · MCP server · x402 facilitator with fee sponsorship
                   </p>
                 </div>

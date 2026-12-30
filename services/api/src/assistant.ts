@@ -33,7 +33,7 @@ Three parts: a wallet you own, an agent with its own key, and a contract standin
 - The owner can also cap what all agents together may send in a period (the wallet cap). Removing or adding agents doesn't reset it. Payments the owner approves count toward it but may go over it.
 - Losing the passkey doesn't have to lose the wallet, if the owner prepared: they can add a backup passkey on another device, and a recovery address (another Stellar account) that can hand the wallet to a new owner after 7 days, during which the owner can cancel. The recovery address can't spend or change agents. Without either, a lost passkey means a lost wallet: Oryne can't open it. Wallets created before these features (30 December 2026) can't be upgraded and don't have them.
 - When an agent needs to go beyond its mandate it asks the owner. Approving signs approve_once with the owner's passkey: a one-time allowance for exactly that payee and amount.
-- Payments use x402, an open HTTP payment protocol: a paid API answers 402 Payment Required with a price; the agent signs a USDC transfer from its wallet; Oryne's facilitator submits it to Stellar (Oryne pays the network fee); it settles in about 5 seconds; the API returns the data.
+- Payments use x402, an open HTTP payment protocol (MPP is not supported yet): a paid API answers 402 Payment Required with a price; the agent signs a USDC transfer from its wallet; Oryne's facilitator submits it to Stellar (Oryne pays the network fee); it settles in about 5 seconds; the API returns the data.
 - Design rule: everything that decides whether money moves is on-chain. What Oryne runs off-chain (API, dashboard, facilitator, service directory, MCP server) makes the product easy to use but cannot spend a cent. Oryne never stores agent secrets or owner keys, and can't move an owner's funds or change agents' limits.
 
 ## Ways to use it
@@ -60,6 +60,7 @@ About 5 second finality; fees well under a cent, so a $0.01 payment makes sense;
 - Live: API on testnet (testnet-apiv1.oryne.org) and mainnet (apiv1.oryne.org), dashboard and developer console with a Test/Live switch, sign-in with Google, GitHub, email code or Freighter, passkey-owned wallets, SDKs on npm and PyPI, MCP server, demo merchant, end-to-end tests, card top-ups on testnet (Paystack).
 
 ## Roadmap
+- Not built yet, coming soon: MPP, team budgets, exports for accounting, funding and cash-out through anchors.
 - Now (the wallet): contract on testnet and a mainnet pilot, dashboard and console, SDKs and MCP server, first paid services.
 - Next (open mainnet): independent audit then mainnet for everyone, card and mobile-money top-ups, anchor funding and cash-out, more examples, more SDK languages. (Framework integrations are done.)
 - Then (the network): agent-searchable service directory with ranking, team and company policies, verifiable agent identity and reputation.

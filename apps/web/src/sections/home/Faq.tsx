@@ -17,12 +17,17 @@ const faqs = [
   {
     question: 'Why Stellar?',
     answer:
-      'Agent payments are tiny and constant. Stellar settles in about five seconds for a fraction of a cent, has USDC natively, and already runs the open agent-payment protocols x402 and MPP. Its anchor network also lets people fund wallets and cash out in local currency.',
+      'Agent payments are tiny and constant. Stellar settles in about five seconds for a fraction of a cent, has USDC natively, and already runs x402, the open agent-payment protocol Oryne uses. Support for MPP, and for funding wallets and cashing out in local currency through Stellar’s anchors, is coming soon.',
   },
   {
     question: 'What happens when an agent wants to spend more than its limit?',
     answer:
       'The contract refuses the payment and the agent asks you instead. You approve it once with your passkey, which signs a one-time allowance on-chain, or you decline. Nothing moves until you decide.',
+  },
+  {
+    question: 'What if I lose my passkey?',
+    answer:
+      'Prepare for it, and you keep your wallet. Add a backup passkey on another device, which works at once, or a recovery address: another Stellar account that can hand the wallet to a new passkey after 7 days, while you can still cancel. It can’t spend or change your agents. Without either, a lost passkey means a lost wallet, because Oryne can’t open it for you.',
   },
   {
     question: 'Which agents work with Oryne?',

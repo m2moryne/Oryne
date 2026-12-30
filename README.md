@@ -71,7 +71,7 @@ Each agent gets a policy, stored in your wallet contract:
 |---|---|
 | `token` | The one asset the agent may spend (USDC) |
 | `per_tx` | Most it can pay in a single payment |
-| `budget` / `window_secs` | Most it can pay per window (e.g. 30 days) |
+| `budget` / `window_secs` | Most it can pay in any period of this length (e.g. 30 days). The period is rolling |
 | `payees` | The services it may pay. Empty means any |
 | `expires_at` | When its key stops working |
 
@@ -80,11 +80,25 @@ agent's signature and checks the transfer against that policy. If anything fails
 transaction is refused and **nothing moves**:
 
 `UnknownAgent` · `AgentPaused` · `AgentExpired` · `NotATransfer` · `WrongToken` ·
-`PayeeNotAllowed` · `OverPerTxLimit` · `OverBudget`
+`PayeeNotAllowed` · `OverPerTxLimit` · `OverBudget` · `OverWalletCap`
+
+You can also cap what **all your agents together** may send in a period. Removing an agent and adding another
+doesn't reset it.
 
 When an agent needs to go beyond its mandate, it **asks you**. Approving signs `approve_once`
 with your passkey: a one-time allowance for exactly that payee and amount, used up by the next
-matching payment.
+payment to that payee that the limits would refuse. It counts toward the cap on all agents, but may go over it.
+
+### If you lose your passkey
+
+Oryne can't open your wallet, so add a way back in beforehand (dashboard, *Wallet*):
+
+- a **backup passkey** on another device, which is an owner just like the first one; or
+- a **recovery address**, another Stellar account that can hand the wallet to a new owner and nothing else. It
+  takes 7 days on-chain, and you can cancel in that time.
+
+A wallet's contract can't be changed after it is deployed. Wallets from before 30 December 2026 have neither of
+these nor the cap on all agents, and their budgets run in fixed periods. They keep working as they are.
 
 ### One payment, end to end
 
@@ -304,9 +318,9 @@ agent secrets or owner keys.
   row in their database. Oryne's limits are code in a wallet the user owns.
 - **Verifiable receipts.** Every payment ties back to an agent key and the mandate that allowed
   it, on a public ledger. That's an audit trail finance teams can rely on.
-- **Network effects over time.** Agent identity and reputation, plus a directory of services
+- **Network effects over time** (planned). Agent identity and reputation, plus a directory of services
   that accept agent payments.
-- **Stellar's reach.** Anchors connect wallets to local money in markets where cards are weak.
+- **Stellar's reach** (planned). Anchors connect wallets to local money in markets where cards are weak.
 
 ## Why Stellar
 
@@ -503,7 +517,7 @@ The testnet API (`testnet-apiv1.oryne.org`), the mainnet API (`apiv1.oryne.org`)
 merchant (`demo.oryne.org`) run on our own server with Docker, behind nginx with HTTPS, and are
 redeployed automatically within a minute of a push to `master`:
 [`deploy/docker/README.md`](deploy/docker/README.md). The website is on Vercel (`vercel.json`).
-A scheduled workflow checks all of it from outside every 10 minutes and alerts when something
+A scheduled workflow checks all of it from outside and alerts when something
 breaks ([`scripts/monitor.ts`](scripts/monitor.ts)).
 
 ## Contributing
