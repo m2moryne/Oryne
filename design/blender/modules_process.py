@@ -20,12 +20,12 @@ for name in ['wallet', 'mandates', 'approvals', 'receipts', 'integrations', 'mer
     im = Image.open(os.path.join(SRC, f'{name}.png')).convert('RGBA')
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 110 else 0).getbbox()
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    w, h = (x1 - x0) * 1.22, (y1 - y0) * 1.22
+    w, h = (x1 - x0) * 1.14, (y1 - y0) * 1.14
     if w / h > 4 / 3:
         h = w * 3 / 4
     else:
         w = h * 4 / 3
-    w, h = max(w, 700), max(h, 525)
+    w, h = max(w, 620), max(h, 465)
     box = (int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))
     frame = Image.new('RGBA', (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
     frame.paste(im.crop((max(0, box[0]), max(0, box[1]), min(im.width, box[2]), min(im.height, box[3]))), (max(0, -box[0]), max(0, -box[1])))

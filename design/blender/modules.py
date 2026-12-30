@@ -91,6 +91,23 @@ def rod(a, b, r, m):
     return finish(o, m)
 
 
+def tube(points, radius, m):
+    """A rounded tube through the points: for ticks and arrows that have to join up."""
+    curve = bpy.data.curves.new('tube', 'CURVE')
+    curve.dimensions = '3D'
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 8
+    curve.use_fill_caps = True
+    spline = curve.splines.new('POLY')
+    spline.points.add(len(points) - 1)
+    for point, coords in zip(spline.points, points):
+        point.co = (*coords, 1)
+    obj = bpy.data.objects.new('tube', curve)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.data.materials.append(mat(m))
+    return obj
+
+
 def ground():
     bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
     bpy.context.object.is_shadow_catcher = True
@@ -167,26 +184,40 @@ def mandates():
 
 
 def approvals():
-    """Approvals: a request on a card, with Approve and Decline."""
+    """Approvals: the stamp you press on a request. Approved is a tick in a ring."""
     ground()
-    box((3.4, 0.3, 2.4), (0, 0.2, 1.45), 'cream', 0.16)
-    box((2.0, 0.12, 0.15), (-0.45, -0.02, 2.22), 'ink', 0.03)
-    box((1.4, 0.12, 0.15), (-0.75, -0.02, 1.92), 'ink', 0.03)
-    box((1.45, 0.2, 0.56), (0.85, -0.12, 0.85), 'orange', 0.27)   # Approve
-    box((1.0, 0.2, 0.56), (-0.78, -0.12, 0.85), 'lilac', 0.27)    # Decline
-    stage(target=(0, 0, 1.35), cam=(6.0, -9.2, 4.4))
+    box((3.9, 2.8, 0.2), (0, 0, 0.1), 'cream', 0.1)                      # the request, on paper
+    for i, width in enumerate((1.5, 1.1, 1.3)):
+        box((width, 0.13, 0.08), (-1.2 + width / 2 - 0.1, 0.8 - i * 0.42, 0.24), 'ink', 0.02)
+    cx, cy = 0.95, -0.45
+    torus(0.8, 0.075, (cx, cy, 0.25), (0, 0, 0), 'orange')               # the imprint: a ring
+    tube([(cx - 0.36, cy + 0.04, 0.3), (cx - 0.1, cy - 0.24, 0.3), (cx + 0.4, cy + 0.36, 0.3)], 0.085, 'orange')
+    # the stamp, lifted just off the paper
+    coin(0.92, 0.24, (cx, cy, 1.9), 'lilac')
+    coin(0.34, 0.9, (cx, cy, 2.55), 'lilac')
+    sphere(0.55, (cx, cy, 3.3), 'orange')
+    stage(target=(0.3, 0, 1.3), cam=(6.6, -8.6, 6.0))
 
 
 def receipts():
-    """Receipts: a stack of slips, the top one with its lines and a stamp."""
+    """Receipts: the slip that comes out of the little printer, with the lines, the total and a barcode."""
     ground()
-    box((2.4, 0.14, 3.2), (0.5, 0.5, 1.65), 'lilac', 0.08, (0, 0, 0.12))
-    box((2.4, 0.14, 3.2), (0.2, 0.2, 1.65), 'cream', 0.08, (0, 0, 0.06))
-    for i, width in enumerate((1.5, 1.2, 1.5, 0.9)):
-        box((width, 0.1, 0.14), (-0.3 + (width - 1.5) / 2, -0.0, 2.55 - i * 0.42), 'ink', 0.03)
-    box((1.7, 0.1, 0.06), (0.0, -0.0, 0.95), 'lilac', 0.02)
-    coin(0.45, 0.14, (0.75, -0.12, 0.6), 'orange', rot=(math.pi / 2, 0, 0))
-    stage(target=(0.3, 0, 1.6), cam=(6.0, -9.5, 4.6))
+    box((3.1, 1.9, 1.3), (0, 0, 0.65), 'lilac', 0.2)                      # the printer
+    box((2.3, 0.2, 0.07), (0, -0.0, 1.31), 'ink', 0.02)                    # the slot
+    coin(0.2, 0.1, (1.15, -0.96, 0.7), 'orange', rot=(math.pi / 2, 0, 0))  # its light
+    top = 5.0
+    box((2.1, 0.07, 3.7), (0, 0, 1.3 + 1.85), 'cream', 0.04)               # the paper
+    for i, z in enumerate((4.35, 3.95, 3.55)):                               # lines: item and price
+        box((0.9 - i * 0.1, 0.06, 0.13), (-0.45 - i * 0.05, -0.05, z), 'ink', 0.02)
+        box((0.4, 0.06, 0.13), (0.6, -0.05, z), 'ink', 0.02)
+    for i in range(9):                                                       # dotted line
+        box((0.12, 0.05, 0.05), (-0.85 + i * 0.21, -0.04, 3.2), 'lilac', 0.01)
+    box((0.8, 0.06, 0.2), (-0.55, -0.05, 2.85), 'ink', 0.03)                 # total, heavier
+    box((0.5, 0.06, 0.2), (0.6, -0.05, 2.85), 'ink', 0.03)
+    for i, width in enumerate((0.05, 0.1, 0.05, 0.13, 0.05, 0.08, 0.05, 0.11, 0.05)):  # barcode
+        box((width, 0.05, 0.55), (-0.85 + i * 0.11, -0.04, 2.15), 'ink', 0.01)
+    coin(0.34, 0.1, (0.58, -0.08, 2.15), 'orange', rot=(math.pi / 2, 0, 0))  # paid
+    stage(target=(0, 0, 2.6), cam=(5.6, -9.6, 5.2), lens=50)
 
 
 def integrations():
@@ -205,16 +236,32 @@ def integrations():
 
 
 def merchant():
-    """Merchant kit: a shop with an awning, getting paid."""
+    """Merchant kit: a vending machine. Put the price in, get the thing out; here the coin is an agent's payment."""
     ground()
-    box((3.2, 2.2, 1.8), (0, 0, 0.9), 'cream', 0.14)
-    for i in range(6):
-        box((0.56, 1.05, 0.12), (-1.4 + i * 0.56, -1.5, 2.1), 'orange' if i % 2 else 'lilac', 0.04, (0.3, 0, 0))
-    box((0.85, 0.06, 1.2), (-0.8, -1.12, 0.65), 'lilac', 0.04)
-    box((1.0, 0.06, 0.7), (0.85, -1.12, 0.8), 'ink', 0.04)
-    coin(0.55, 0.16, (2.8, -1.7, 1.3), 'orange', rot=(math.pi / 2, 0, 0))
-    coin(0.4, 0.14, (3.4, -0.9, 0.8), 'lilac', rot=(math.pi / 2, 0, 0.3))
-    stage(target=(0.3, -0.6, 1.2), cam=(3.4, -11.0, 4.6))
+    box((3.1, 2.0, 0.2), (0, 0, 0.1), 'cream', 0.08)                       # base
+    box((2.7, 1.7, 3.7), (0, 0, 2.05), 'lilac', 0.16)                      # body
+    box((1.55, 0.06, 2.55), (-0.38, -0.86, 2.4), 'ink', 0.03)              # glass
+    for row, z in enumerate((1.5, 2.3, 3.1)):
+        box((1.5, 0.22, 0.06), (-0.38, -0.95, z - 0.27), 'cream', 0.02)    # shelf
+        for column in range(4):
+            colour = ('orange', 'cream', 'lilac', 'cream', 'orange', 'lilac')[(row * 2 + column) % 6]
+            x = -0.95 + column * 0.38
+            if (row + column) % 3 == 0:
+                sphere(0.17, (x, -0.98, z - 0.07), colour)
+            elif (row + column) % 3 == 1:
+                box((0.3, 0.26, 0.3), (x, -0.98, z - 0.1), colour, 0.05)
+            else:
+                coin(0.15, 0.34, (x, -0.98, z - 0.08), colour)
+    box((0.78, 0.08, 2.7), (1.0, -0.88, 2.35), 'cream', 0.05)              # panel
+    box((0.56, 0.06, 0.32), (1.0, -0.95, 3.3), 'ink', 0.03)                # price display
+    box((0.3, 0.04, 0.08), (0.93, -0.99, 3.3), 'orange', 0.02)
+    box((0.3, 0.05, 0.56), (1.0, -0.94, 2.4), 'ink', 0.04)                 # coin slot
+    coin(0.3, 0.1, (1.0, -1.15, 3.0), 'orange', rot=(math.pi / 2, 0, 0))   # the payment, on its way in
+    for z in (1.85, 1.5, 1.15):
+        coin(0.12, 0.08, (1.0, -0.96, z), 'lilac', rot=(math.pi / 2, 0, 0))
+    box((1.55, 0.1, 0.55), (-0.38, -0.9, 0.65), 'ink', 0.04)               # the tray
+    box((0.34, 0.3, 0.34), (-0.38, -1.0, 0.45), 'orange', 0.06, (0, 0, 0.3))
+    stage(target=(0.1, -0.3, 1.9), cam=(5.6, -10.0, 4.4))
 
 
 def directory():
