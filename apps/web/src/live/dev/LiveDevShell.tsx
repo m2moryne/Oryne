@@ -11,6 +11,7 @@ import { cn } from '../../lib/cn'
 import { shortKey } from '../../lib/network'
 import { useLive } from '../LiveContext'
 import { TeamNotice } from '../TeamBar'
+import { RecoveryNotice } from '../WalletSafety'
 
 export const DEV_BASE = '/app/developers'
 export const useDevMode = () => useOutletContext<{ mode: Mode }>().mode
@@ -85,6 +86,7 @@ export function LiveDevShell() {
           </p>
         )}
         <TeamNotice className="mb-3 md:mb-4" />
+        <RecoveryNotice className="mb-3 md:mb-4" />
         <Outlet context={{ mode }} />
       </main>
     </div>

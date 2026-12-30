@@ -92,6 +92,14 @@ create table if not exists passkeys (
   created_at ${int} not null
 );
 
+-- Wallets whose owner set a recovery address (recovery.ts), so the owner can be told when it is used.
+-- The wallet contract decides everything; this only says which wallets to look at.
+create table if not exists wallet_recovery (
+  wallet_id text primary key, address text not null,
+  notified ${int} not null default 0       -- ready_at of the recovery the owner was last emailed about
+);
+create index if not exists wallet_recovery_address on wallet_recovery(address);
+
 -- Secret keys for an owner's servers (see api-keys.ts). Only a hash of each key is stored.
 create table if not exists api_keys (
   id text primary key, owner text not null, name text not null,

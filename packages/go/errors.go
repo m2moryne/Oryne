@@ -12,6 +12,8 @@ var contractErrors = map[int]string{
 	1: "UnknownAgent", 2: "AgentPaused", 3: "AgentExpired", 4: "NotATransfer", 5: "WrongToken",
 	6: "PayeeNotAllowed", 7: "OverPerTxLimit", 8: "OverBudget", 9: "InvalidAmount", 10: "AgentExists",
 	11: "InvalidPolicy", 12: "NoPasskey", 13: "InvalidPasskeySignature", 14: "InvalidExpiry", 15: "AgentRemoved",
+	16: "OverWalletCap", 17: "NoRecoveryAddress", 18: "NoPendingRecovery", 19: "RecoveryNotReady",
+	20: "RecoveryExpired", 21: "InvalidOwner",
 }
 
 // tokenErrors are the Stellar Asset Contract's errors (the token, e.g. USDC) a payment can hit.

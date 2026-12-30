@@ -7,7 +7,7 @@ import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
 import { api, type Intent, type LiveAgent } from '../api'
 import { useLive } from '../LiveContext'
-import { AddressLink, ErrorNote, TxLink, useAction, useBase, usd, when } from '../shared'
+import { AddressLink, ErrorNote, TxLink, useAction, useBase, usd, useSpent, when } from '../shared'
 import { AgentSecret } from './LiveAgents'
 
 type Replaced = { publicKey: string; secret: string; oldRemoved: boolean }
@@ -217,6 +217,7 @@ function PolicyForm({ agent }: { agent: LiveAgent }) {
 export default function LiveAgentDetail() {
   const { key } = useParams()
   const live = useLive()
+  const spentOf = useSpent()
   const base = useBase()
   const navigate = useNavigate()
   const pause = useAction()
@@ -235,7 +236,8 @@ export default function LiveAgentDetail() {
 
   const paused = agent.status === 'paused'
   const budget = Number(agent.budget)
-  const remaining = agent.remaining !== undefined ? Number(agent.remaining) : budget
+  const spent = spentOf(agent) ?? 0
+  const heldByCap = agent.remaining !== undefined && budget - spent - Number(agent.remaining) > 0.000001
   const payments = live.payments.filter((payment) => payment.agent === agent.publicKey)
 
   return (
@@ -277,10 +279,10 @@ export default function LiveAgentDetail() {
 
       <div className="grid items-start gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
-          <Panel title={`Budget, every ${agent.windowDays} days`}>
-            <Meter spent={Math.max(budget - remaining, 0)} budget={budget} />
+          <Panel title={`Budget, ${live.wallet!.contractVersion === 2 ? 'in any' : 'every'} ${agent.windowDays} days`}>
+            <Meter spent={spent} budget={budget} />
             <p className="mt-4 text-sm text-muted">
-              {usd(agent.remaining)} left · read live from the wallet contract
+              {usd(agent.remaining)} left{heldByCap && ', because of the limit for all agents together'} · read live from the wallet contract
             </p>
           </Panel>
 

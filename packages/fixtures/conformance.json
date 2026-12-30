@@ -89,6 +89,14 @@
       "name": "UnknownAgent"
     },
     {
+      "message": "HostError: Error(Contract, #16)",
+      "name": "OverWalletCap"
+    },
+    {
+      "message": "HostError: Error(Contract, #21)",
+      "name": "InvalidOwner"
+    },
+    {
       "message": "HostError: Error(Contract, #7)",
       "name": "OverPerTxLimit"
     },

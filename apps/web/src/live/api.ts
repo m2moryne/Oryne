@@ -368,7 +368,23 @@ export type WalletDetail = WalletSummary & {
   balance: string
   /** XLM the wallet holds (sent by mistake: agents spend USDC only). Missing on older API builds. */
   xlmBalance?: string
+  /**
+   * 1: a wallet from before recovery, the shared cap and rolling budgets, which it can never have. 2: has them.
+   * Missing on older API builds, or while Stellar can't be asked.
+   */
+  contractVersion?: number
+  /** The most all agents together can send in any period of windowDays. */
+  cap?: { amount: string; windowDays: number; remaining: string } | null
+  recovery?: { backupPasskey: boolean; address: string | null; pending: PendingRecovery | null } | null
   agents: LiveAgent[]
+}
+
+/** A change of owner the recovery address has started. */
+export type PendingRecovery = {
+  newOwner: string | null
+  passkey: boolean
+  readyAt: number
+  expiresAt: number
 }
 
 export type LivePayment = {
@@ -401,7 +417,7 @@ export type LiveApproval = {
 }
 
 export type Intent =
-  | { id: string; kind: string; mode: 'envelope'; xdr: string; networkPassphrase: string }
+  | { id: string; kind: string; mode: 'envelope'; xdr: string; networkPassphrase: string; signer?: string }
   | { id: string; kind: string; mode: 'passkey'; challenge: string; credentialIds: string[] }
 
 export const explorerTx = (network: string, hash: string) =>

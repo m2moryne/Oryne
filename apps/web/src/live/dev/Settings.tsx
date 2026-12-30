@@ -3,6 +3,7 @@ import { Panel } from '../../app/ui'
 import { Button } from '../../components/Button'
 import { api, isAccount } from '../api'
 import { useLive } from '../LiveContext'
+import { CapPanel, Recoveries, RecoveryPanel } from '../WalletSafety'
 import { Value } from './shared'
 
 const providerLabel: Record<string, string> = { google: 'Google', github: 'GitHub', freighter: 'Varial', dev: 'Test user' }
@@ -95,6 +96,15 @@ export default function Settings() {
             </Button>
           </div>
         </Panel>
+      )}
+
+      {/* Owners have these on their Wallet page; the developer console has no such page. */}
+      {live.kind === 'developer' && live.wallet && (
+        <>
+          <CapPanel wallet={live.wallet} />
+          <RecoveryPanel wallet={live.wallet} />
+          <Recoveries />
+        </>
       )}
 
       <Panel title="Sessions">

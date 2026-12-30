@@ -7,7 +7,8 @@ import { Icon } from '../../components/Icon'
 import { shortKey } from '../../lib/network'
 import { explorerAccount } from '../api'
 import { useLive } from '../LiveContext'
-import { AddressLink, RefreshButton, TxLink, usd, when } from '../shared'
+import { CapPanel, Recoveries, RecoveryPanel } from '../WalletSafety'
+import { AddressLink, RefreshButton, TxLink, usd, useSpent, when } from '../shared'
 
 const fixed = (value: number) => value.toFixed(2).replace(/\.00$/, '')
 
@@ -31,6 +32,7 @@ const powers: Array<{ action: string; owner: boolean; agent: boolean | string }>
   { action: 'Change limits, pause or resume', owner: true, agent: false },
   { action: 'Approve a payment over the limits', owner: true, agent: false },
   { action: 'Withdraw funds', owner: true, agent: false },
+  { action: 'Change recovery or the shared limit', owner: true, agent: false },
 ]
 
 function Can({ value }: { value: boolean | string }) {
@@ -58,6 +60,7 @@ function Can({ value }: { value: boolean | string }) {
  */
 export default function LiveWallet() {
   const live = useLive()
+  const spentOf = useSpent()
   const wallet = live.wallet!
   const info = live.info
   const network = info?.network ?? ''
@@ -66,7 +69,10 @@ export default function LiveWallet() {
   const trusted = wallet.agents.filter((agent) => agent.status !== 'removed')
   const active = trusted.filter((agent) => agent.status === 'active')
   // Most agents could still spend right now: what's left of each active agent's budget.
-  const spendable = active.reduce((total, agent) => total + Number(agent.remaining ?? agent.budget), 0)
+  const budgets = active.reduce((total, agent) => total + Number(agent.remaining ?? agent.budget), 0)
+  // …and no more than the limit they share, if the owner set one.
+  const capLeft = wallet.cap ? Number(wallet.cap.remaining) : Infinity
+  const spendable = Math.min(budgets, capLeft)
   const settled = live.payments.filter((payment) => payment.status === 'settled')
   const paidOut = settled.reduce((total, payment) => total + Number(payment.amount), 0)
   const balance = Number(wallet.balance)
@@ -83,11 +89,13 @@ export default function LiveWallet() {
         <Stat
           label="Agents can still spend"
           value={usd(fixed(Math.min(spendable, balance)))}
-          note={spendable > balance ? `Budgets allow ${fixed(spendable)}; capped by the balance` : `Across ${active.length} active ${active.length === 1 ? 'agent' : 'agents'}`}
+          note={spendable > balance ? `Limits allow ${fixed(spendable)}; the balance is less` : capLeft < budgets ? 'What the limit for all agents leaves' : `Across ${active.length} active ${active.length === 1 ? 'agent' : 'agents'}`}
         />
         <Stat label="Paid out by agents" value={usd(fixed(paidOut))} note={`${settled.length} ${settled.length === 1 ? 'payment' : 'payments'}`} />
         <Stat label="Trusted agents" value={String(trusted.length)} note={`${active.length} active, ${trusted.length - active.length} paused`} />
       </div>
+
+      <Recoveries />
 
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_24rem]">
         <Panel
@@ -107,7 +115,6 @@ export default function LiveWallet() {
             <ul>
               {trusted.map((agent) => {
                 const budget = Number(agent.budget)
-                const remaining = agent.remaining !== undefined ? Number(agent.remaining) : undefined
                 return (
                   <li key={agent.publicKey} className="border-t border-taupe/40 px-5 py-5 first:border-t-0 md:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -140,7 +147,7 @@ export default function LiveWallet() {
                       </div>
                     </dl>
                     <div className="mt-4">
-                      <Meter spent={remaining === undefined ? 0 : Math.max(budget - remaining, 0)} budget={budget} />
+                      <Meter spent={spentOf(agent) ?? 0} budget={budget} />
                     </div>
                   </li>
                 )
@@ -150,6 +157,8 @@ export default function LiveWallet() {
         </Panel>
 
         <div className="space-y-4">
+          <CapPanel wallet={wallet} />
+          <RecoveryPanel wallet={wallet} />
           <Panel title="The contract">
             <dl>
               <Row label="Contract ID" copy={wallet.id}>
@@ -169,7 +178,7 @@ export default function LiveWallet() {
                   USDC <AddressLink address={wallet.token} />
                 </span>
               </Row>
-              {info?.walletWasmHash && (
+              {info?.walletWasmHash && wallet.contractVersion === 2 && (
                 <Row label="Code (wasm hash)" copy={info.walletWasmHash}>
                   <span className="font-mono text-[0.8125rem]">{shortKey(info.walletWasmHash, 6, 6)}</span>
                 </Row>

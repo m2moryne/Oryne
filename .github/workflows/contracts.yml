@@ -53,6 +53,14 @@ jobs:
           cp target/wasm32v1-none/release/agent_wallet.wasm ../agent_wallet.wasm
           sha256sum ../agent_wallet.wasm | tee ../agent_wallet.wasm.sha256
 
+      - name: Keep the wasm of a branch for trying it out
+        if: github.ref != 'refs/heads/master' && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-wallet
+          path: agent_wallet.wasm
+          retention-days: 7
+
       - name: Publish to the contracts-latest release
         if: github.ref == 'refs/heads/master'
         working-directory: .

@@ -111,6 +111,8 @@ def error_cases() -> list[dict]:
     )
     messages = [
         "HostError: Error(Contract, #1)",
+        "HostError: Error(Contract, #16)",
+        "HostError: Error(Contract, #21)",
         "HostError: Error(Contract, #7)",
         wallet_error,
         token_error,

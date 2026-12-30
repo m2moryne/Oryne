@@ -9,7 +9,7 @@ import { Icon } from '../../components/Icon'
 import { shortKey } from '../../lib/network'
 import { api, API_URL, type Intent, type WalletDetail } from '../api'
 import { useLive } from '../LiveContext'
-import { ErrorNote, RefreshButton, TxLink, useAction, usd, useBase } from '../shared'
+import { ErrorNote, RefreshButton, TxLink, useAction, usd, useBase, useSpent } from '../shared'
 
 const kinds = ['Research', 'Shopping', 'Travel', 'Operations', 'Other']
 
@@ -166,6 +166,7 @@ res = agent.fetch(url)  # pays 402s inside the mandate`,
 
 export default function LiveAgents() {
   const live = useLive()
+  const spentOf = useSpent()
   const base = useBase()
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState(params.get('connect') === '1')
@@ -205,7 +206,6 @@ export default function LiveAgents() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {agents.map((agent) => {
-            const remaining = agent.remaining !== undefined ? Number(agent.remaining) : undefined
             const budget = Number(agent.budget)
             return (
               <li key={agent.publicKey}>
@@ -219,7 +219,7 @@ export default function LiveAgents() {
                     <StatusPill status={agent.status === 'paused' ? 'paused' : 'active'} />
                   </div>
                   <div className="mt-6">
-                    <Meter spent={remaining === undefined ? 0 : Math.max(budget - remaining, 0)} budget={budget} />
+                    <Meter spent={spentOf(agent) ?? 0} budget={budget} />
                   </div>
                   <p className="mt-4 text-sm text-muted">
                     {usd(agent.perTx)} per payment · {usd(agent.budget)} per {agent.windowDays} days

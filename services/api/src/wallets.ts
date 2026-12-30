@@ -4,6 +4,7 @@ import { hash, StrKey } from '@stellar/stellar-sdk'
 import { HTTPException } from 'hono/http-exception'
 import type { Config } from './config.ts'
 import { now, type Db } from './db.ts'
+import { isRealKey } from './passkeys.ts'
 import type { Chain } from './stellar.ts'
 
 /**
@@ -20,6 +21,24 @@ export type WalletRequest = { name?: string; kind?: string; passkey?: { publicKe
 
 type WalletOwner = { address: string } | { passkey: Uint8Array }
 
+/** The 65-byte public key of a new passkey. Throws 400 unless it is a real P-256 key: a wallet can't work with another. */
+export function checkPasskey(passkey: { publicKey?: unknown; credentialId?: unknown }): Uint8Array {
+  let key: Uint8Array | undefined
+  try {
+    const raw = base64url.decode(String(passkey.publicKey ?? ''))
+    key = raw.length === 65 ? raw : publicKeyFromSpki(raw)
+  } catch {
+    // Refused below.
+  }
+  if (!key || !isRealKey(key)) {
+    throw new HTTPException(400, { message: 'passkey.publicKey must be a P-256 key (SPKI or 65-byte raw), base64url' })
+  }
+  if (typeof passkey.credentialId !== 'string' || !passkey.credentialId) {
+    throw new HTTPException(400, { message: 'passkey.credentialId is required' })
+  }
+  return key
+}
+
 /** Checks a wallet request and works out who will own the wallet. Throws 400 on bad input. */
 export function checkRequest(owner: string, input: WalletRequest): WalletOwner {
   if (input.kind !== undefined && !accountKinds.includes(input.kind as AccountKind)) {
@@ -29,17 +48,7 @@ export function checkRequest(owner: string, input: WalletRequest): WalletOwner {
     throw new HTTPException(400, { message: 'name must be text of at most 80 characters' })
   }
   // Freighter users own their wallet with their account; everyone else with a passkey.
-  if (input.passkey) {
-    let key: Uint8Array
-    try {
-      const raw = base64url.decode(input.passkey.publicKey)
-      key = raw.length === 65 ? raw : publicKeyFromSpki(raw)
-    } catch {
-      throw new HTTPException(400, { message: 'passkey.publicKey must be a P-256 key (SPKI or 65-byte raw), base64url' })
-    }
-    if (!input.passkey.credentialId) throw new HTTPException(400, { message: 'passkey.credentialId is required' })
-    return { passkey: key }
-  }
+  if (input.passkey) return { passkey: checkPasskey(input.passkey) }
   if (StrKey.isValidEd25519PublicKey(owner)) return { address: owner }
   throw new HTTPException(400, { message: 'Create a passkey to own your wallet' })
 }

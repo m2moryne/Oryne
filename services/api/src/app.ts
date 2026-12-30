@@ -3,6 +3,7 @@ import {
   fromBaseUnits,
   isAddress,
   networkId,
+  recoveryOps,
   toBaseUnits,
   walletOps,
   walletReads,
@@ -21,7 +22,7 @@ import { createFunding } from './funding.ts'
 import { createCommunity } from './community.ts'
 import { createControls } from './controls.ts'
 import { rateLimit } from './rate-limit.ts'
-import { createWallets, emailOf, type WalletRequest } from './wallets.ts'
+import { checkPasskey, createWallets, emailOf, type WalletRequest } from './wallets.ts'
 import { createTeam } from './team.ts'
 import { createSession, finish, providers, startUrl, type Provider } from './oauth.ts'
 import type { Config } from './config.ts'
@@ -36,6 +37,7 @@ import { usage, usageRanges } from './usage.ts'
 import { billing } from './pricing.ts'
 import type { Webhooks } from './webhooks.ts'
 import { createIntent, submitIntent, type PasskeyResponse } from './intents.ts'
+import { createRecoveryWatch, walletRules, walletVersion, type RecoveryWatch, type WalletRules } from './recovery.ts'
 import { readContract, type Chain } from './stellar.ts'
 import {
   appView,
@@ -135,7 +137,13 @@ function addressOf(value: unknown, field: string) {
 /** When this process started, in Unix seconds; /v1/info reports it. */
 const startedAt = Math.floor(Date.now() / 1000)
 
-export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhooks) {
+export function createApp(
+  config: Config,
+  db: Db,
+  chain: Chain,
+  webhooks: Webhooks,
+  recoveryWatch: RecoveryWatch = createRecoveryWatch(config, db, chain),
+) {
   const app = new Hono()
   const decimals = chain.network.decimals
   const aiDebugger = createDebugger(config.deepseekApiKey, config.deepseekModel)
@@ -254,6 +262,51 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       return BigInt(await readContract<bigint>(chain, walletReads.remaining(agent.wallet_id, agent.public_key)))
     } catch {
       return undefined
+    }
+  }
+
+  /** The dashboard asks every few seconds; what it shows of these may be a few seconds old, but not after a change made here. */
+  const rulesCache = new Map<string, { at: number; rules: Promise<WalletRules> }>()
+  const cachedRules = (wallet: string) => {
+    const known = rulesCache.get(wallet)
+    if (known && now() - known.at < 30) return known.rules
+    if (rulesCache.size > 5000) rulesCache.clear()
+    const rules = walletRules(chain, wallet)
+    rulesCache.set(wallet, { at: now(), rules })
+    rules.catch(() => rulesCache.delete(wallet))
+    return rules
+  }
+
+  /** The wallet's cap and recovery methods, as the API returns them. Undefined when Stellar can't be asked right now. */
+  const rulesView = (rules: WalletRules | null) =>
+    rules
+      ? {
+          contractVersion: rules.version,
+          cap: rules.cap && {
+            amount: money(rules.cap.budget),
+            windowDays: rules.cap.windowSecs / DAY,
+            remaining: money(rules.cap.remaining),
+          },
+          recovery: rules.recovery && {
+            backupPasskey: !!rules.recovery.backupPasskey,
+            address: rules.recovery.address,
+            pending: rules.recovery.pending && {
+              newOwner: rules.recovery.pending.newOwner,
+              /** The new owner is a passkey. */
+              passkey: !!rules.recovery.pending.newPasskey,
+              readyAt: rules.recovery.pending.readyAt,
+              expiresAt: rules.recovery.pending.expiresAt,
+            },
+          },
+        }
+      : {}
+
+  /** Refuses, with a reason, what a wallet deployed before version 2 of the contract doesn't have. */
+  const needsVersion2 = async (wallet: string) => {
+    if ((await walletVersion(chain, wallet)) < 2) {
+      throw new HTTPException(409, {
+        message: 'This wallet was created before recovery and wallet caps existed. Its contract can’t be changed, so they aren’t available on it.',
+      })
     }
   }
 
@@ -759,10 +812,11 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const agents = await db
       .prepare("select * from agents where wallet_id = ? and status != 'removed' order by created_at")
       .all(wallet.id) as AgentDbRow[]
-    const [balance, xlm, remaining] = await Promise.all([
+    const [balance, xlm, remaining, rules] = await Promise.all([
       balanceOf(wallet.id),
       balanceOf(wallet.id, xlmToken),
       Promise.all(agents.map(remainingOf)),
+      cachedRules(wallet.id).catch(() => null),
     ])
     return c.json({
       ...wallet,
@@ -770,6 +824,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       balance: money(balance),
       // XLM sent by mistake: agents can't spend it, the owner can withdraw it. Both have 7 decimals.
       xlmBalance: fromBaseUnits(xlm, 7),
+      ...rulesView(rules),
       agents: agents.map((agent, i) => agentView(agent, remaining[i])),
     })
   })
@@ -817,7 +872,11 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const agents = await db
       .prepare('select * from agents where wallet_id = ? order by created_at')
       .all(wallet.id) as AgentDbRow[]
-    const [balance, remaining] = await Promise.all([balanceOf(wallet.id), Promise.all(agents.map(remainingOf))])
+    const [balance, remaining, rules] = await Promise.all([
+      balanceOf(wallet.id),
+      Promise.all(agents.map(remainingOf)),
+      cachedRules(wallet.id).catch(() => null),
+    ])
     const payments = await db
       .prepare('select * from payments where wallet_id = ? order by created_at desc limit 60')
       .all(wallet.id) as Array<Record<string, any>>
@@ -828,7 +887,14 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const failedRequests = await listRequests(db, c.var.owner, { errorsOnly: true, walletId: wallet.id, limit: 30 })
     return aiDebugger.answer(c, c.var.owner, messages, {
       network: networkId(chain.network),
-      wallet: { id: wallet.id, name: wallet.name, ownerKind: wallet.owner_kind, balance: money(balance), token: chain.network.token },
+      wallet: {
+        id: wallet.id,
+        name: wallet.name,
+        ownerKind: wallet.owner_kind,
+        balance: money(balance),
+        token: chain.network.token,
+        ...rulesView(rules),
+      },
       agents: agents.map((agent, i) => agentView(agent, remaining[i])),
       payments: payments.map((row) => ({
         id: row.id,
@@ -989,6 +1055,192 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     )
   })
 
+  // ------------------------------------------------- the wallet's cap and recovery
+
+  /** Caps what all agents together may send in any period of windowDays. */
+  owner.put('/wallets/:id/cap', async (c) => {
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    const input = await body<{ amount?: unknown; windowDays?: unknown }>(c)
+    const budget = amountOf(input.amount, 'amount', decimals)
+    const windowDays = Number(input.windowDays ?? 30)
+    if (!(windowDays > 0 && windowDays <= 3650)) throw new HTTPException(400, { message: 'windowDays must be between 0 and 3650' })
+    await needsVersion2(wallet.id)
+    const cap = { budget, windowSecs: Math.max(Math.round(windowDays * DAY), 1) }
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_wallet_cap', walletOps.setWalletCap(wallet.id, chain.network.token, cap), {
+        wallet: wallet.id,
+        ...cap,
+      }),
+    )
+  })
+
+  owner.delete('/wallets/:id/cap', async (c) => {
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    await needsVersion2(wallet.id)
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_wallet_cap', walletOps.setWalletCap(wallet.id, chain.network.token, null), {
+        wallet: wallet.id,
+      }),
+    )
+  })
+
+  /** Adds or replaces the backup passkey: a second passkey, on another device, that owns the wallet too. */
+  owner.put('/wallets/:id/backup-passkey', async (c) => {
+    accountOwnerOnly(c)
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    const input = await body<{ publicKey?: string; credentialId?: string }>(c)
+    const key = checkPasskey(input)
+    if (wallet.owner_kind !== 'passkey') {
+      throw new HTTPException(400, { message: 'A Stellar account owns this wallet. Back it up with that account’s secret phrase, or set a recovery address.' })
+    }
+    await needsVersion2(wallet.id)
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_backup_passkey', walletOps.setBackupPasskey(wallet.id, key), {
+        wallet: wallet.id,
+        owner: c.var.owner,
+        credentialId: input.credentialId,
+        publicKey: Buffer.from(key).toString('hex'),
+      }),
+    )
+  })
+
+  owner.delete('/wallets/:id/backup-passkey', async (c) => {
+    accountOwnerOnly(c)
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    await needsVersion2(wallet.id)
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_backup_passkey', walletOps.setBackupPasskey(wallet.id, null), { wallet: wallet.id }),
+    )
+  })
+
+  /** Sets or replaces the recovery address. */
+  owner.put('/wallets/:id/recovery-address', async (c) => {
+    accountOwnerOnly(c)
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    const recovery = addressOf((await body<{ address?: unknown }>(c)).address, 'address')
+    if (recovery === wallet.id || recovery === wallet.owner) {
+      throw new HTTPException(400, { message: 'Use an account other than the one that owns the wallet, or losing one would lose both' })
+    }
+    await needsVersion2(wallet.id)
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_recovery_address', walletOps.setRecoveryAddress(wallet.id, recovery), {
+        wallet: wallet.id,
+        address: recovery,
+      }),
+    )
+  })
+
+  owner.delete('/wallets/:id/recovery-address', async (c) => {
+    accountOwnerOnly(c)
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    await needsVersion2(wallet.id)
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'set_recovery_address', walletOps.setRecoveryAddress(wallet.id, null), {
+        wallet: wallet.id,
+      }),
+    )
+  })
+
+  /** The owner stops a recovery they didn't ask for. */
+  owner.post('/wallets/:id/recovery/cancel', async (c) => {
+    const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
+    await needsVersion2(wallet.id)
+    return c.json(await createIntent(db, chain, c.var.owner, wallet, 'cancel_recovery', walletOps.cancelRecovery(wallet.id), { wallet: wallet.id }))
+  })
+
+  /**
+   * The wallet and its recovery address, for the two who may recover it here: the Oryne account the wallet is
+   * in (which lost the passkey) and the recovery account itself. Either way it is the recovery account that signs.
+   */
+  const recoverable = async (c: Context<{ Variables: OwnerVariables }>, id: string) => {
+    accountOwnerOnly(c)
+    const none = new HTTPException(404, { message: 'No such wallet' })
+    const wallet = await db.prepare('select * from wallets where id = ?').get<WalletRow>(id)
+    if (!wallet) throw none
+    const mine = wallet.owner === c.var.owner
+    if (!mine && !(await db.prepare('select 1 as one from wallet_recovery where wallet_id = ? and address = ?').get(id, c.var.owner))) throw none
+    await needsVersion2(id)
+    const recovery = (await walletRules(chain, id)).recovery!
+    if (!mine && recovery.address !== c.var.owner) throw none
+    if (!recovery.address) throw new HTTPException(409, { message: 'This wallet has no recovery address, so it can’t be recovered this way' })
+    if (!StrKey.isValidEd25519PublicKey(recovery.address)) {
+      throw new HTTPException(409, { message: 'The recovery address is a contract. Call start_recovery and complete_recovery from it directly.' })
+    }
+    return { wallet, recovery, signer: recovery.address }
+  }
+
+  /** Wallets this account is the recovery address of. */
+  owner.get('/recoveries', async (c) => {
+    sessionOnly(c)
+    const rows = await db
+      .prepare('select w.id, w.name, w.owner_kind from wallet_recovery r join wallets w on w.id = r.wallet_id where r.address = ? limit 50')
+      .all<{ id: string; name: string; owner_kind: string }>(c.var.owner)
+    const wallets = await Promise.all(
+      rows.map(async (row) => {
+        const recovery = (await walletRules(chain, row.id).catch(() => null))?.recovery
+        // The wallet has the last word: the owner may have changed the address without Oryne.
+        if (recovery && recovery.address !== c.var.owner) return null
+        const pending = recovery?.pending
+        return {
+          id: row.id,
+          name: row.name,
+          ownerKind: row.owner_kind,
+          pending: pending ? { newOwner: pending.newOwner, passkey: !!pending.newPasskey, readyAt: pending.readyAt, expiresAt: pending.expiresAt } : null,
+        }
+      }),
+    )
+    return c.json({ wallets: wallets.filter((entry) => entry !== null) })
+  })
+
+  /** Starts the seven days. A wallet owned by a passkey gets a new passkey; one owned by an account, a new account. */
+  owner.post('/wallets/:id/recovery/start', async (c) => {
+    const { wallet, signer } = await recoverable(c, c.req.param('id'))
+    const input = await body<{ passkey?: { publicKey: string; credentialId: string }; newOwner?: string }>(c)
+    if (wallet.owner_kind === 'passkey') {
+      // Only from the wallet's own Oryne account: the new passkey is made there, for the person who lost the old one.
+      if (wallet.owner !== c.var.owner || !input.passkey) {
+        throw new HTTPException(400, { message: 'A passkey owns this wallet. Its owner starts the recovery from their own Oryne account, and you sign it there.' })
+      }
+      const key = checkPasskey(input.passkey)
+      return c.json(
+        await createIntent(db, chain, c.var.owner, wallet, 'start_recovery', recoveryOps.start(wallet.id, { passkey: key }), {
+          wallet: wallet.id,
+          owner: wallet.owner,
+          credentialId: input.passkey.credentialId,
+          publicKey: Buffer.from(key).toString('hex'),
+        }, signer),
+      )
+    }
+    if (!StrKey.isValidEd25519PublicKey(input.newOwner ?? '')) {
+      throw new HTTPException(400, { message: 'newOwner must be a Stellar account (G…)' })
+    }
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'start_recovery', recoveryOps.start(wallet.id, { address: input.newOwner! }), {
+        wallet: wallet.id,
+      }, signer),
+    )
+  })
+
+  owner.post('/wallets/:id/recovery/complete', async (c) => {
+    const { wallet, recovery, signer } = await recoverable(c, c.req.param('id'))
+    const { pending } = recovery
+    if (!pending) throw new HTTPException(409, { message: 'No recovery has been started for this wallet' })
+    if (now() < pending.readyAt) {
+      throw new HTTPException(409, { message: `The owner can still cancel. Try again after ${new Date(pending.readyAt * 1000).toUTCString()}.` })
+    }
+    if (now() >= pending.expiresAt) throw new HTTPException(409, { message: 'This recovery wasn’t completed in time. Start it again.' })
+    // Started without Oryne, in a way the dashboard has no account for.
+    if (pending.newOwner ? !StrKey.isValidEd25519PublicKey(pending.newOwner) : wallet.owner_kind !== 'passkey') {
+      throw new HTTPException(409, { message: 'This recovery was started outside Oryne. Complete it the same way, with complete_recovery.' })
+    }
+    return c.json(
+      await createIntent(db, chain, c.var.owner, wallet, 'complete_recovery', recoveryOps.complete(wallet.id), {
+        wallet: wallet.id,
+        newOwner: pending.newOwner,
+      }, signer),
+    )
+  })
+
   // ---------------------------------------------------------------- funds
 
   owner.get('/wallets/:id/funds', async (c) => {
@@ -1065,6 +1317,11 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     const signed = await body<{ signedXdr?: string; passkey?: PasskeyResponse }>(c)
     return c.json(
       await submitIntent(db, chain, c.var.owner, c.req.param('id'), signed, async (kind, data) => {
+        rulesCache.clear()
+        if (kind === 'start_recovery') {
+          // The owner hears about it now. If the email fails, the regular check sends it later.
+          await recoveryWatch.check(data.wallet).catch((error) => console.error('recovery email', (error as Error).message))
+        }
         if (kind !== 'approve_once') return
         const approved = await db.prepare('select * from approvals where id = ?').get<ApprovalRow>(data.approval)
         if (approved) await webhooks.emit(c.var.owner, 'approval.approved', { ...approvalView(approved), app: await appOfAgent(approved.agent) })

@@ -4,7 +4,7 @@ import { EmptyState, Panel, StatusPill } from '../../app/ui'
 import { Button } from '../../components/Button'
 import { api, type Intent, type LiveAgent } from '../api'
 import { useLive } from '../LiveContext'
-import { ErrorNote, useAction, usd } from '../shared'
+import { ErrorNote, useAction, usd, useSpent } from '../shared'
 
 type Group = { id: string; name: string; agents: LiveAgent[] }
 
@@ -15,6 +15,7 @@ type Group = { id: string; name: string; agents: LiveAgent[] }
  */
 export default function LiveApps() {
   const live = useLive()
+  const spentOf = useSpent()
   const action = useAction()
   const [progress, setProgress] = useState<string | null>(null)
   const agents = (live.wallet?.agents ?? []).filter((agent) => agent.app)
@@ -56,7 +57,7 @@ export default function LiveApps() {
             {groups.map((group) => {
               const paused = group.agents.every((agent) => agent.status === 'paused')
               const spent = group.agents.reduce(
-                (sum, agent) => sum + (agent.remaining !== undefined ? Math.max(Number(agent.budget) - Number(agent.remaining), 0) : 0),
+                (sum, agent) => sum + (spentOf(agent) ?? 0),
                 0,
               )
               const budget = group.agents.reduce((sum, agent) => sum + Number(agent.budget), 0)
