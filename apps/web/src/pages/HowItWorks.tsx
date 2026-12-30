@@ -315,7 +315,7 @@ export default function HowItWorks() {
             <div className="bg-white p-6">
               <p className="type-label text-muted">Coming</p>
               <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-muted">
-                <li>Limits on who an agent may pay, and end dates, in the dashboard</li>
+                <li>End dates for agents, in the dashboard</li>
                 <li>A directory of services agents can pay for</li>
                 <li>Adding and withdrawing money in local currency</li>
                 <li>Real USDC on Stellar’s main network</li>

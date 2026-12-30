@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { cn } from '../lib/cn'
 import { Icon } from '../components/Icon'
 import { shortKey } from '../lib/network'
-import { explorerAccount, explorerTx } from './api'
+import { explorerAccount, explorerTx, type LiveAgent } from './api'
 import { useLive } from './LiveContext'
 import { useLocation } from 'react-router-dom'
 
@@ -102,6 +102,23 @@ export const when = (seconds: number) =>
   )
 
 export const usd = (value: string | undefined) => (value === undefined ? '—' : `${value} USDC`)
+
+/**
+ * What an agent has spent of its own budget. `remaining` is what it can send now, which the limit for all
+ * agents together may hold below its own budget; then its payments say what it spent.
+ */
+export function useSpent() {
+  const { wallet, payments } = useLive()
+  return (agent: LiveAgent) => {
+    if (agent.remaining === undefined) return undefined
+    const capped = !!wallet?.cap && Number(wallet.cap.remaining) <= Number(agent.remaining)
+    if (!capped) return Math.max(Number(agent.budget) - Number(agent.remaining), 0)
+    const since = Date.now() / 1000 - agent.windowDays * 86_400
+    return payments
+      .filter((payment) => payment.agent === agent.publicKey && payment.status === 'settled' && !payment.approved_by_owner && payment.created_at > since)
+      .reduce((total, payment) => total + Number(payment.amount), 0)
+  }
+}
 
 /** Where this dashboard lives: /app for owners, /app/developers in the developer console. */
 export function useBase() {

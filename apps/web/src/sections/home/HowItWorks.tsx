@@ -7,7 +7,7 @@ const steps = [
     index: '01',
     title: 'Set the mandate',
     window: 'mandate',
-    body: 'Create a wallet with a passkey, fund it with USDC, and give each agent a budget, a per-payment cap, the services it may pay and a date it stops.',
+    body: 'Create a wallet with a passkey, fund it with USDC, and give each agent a budget, a per-payment cap and the services it may pay.',
     sample: [
       ['token', 'USDC'],
       ['per_tx', '25.00'],

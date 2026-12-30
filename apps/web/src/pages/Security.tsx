@@ -36,12 +36,31 @@ export default function Security() {
             <>
               <p>
                 Each agent has its own key and a mandate stored in the contract: a cap per payment, a budget per period
-                and, if you choose, a list of payees. Whenever an agent pays, the Stellar network runs the contract’s
+                and, if you choose, a list of payees. You can also cap what all agents together may send. Whenever an agent pays, the Stellar network runs the contract’s
                 authorization check against that mandate. A payment that breaks a rule fails on the network, and no money
                 moves.
               </p>
               <p>
                 Because the check runs on Stellar, it holds even if the Oryne API is down, misconfigured or compromised.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'recovery',
+          title: 'If you lose your passkey',
+          body: (
+            <>
+              <p>
+                Oryne can’t open your wallet, so set up a way back in while you still can. A backup passkey, on another
+                device, can do everything your first one can. A recovery address, another Stellar account, can hand the
+                wallet to a new owner and nothing else: it can’t spend, and it can’t touch your agents. That takes 7 days,
+                during which you can cancel. We email you when it starts, if your account has an email.
+              </p>
+              <p>
+                Choose both with care. Whoever holds your backup passkey is an owner of your wallet, and whoever controls
+                your recovery address becomes one if you don’t react within 7 days. A wallet’s contract can’t be changed
+                after it is made, so wallets created before 30 December 2026 don’t have either.
               </p>
             </>
           ),
@@ -78,8 +97,9 @@ export default function Security() {
           body: (
             <>
               <p>
-                Oryne runs on Stellar testnet with test USDC. The wallet contract hasn’t been independently audited yet. An
-                audit is a condition for launching on mainnet with real money.
+                Oryne is open on Stellar testnet with test USDC, and runs a small invite-only pilot on mainnet with real USDC.
+                The wallet contract hasn’t been independently audited yet, so use small amounts there. An audit is a
+                condition for opening mainnet to everyone.
               </p>
               <p>
                 All the code, including the contract, is open source on <A href={REPO}>GitHub</A> for anyone to review.

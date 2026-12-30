@@ -192,6 +192,18 @@ step('Agent retries the report')
 const report = await agent.fetch(`${merchant}/report`)
 ok(`HTTP ${report.status}: ${JSON.stringify(await report.json())}`)
 
+const { contractVersion } = await call<{ contractVersion?: number }>(`/v1/wallets/${wallet.id}`, { token })
+if ((contractVersion ?? 1) >= 2) {
+  step('Cap all agents together at 0.01 USDC: one more quote, then no more')
+  await signAndSubmit(await call<Intent>(`/v1/wallets/${wallet.id}/cap`, { method: 'PUT', body: { amount: '0.01', windowDays: 30 }, token }), token)
+  await agent.fetch(`${merchant}/quote`)
+  const over = await agent.fetch(`${merchant}/quote`).then(
+    () => undefined,
+    (error) => error as PaymentRefusedError,
+  )
+  if (over?.reason !== 'OverWalletCap') throw new Error(`Expected OverWalletCap, got ${over?.reason ?? 'a payment'}`)
+}
+
 step('Wallet afterwards')
 const after = await call<{ balance: string; agents: Array<{ remaining?: string }> }>(`/v1/wallets/${wallet.id}`, { token })
 ok(`balance ${after.balance} USDC, agent budget left ${after.agents[0]?.remaining} USDC`)

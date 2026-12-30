@@ -20,6 +20,12 @@ fn wallet_error(code: u32) -> Option<&'static str> {
         13 => "InvalidPasskeySignature",
         14 => "InvalidExpiry",
         15 => "AgentRemoved",
+        16 => "OverWalletCap",
+        17 => "NoRecoveryAddress",
+        18 => "NoPendingRecovery",
+        19 => "RecoveryNotReady",
+        20 => "RecoveryExpired",
+        21 => "InvalidOwner",
         _ => return None,
     })
 }

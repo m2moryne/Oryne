@@ -54,9 +54,14 @@ export async function signIn(networkPassphrase: string): Promise<Session> {
 /** Has Varial sign an intent's transaction, then hands it back to the API to submit. */
 export async function signAndSubmit(intent: Intent, session: Session) {
   if (intent.mode !== 'envelope') throw new WalletError('This wallet is owned by a passkey')
+  // A recovery is signed by the recovery account, not by whoever is signed in here.
+  const signer = intent.signer ?? session.address
+  if (signer !== session.address && (await connectFreighter()) !== signer) {
+    throw new WalletError(`Switch Varial to the recovery account (${signer.slice(0, 6)}…${signer.slice(-6)}), then try again.`)
+  }
   const signed = await signTransaction(intent.xdr, {
     networkPassphrase: intent.networkPassphrase,
-    address: session.address,
+    address: signer,
   })
   failIf(signed.error, 'Signing was cancelled')
   return api<{ hash: string; ledger: number }>(`/v1/intents/${intent.id}/submit`, {

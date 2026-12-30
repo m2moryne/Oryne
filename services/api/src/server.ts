@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { openDb } from './db.ts'
+import { createRecoveryWatch } from './recovery.ts'
 import { stopGracefully } from './shutdown.ts'
 import { connect } from './stellar.ts'
 import { createWebhooks } from './webhooks.ts'
@@ -20,8 +21,11 @@ console.log(`  browsers ${config.corsOrigins.join(', ')}`)
 // Local development may point webhooks at http://localhost.
 const webhooks = createWebhooks(db, { allowLocal: config.publicUrl.startsWith('http://localhost') })
 webhooks.start()
+// Tells owners when their recovery address starts to hand their wallet to someone.
+const recoveryWatch = createRecoveryWatch(config, db, chain)
+recoveryWatch.start()
 
-const server = serve({ fetch: createApp(config, db, chain, webhooks).fetch, port: config.port, hostname: config.host }, (info) => {
+const server = serve({ fetch: createApp(config, db, chain, webhooks, recoveryWatch).fetch, port: config.port, hostname: config.host }, (info) => {
   console.log(`Oryne API on http://${config.host ?? 'localhost'}:${info.port}`)
 })
 

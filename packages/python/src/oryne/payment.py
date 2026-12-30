@@ -79,6 +79,12 @@ CONTRACT_ERRORS = {
     13: "InvalidPasskeySignature",
     14: "InvalidExpiry",
     15: "AgentRemoved",
+    16: "OverWalletCap",
+    17: "NoRecoveryAddress",
+    18: "NoPendingRecovery",
+    19: "RecoveryNotReady",
+    20: "RecoveryExpired",
+    21: "InvalidOwner",
 }
 
 #: Errors of the Stellar Asset Contract (the token, e.g. USDC) that a payment can hit.

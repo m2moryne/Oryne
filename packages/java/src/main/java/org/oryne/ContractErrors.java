@@ -12,7 +12,9 @@ public final class ContractErrors {
             Map.entry(4, "NotATransfer"), Map.entry(5, "WrongToken"), Map.entry(6, "PayeeNotAllowed"),
             Map.entry(7, "OverPerTxLimit"), Map.entry(8, "OverBudget"), Map.entry(9, "InvalidAmount"),
             Map.entry(10, "AgentExists"), Map.entry(11, "InvalidPolicy"), Map.entry(12, "NoPasskey"),
-            Map.entry(13, "InvalidPasskeySignature"), Map.entry(14, "InvalidExpiry"), Map.entry(15, "AgentRemoved"));
+            Map.entry(13, "InvalidPasskeySignature"), Map.entry(14, "InvalidExpiry"), Map.entry(15, "AgentRemoved"),
+            Map.entry(16, "OverWalletCap"), Map.entry(17, "NoRecoveryAddress"), Map.entry(18, "NoPendingRecovery"),
+            Map.entry(19, "RecoveryNotReady"), Map.entry(20, "RecoveryExpired"), Map.entry(21, "InvalidOwner"));
 
     /** The Stellar Asset Contract's errors (the token, e.g. USDC) a payment can hit. */
     private static final Map<Integer, String> TOKEN = Map.of(

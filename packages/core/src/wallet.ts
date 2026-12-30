@@ -19,6 +19,13 @@ export type Policy = {
   payees: string[]
 }
 
+/** The owner's cap on what all agents together may send. */
+export type WalletCap = {
+  /** Base units (7 decimals). */
+  budget: bigint
+  windowSecs: number
+}
+
 /** The contract's error enum, by number. */
 export const contractErrors: Record<number, string> = {
   1: 'UnknownAgent',
@@ -36,6 +43,12 @@ export const contractErrors: Record<number, string> = {
   13: 'InvalidPasskeySignature',
   14: 'InvalidExpiry',
   15: 'AgentRemoved',
+  16: 'OverWalletCap',
+  17: 'NoRecoveryAddress',
+  18: 'NoPendingRecovery',
+  19: 'RecoveryNotReady',
+  20: 'RecoveryExpired',
+  21: 'InvalidOwner',
 }
 
 /** Errors of the Stellar Asset Contract (the token, e.g. USDC) that a payment can hit. */
@@ -112,11 +125,11 @@ export type PasskeyAssertion = {
   signature: Uint8Array
 }
 
-/** Signature::Passkey: the owner's passkey signing for the wallet. */
-export function passkeySignatureScVal(assertion: PasskeyAssertion): xdr.ScVal {
+/** Signature::Passkey (or ::Backup): the owner's passkey, or backup passkey, signing for the wallet. */
+export function passkeySignatureScVal(assertion: PasskeyAssertion, key: 'Passkey' | 'Backup' = 'Passkey'): xdr.ScVal {
   if (assertion.signature.length !== 64) throw new Error('Passkey signature must be 64 bytes (r||s)')
   return variant(
-    'Passkey',
+    key,
     struct({
       authenticator_data: bytes(assertion.authenticatorData),
       client_data_json: bytes(assertion.clientDataJson),
@@ -131,7 +144,16 @@ export type WalletOwner = { address: string } | { passkey: Uint8Array }
 const call = (wallet: string, fn: string, args: xdr.ScVal[]) =>
   Operation.invokeContractFunction({ contract: wallet, function: fn, args })
 
-/** Owner calls. The owner must authorize each one (as the transaction source, or via an auth entry). */
+const none = xdr.ScVal.scvVoid()
+
+/** Exactly one of a new owner address and a new owner passkey, as the contract takes them. */
+const ownerArgs = (owner: WalletOwner) =>
+  'address' in owner ? [address(owner.address), none] : [none, bytes(validPasskey(owner.passkey))]
+
+/**
+ * Owner calls. The owner must authorize each one (as the transaction source, or via an auth entry).
+ * Those after setPasskey only exist on wallets whose `version` is 2 or more.
+ */
 export const walletOps = {
   addAgent: (wallet: string, agent: string, policy: Policy) =>
     call(wallet, 'add_agent', [bytes(agentKeyBytes(agent)), policyScVal(policy)]),
@@ -146,6 +168,25 @@ export const walletOps = {
     call(wallet, 'withdraw', [address(token), address(to), i128(amount)]),
   setOwner: (wallet: string, owner: string) => call(wallet, 'set_owner', [address(owner)]),
   setPasskey: (wallet: string, passkey: Uint8Array) => call(wallet, 'set_passkey', [bytes(validPasskey(passkey))]),
+  /** Adds, replaces or (null) removes the owner's second passkey. */
+  setBackupPasskey: (wallet: string, passkey: Uint8Array | null) =>
+    call(wallet, 'set_backup_passkey', [passkey ? bytes(validPasskey(passkey)) : none]),
+  /** Sets, replaces or (null) removes the address that may start a change of owner. */
+  setRecoveryAddress: (wallet: string, recovery: string | null) =>
+    call(wallet, 'set_recovery_address', [recovery ? address(recovery) : none]),
+  cancelRecovery: (wallet: string) => call(wallet, 'cancel_recovery', []),
+  /** Sets, changes or (null) removes the cap on what all agents together may send of `token`. */
+  setWalletCap: (wallet: string, token: string, cap: WalletCap | null) =>
+    call(wallet, 'set_wallet_cap', [
+      address(token),
+      cap ? struct({ budget: i128(cap.budget), window_secs: u64(cap.windowSecs) }) : none,
+    ]),
+}
+
+/** What the recovery address, and nobody else, can call: a change of owner that takes 7 days. */
+export const recoveryOps = {
+  start: (wallet: string, newOwner: WalletOwner) => call(wallet, 'start_recovery', ownerArgs(newOwner)),
+  complete: (wallet: string) => call(wallet, 'complete_recovery', []),
 }
 
 /** Read-only calls, run through simulation. */
@@ -154,17 +195,20 @@ export const walletReads = {
   passkey: (wallet: string) => call(wallet, 'passkey', []),
   agent: (wallet: string, agent: string) => call(wallet, 'agent', [bytes(agentKeyBytes(agent))]),
   remaining: (wallet: string, agent: string) => call(wallet, 'remaining', [bytes(agentKeyBytes(agent))]),
+  // Only on wallets of version 2 and later. Older ones don't even have `version`.
+  version: (wallet: string) => call(wallet, 'version', []),
+  recovery: (wallet: string) => call(wallet, 'recovery', []),
+  pendingRecovery: (wallet: string) => call(wallet, 'pending_recovery', []),
+  walletCap: (wallet: string, token: string) => call(wallet, 'wallet_cap', [address(token)]),
+  walletRemaining: (wallet: string, token: string) => call(wallet, 'wallet_remaining', [address(token)]),
 }
 
 /** Deploys a new wallet for `owner` from the uploaded agent-wallet wasm. */
 export function deployWalletOp(deployer: string, wasmHash: Uint8Array, owner: WalletOwner, salt: Uint8Array) {
-  const none = xdr.ScVal.scvVoid()
-  const constructorArgs =
-    'address' in owner ? [address(owner.address), none] : [none, bytes(validPasskey(owner.passkey))]
   return Operation.createCustomContract({
     address: new Address(deployer),
     wasmHash: Buffer.from(wasmHash),
-    constructorArgs,
+    constructorArgs: ownerArgs(owner),
     salt: Buffer.from(salt),
   })
 }

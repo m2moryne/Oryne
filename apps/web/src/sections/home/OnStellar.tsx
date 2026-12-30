@@ -3,9 +3,9 @@ import { Section } from '../../components/Section'
 
 const facts = [
   { value: '~5 s', label: 'Settlement', note: 'Final, not pending. No chargebacks.' },
-  { value: '0.00001', label: 'XLM per transaction', note: 'Fees below the payment, even at a tenth of a cent.' },
+  { value: '0', label: 'Network fees for you', note: 'Oryne pays Stellar’s fee on every payment.' },
   { value: 'USDC', label: 'Native, not bridged', note: 'Issued on Stellar by Circle.' },
-  { value: 'Anchors', label: 'Local cash in and out', note: 'Fund wallets and pay out in local currency.' },
+  { value: 'Anchors', label: 'Coming soon', note: 'Fund wallets and pay out in local currency.' },
 ]
 
 export function OnStellar() {
@@ -18,9 +18,9 @@ export function OnStellar() {
       </Reveal>
       <Reveal delay={120}>
         <p className="type-lede mt-10 max-w-lg text-muted">
-          Machine payments are tiny and constant, so they need a network where a tenth of a cent still makes sense. Oryne
-          speaks the open protocols already live on Stellar, x402 and MPP, so any service that accepts them accepts
-          Oryne agents.
+          Machine payments are tiny and constant, so they need a network where paying a cent still makes sense. Oryne
+          speaks x402, the open protocol already live on Stellar, so any service that accepts it on Stellar accepts
+          Oryne agents. MPP is coming soon.
         </p>
       </Reveal>
       <Reveal delay={180}>

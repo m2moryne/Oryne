@@ -37,6 +37,7 @@ import { DEV_BASE, LiveDevShell } from './dev/LiveDevShell'
 import { LiveProvider, useLive } from './LiveContext'
 import { CreateWallet } from './CreateWallet'
 import { AccountSwitcher, TeamNotice } from './TeamBar'
+import { Recoveries, RecoveryNotice } from './WalletSafety'
 import { LiveBanner, SidebarModeToggle } from './ModeControl'
 import { Loader } from '../components/Loader'
 import type { AccountKind } from './api'
@@ -335,7 +336,10 @@ function Gate() {
           </Link>
         </>
       ) : (
-        <CreateWallet />
+        <>
+          <Recoveries className="mb-10" />
+          <CreateWallet />
+        </>
       )}
       {shownError && (
         <p role="alert" className="mt-5 rounded-lg border border-burgundy/30 px-4 py-3 text-sm text-burgundy">
@@ -455,6 +459,7 @@ function Shell() {
         )}
         <LiveBanner className="mb-3 md:mb-4" />
         <TeamNotice className="mb-3 md:mb-4" />
+        <RecoveryNotice className="mb-3 md:mb-4" />
         <Outlet />
       </main>
     </div>
