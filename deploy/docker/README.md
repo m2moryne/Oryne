@@ -95,11 +95,16 @@ retried until the next push.
 To make GitHub itself refuse a red merge, turn on branch protection for `master`
 and require the `ci-passed` check.
 
+## Backups, incidents and opening mainnet
+
+See [`RUNBOOK.md`](RUNBOOK.md): the steps to open mainnet, the emergency stop, nightly backups
+(`backup.sh`), restoring one, and what to do when a key leaks.
+
 ## Monitoring
 
 `.github/workflows/monitor.yml` checks from outside every 10 minutes
 ([`scripts/monitor.ts`](../../scripts/monitor.ts)): both APIs, the demo merchant's
-payment challenge, the website, each sponsor's XLM (they pay every network fee;
+payment challenge, the website, whether each API can take payments (`/v1/ready`), each sponsor's XLM (they pay every network fee;
 it warns below 1,000 on testnet and 15 on mainnet) and whether the APIs run the
 latest `master` 30 minutes after a push. A run fails when a check starts failing,
 and hourly while it stays down; GitHub emails failed scheduled runs to whoever

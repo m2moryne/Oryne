@@ -10,7 +10,7 @@ import {
   type PaymentRequirements,
   type SettleResponse,
 } from '@oryne/core'
-import { Operation, scValToNative, StrKey, TransactionBuilder } from '@stellar/stellar-sdk'
+import { Keypair, Operation, scValToNative, StrKey, TransactionBuilder } from '@stellar/stellar-sdk'
 import { newId, now, type Db } from './db.ts'
 import type { Chain } from './stellar.ts'
 
@@ -22,6 +22,18 @@ import type { Chain } from './stellar.ts'
  */
 
 type Checked = ReturnType<typeof readAuthorization> & { agent?: string }
+
+/**
+ * The sponsor pays the network fee for everything that is settled here, so only what Oryne is for gets
+ * through: USDC, and on mainnet only from a wallet Oryne created. Otherwise anyone could have us pay for
+ * their own transfers until the day's fee allowance ran out for everybody.
+ */
+export async function checkSponsored(db: Db, chain: Pick<Chain, 'network'>, auth: Pick<Checked, 'asset' | 'from'>) {
+  if (auth.asset !== chain.network.token) throw new Error('This facilitator settles USDC only')
+  if (chain.network.name !== 'mainnet') return
+  const wallet = await db.prepare('select id from wallets where id = ?').get(auth.from)
+  if (!wallet) throw new Error('This facilitator settles payments from Oryne wallets only')
+}
 
 function check(chain: Chain, payload: PaymentPayload, requirements: PaymentRequirements): Checked {
   if (payload.network !== networkId(chain.network) || requirements.network !== networkId(chain.network)) {
@@ -49,8 +61,8 @@ function check(chain: Chain, payload: PaymentPayload, requirements: PaymentRequi
   return { ...auth, agent }
 }
 
-async function buildSettlement(chain: Chain, auth: Checked) {
-  const [account, fee] = await Promise.all([chain.rpc.getAccount(chain.sponsor.publicKey()), inclusionFee(chain.rpc)])
+async function buildSettlement(chain: Chain, auth: Checked, source: Keypair = chain.sponsor) {
+  const [account, fee] = await Promise.all([chain.rpc.getAccount(source.publicKey()), inclusionFee(chain.rpc)])
   const tx = new TransactionBuilder(account, { fee, networkPassphrase: chain.network.networkPassphrase })
     .addOperation(
       Operation.invokeContractFunction({
@@ -68,9 +80,10 @@ async function buildSettlement(chain: Chain, auth: Checked) {
   return prepare(chain.rpc, tx)
 }
 
-export async function verify(chain: Chain, payload: PaymentPayload, requirements: PaymentRequirements) {
+export async function verify(db: Db, chain: Chain, payload: PaymentPayload, requirements: PaymentRequirements) {
   try {
     const auth = check(chain, payload, requirements)
+    await checkSponsored(db, chain, auth)
     await buildSettlement(chain, auth)
     return { isValid: true, payer: auth.from }
   } catch (error) {
@@ -105,6 +118,7 @@ export async function settle(
   let auth: Checked
   try {
     auth = check(chain, payload, requirements)
+    await checkSponsored(db, chain, auth)
   } catch (error) {
     return { success: false, errorReason: reasonOf(error) }
   }
@@ -158,15 +172,17 @@ export async function settle(
   } catch (error) {
     return { success: false, errorReason: (error as Error).message, payer: auth.from }
   }
-  return chain.serial(async () => {
+  return chain.channels.run(async (source) => {
     try {
-      const prepared = await buildSettlement(chain, auth)
-      prepared.sign(chain.sponsor)
+      const prepared = await buildSettlement(chain, auth, source)
+      prepared.sign(source)
       const result = await submitSigned(chain.rpc, prepared)
       await chain.budget.spent(result.feeCharged)
       await record('settled', { hash: result.hash, ledger: result.ledger })
       return { success: true, transaction: result.hash, ledger: result.ledger, payer: auth.from }
     } catch (error) {
+      // A transaction that failed on the ledger still cost its fee.
+      if (error instanceof StellarError) await chain.budget.spent(error.feeCharged)
       const reason = reasonOf(error)
       await record(error instanceof StellarError || String(error).includes('Error(Contract') ? 'refused' : 'failed', { reason })
       return { success: false, errorReason: reason, payer: auth.from }

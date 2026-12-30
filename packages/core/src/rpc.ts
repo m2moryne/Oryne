@@ -15,11 +15,14 @@ import { contractErrorName } from './wallet.ts'
 export class StellarError extends Error {
   readonly contractError?: string
   readonly detail: string
-  constructor(message: string, detail: string) {
+  /** The fee a failed transaction still cost, in stroops. */
+  readonly feeCharged?: bigint
+  constructor(message: string, detail: string, feeCharged?: bigint) {
     const contractError = contractErrorName(detail)
     super(contractError ? `${message}: ${contractError}` : `${message}: ${detail.slice(0, 300)}`)
     this.contractError = contractError
     this.detail = detail
+    this.feeCharged = feeCharged
   }
 }
 
@@ -138,24 +141,65 @@ export async function prepareSignSubmit(rpcServer: rpc.Server, tx: Transaction, 
 
 /** Submits an already-signed transaction and waits for it to land. */
 export async function submitSigned(rpcServer: rpc.Server, tx: Transaction) {
-  const sent = await rpcServer.sendTransaction(tx)
-  if (sent.status === 'ERROR' || sent.status === 'DUPLICATE' || sent.status === 'TRY_AGAIN_LATER') {
-    throw new StellarError(`Submission ${sent.status}`, sent.errorResult?.toXdr('base64') ?? sent.status)
+  const hash = Array.from(tx.hash(), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  // Until its time bound passes, a transaction can still land: giving up sooner would report a payment as
+  // failed that then goes through.
+  const bound = Number(tx.timeBounds?.maxTime ?? 0) * 1000
+  const deadline = (bound || Date.now() + 120_000) + 10_000
+  await send(rpcServer, tx)
+
+  let lastError: unknown
+  while (Date.now() < deadline) {
+    let result: rpc.Api.GetTransactionResponse | undefined
+    try {
+      result = await rpcServer.getTransaction(hash)
+      lastError = undefined
+    } catch (error) {
+      // An RPC hiccup says nothing about the transaction: keep asking.
+      lastError = error
+    }
+    if (result?.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+      return {
+        hash,
+        ledger: result.ledger,
+        returnValue: result.returnValue ? scValToNative(result.returnValue) : undefined,
+        /** What the source account paid in fees, in stroops. */
+        feeCharged: BigInt(result.resultXdr?.feeCharged ?? 0n),
+      }
+    }
+    if (result?.status === rpc.Api.GetTransactionStatus.FAILED) {
+      const events = result.diagnosticEventsXdr?.map((event) => event.toXdr('base64')).join(',') ?? ''
+      throw new StellarError('Transaction failed', `${result.status} ${events}`, BigInt(result.resultXdr?.feeCharged ?? 0n))
+    }
+    await sleep(1000)
   }
-  const result = await rpcServer.pollTransaction(sent.hash, { attempts: 30 })
-  if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    const detail =
-      'diagnosticEventsXdr' in result && result.diagnosticEventsXdr
-        ? result.diagnosticEventsXdr.map((event) => event.toXdr('base64')).join(',')
-        : result.status
-    throw new StellarError('Transaction failed', `${result.status} ${detail}`)
-  }
-  return {
-    hash: sent.hash,
-    ledger: result.ledger,
-    returnValue: result.returnValue ? scValToNative(result.returnValue) : undefined,
-    /** What the source account paid in fees, in stroops. */
-    feeCharged: BigInt(result.resultXdr?.feeCharged ?? 0n),
+  throw new StellarError(
+    lastError ? 'Could not confirm the transaction' : 'The transaction did not land in time',
+    `NOT_FOUND ${hash}`,
+  )
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Hands a transaction to the network. Throws only when the network has definitely refused it. */
+async function send(rpcServer: rpc.Server, tx: Transaction) {
+  for (let attempt = 0; ; attempt++) {
+    let sent: rpc.Api.SendTransactionResponse
+    try {
+      sent = await rpcServer.sendTransaction(tx)
+    } catch (error) {
+      // No answer: it may or may not have arrived. Sending the same transaction again is harmless.
+      if (attempt < 3) {
+        await sleep(1000 * (attempt + 1))
+        continue
+      }
+      throw error
+    }
+    if (sent.status === 'ERROR') throw new StellarError('Submission ERROR', sent.errorResult?.toXdr('base64') ?? sent.status)
+    // DUPLICATE: it's already in the queue, so there is nothing left to do but wait for it.
+    if (sent.status !== 'TRY_AGAIN_LATER') return
+    if (attempt >= 5) throw new StellarError('Submission TRY_AGAIN_LATER', sent.status)
+    await sleep(1500)
   }
 }
 

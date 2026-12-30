@@ -10,7 +10,8 @@ import {
 import { Asset, hash, Keypair, Operation, rpc, xdr } from '@stellar/stellar-sdk'
 import { HTTPException } from 'hono/http-exception'
 import type { Config } from './config.ts'
-import { getKv, setKv, type Db } from './db.ts'
+import { createChannels, type Channels } from './channels.ts'
+import { addKv, getKv, setKv, type Db } from './db.ts'
 
 /**
  * The API's connection to Stellar: the sponsor account that pays fees and
@@ -28,6 +29,8 @@ export type Chain = {
   serial: <T>(task: () => Promise<T>) => Promise<T>
   /** The sponsor's daily fee allowance (SPONSOR_DAILY_XLM). */
   budget: SponsorBudget
+  /** Who signs payment settlements: channel accounts in parallel, or the sponsor alone (channels.ts). */
+  channels: Channels
 }
 
 export type SponsorBudget = {
@@ -42,7 +45,7 @@ export type SponsorBudget = {
 const STROOPS = 10_000_000n
 const xlm = (stroops: bigint) => (Number(stroops) / Number(STROOPS)).toFixed(7).replace(/\.?0+$/, '')
 
-function sponsorBudget(db: Db, capXlm: number): SponsorBudget {
+export function sponsorBudget(db: Db, capXlm: number): SponsorBudget {
   const cap = capXlm > 0 ? BigInt(Math.round(capXlm * Number(STROOPS))) : null
   const day = () => new Date().toISOString().slice(0, 10)
   const key = () => `sponsor_fees:${day()}`
@@ -57,7 +60,7 @@ function sponsorBudget(db: Db, capXlm: number): SponsorBudget {
     },
     async spent(stroops) {
       if (!stroops) return
-      await setKv(db, key(), ((await total()) + stroops).toString())
+      await addKv(db, key(), stroops)
     },
     async today() {
       return { day: day(), spent: xlm(await total()), cap: cap === null ? null : xlm(cap) }
@@ -146,6 +149,15 @@ export async function connect(config: Config, db: Db): Promise<Chain> {
   const sponsor = await storedKeypair(db, 'sponsor_secret', config.sponsorSecret)
   const budget = sponsorBudget(db, config.sponsorDailyXlm)
   await ensureFunded(network, rpcServer, sponsor)
+  const serial = queue()
+  const channels = createChannels({
+    rpc: rpcServer,
+    network,
+    sponsor,
+    serial,
+    count: config.channelAccounts,
+    fundXlm: config.channelFundXlm,
+  })
 
   // The token agents spend.
   let token = config.tokenId ?? network.token ?? await getKv(db, 'token_id')
@@ -202,14 +214,21 @@ export async function connect(config: Config, db: Db): Promise<Chain> {
     }
   }
 
+  if (config.channelAccounts > 0) {
+    // The channel accounts must exist before the first payment. A hiccup here is retried every ten minutes.
+    await channels.maintain().catch((error) => console.error('Setting up channel accounts failed:', (error as Error).message))
+    setInterval(() => void channels.maintain().catch((error) => console.error('Channel top-up failed:', (error as Error).message)), 10 * 60_000).unref()
+  }
+
   return {
     network: { ...network, token },
     rpc: rpcServer,
     sponsor,
     issuer,
     walletWasmHash: Buffer.from(wasmHashHex, 'hex'),
-    serial: queue(),
+    serial,
     budget,
+    channels,
   }
 }
 

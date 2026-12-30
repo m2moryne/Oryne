@@ -1,0 +1,16 @@
+# Backs up the databases. Started every night by oryne-backup.timer.
+#   sudo cp deploy/docker/systemd/oryne-backup.* /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now oryne-backup.timer
+# Logs: journalctl -u oryne-backup -n 50
+
+[Unit]
+Description=Oryne: back up the databases
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Optional: ORYNE_BACKUP_COMMAND and ORYNE_BACKUP_TARGET, to copy each file off this server.
+EnvironmentFile=-/etc/oryne-backup.env
+ExecStart=/opt/oryne/deploy/docker/backup.sh
+TimeoutStartSec=30min

@@ -25,6 +25,8 @@ const MAX_ENDPOINTS = 10
 /** Seconds to wait before each retry; after the last, the delivery is marked failed. */
 const RETRY_AFTER = [30, 120, 600, 3600, 21_600]
 const TIMEOUT_MS = 10_000
+/** Deliveries sent to one endpoint per run. */
+const PER_ENDPOINT = 10
 
 type EndpointRow = {
   id: string
@@ -209,27 +211,39 @@ export function createWebhooks(db: Db, options: { allowLocal: boolean }) {
       .run(wait === undefined ? 'failed' : 'pending', attempts, responseStatus, error, wait === undefined ? null : now() + wait, delivery.id)
   }
 
-  let running = false
-  /** Sends every delivery that's due. One run at a time. */
+  /** Endpoints being delivered to right now. */
+  const busy = new Set<string>()
+
+  /**
+   * Sends every delivery that's due. Each endpoint has its own queue, in order: one that hangs or is down
+   * only ever delays its own deliveries.
+   */
   async function deliverDue() {
-    if (running) return
-    running = true
     try {
       const due = await db
         .prepare(
-          `select d.* from webhook_deliveries d join webhooks w on w.id = d.webhook_id
-           where d.status = 'pending' and d.next_attempt_at <= ? and w.disabled_at is null
-           order by d.next_attempt_at limit 25`,
+          `select distinct d.webhook_id from webhook_deliveries d join webhooks w on w.id = d.webhook_id
+           where d.status = 'pending' and d.next_attempt_at <= ? and w.disabled_at is null`,
         )
-        .all<DeliveryRow>(now())
-      for (const delivery of due) {
-        const endpoint = await db.prepare('select * from webhooks where id = ?').get<EndpointRow>(delivery.webhook_id)
-        if (endpoint) await send(delivery, endpoint)
-      }
+        .all<{ webhook_id: string }>(now())
+      await Promise.all(due.filter((row) => !busy.has(row.webhook_id)).map((row) => deliverTo(row.webhook_id)))
+    } catch (error) {
+      console.error('webhook delivery', (error as Error).message)
+    }
+  }
+
+  async function deliverTo(id: string) {
+    busy.add(id)
+    try {
+      const deliveries = await db
+        .prepare("select * from webhook_deliveries where webhook_id = ? and status = 'pending' and next_attempt_at <= ? order by next_attempt_at limit ?")
+        .all<DeliveryRow>(id, now(), PER_ENDPOINT)
+      const endpoint = await db.prepare('select * from webhooks where id = ?').get<EndpointRow>(id)
+      if (endpoint) for (const delivery of deliveries) await send(delivery, endpoint)
     } catch (error) {
       console.error('webhook delivery', (error as Error).message)
     } finally {
-      running = false
+      busy.delete(id)
     }
   }
 

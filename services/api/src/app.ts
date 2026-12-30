@@ -19,6 +19,8 @@ import { agentAuth, createChallenge, ownerAuth, verifyChallenge, type AgentRow, 
 import { createEmailCodes } from './email-codes.ts'
 import { createFunding } from './funding.ts'
 import { createCommunity } from './community.ts'
+import { createControls } from './controls.ts'
+import { rateLimit } from './rate-limit.ts'
 import { createWallets, emailOf, type WalletRequest } from './wallets.ts'
 import { createTeam } from './team.ts'
 import { createSession, finish, providers, startUrl, type Provider } from './oauth.ts'
@@ -271,9 +273,14 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     cors({
       origin: config.corsOrigins,
       allowHeaders: ['content-type', 'authorization', 'x-oryne-agent', 'x-oryne-account'],
-      exposeHeaders: ['x-request-id'],
+      exposeHeaders: ['x-request-id', 'retry-after'],
     }),
   )
+  // After CORS, so a browser can read the refusal too.
+  app.use('*', rateLimit(config.rateLimitScale))
+
+  /** The emergency stop, set in the admin site. */
+  const controls = createControls(db)
 
   // The community: public to read, a signed-in account to post (community.ts).
   app.route('/v1/community', createCommunity(config, db))
@@ -293,9 +300,37 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
     return assistant.answer(c, visitor, messages)
   })
 
-  app.get('/v1/info', (c) =>
+  /**
+   * Whether this API can do its job right now: its database answers, Stellar answers, and payments aren't
+   * stopped. For monitoring; /v1/info only says the process is up.
+   */
+  app.get('/v1/ready', async (c) => {
+    const passes = async (task: () => Promise<unknown>) => {
+      try {
+        await Promise.race([task(), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000).unref())])
+        return true
+      } catch {
+        return false
+      }
+    }
+    const [database, stellar] = await Promise.all([
+      passes(() => db.prepare('select 1 as one').get()),
+      passes(async () => {
+        const health = await chain.rpc.getHealth()
+        if (health.status !== 'healthy') throw new Error(health.status)
+      }),
+    ])
+    const fees = database ? await passes(() => chain.budget.check()) : false
+    const payments = database ? !(await controls.read()).payments : false
+    const ready = database && stellar && fees && payments
+    return c.json({ ready, checks: { database, stellar, sponsorFees: fees, payments } }, ready ? 200 : 503)
+  })
+
+  app.get('/v1/info', async (c) =>
     c.json({
       network: networkId(chain.network),
+      /** What has been stopped for now by the emergency stop, if anything. */
+      stopped: await controls.read(),
       /** test on testnet, live on mainnet: which side of the dashboard's Test/Live switch this API is. */
       mode: keyMode,
       networkPassphrase: chain.network.networkPassphrase,
@@ -313,6 +348,8 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
         email: emailCodes.enabled,
         dev: config.devLogin,
       },
+      /** How many payments can settle at the same time: the channel accounts, or one without them. */
+      capacity: Math.max(1, chain.channels.status().count),
       features: { aiDebugger: aiDebugger.enabled, assistant: assistant.enabled, jobHunt: !!config.jobs && config.network.name === 'testnet' },
       /** What's running: the git commit it was built from (null outside Docker) and when it started (Unix seconds). */
       build: { commit: process.env.ORYNE_COMMIT || null, startedAt },
@@ -416,7 +453,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       paymentPayload: PaymentPayload
       paymentRequirements: PaymentRequirements
     }>(c)
-    return c.json(await verify(chain, paymentPayload, paymentRequirements))
+    return c.json(await verify(db, chain, paymentPayload, paymentRequirements))
   })
 
   app.post('/v1/x402/settle', async (c) => {
@@ -424,6 +461,8 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
       paymentPayload: PaymentPayload
       paymentRequirements: PaymentRequirements
     }>(c)
+    const stopped = await controls.reason('payments')
+    if (stopped) return c.json({ success: false, errorReason: stopped })
     return c.json(
       await settle(db, chain, paymentPayload, paymentRequirements, async (payment) => {
         if (payment.status !== 'settled' && payment.status !== 'refused') return
@@ -629,6 +668,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
 
   owner.post('/wallets', async (c) => {
     accountOwnerOnly(c)
+    await controls.check('wallets')
     const input = await body<WalletRequest>(c).catch(() => ({}) as WalletRequest)
     await wallets.assertCanCreate(c.var.owner)
     // On mainnet the first wallet is paid for by card first (see /v1/activation),
@@ -697,6 +737,8 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
 
   /** Starts the card checkout that pays for, and funds, the first wallet. */
   owner.post('/activation', async (c) => {
+    await controls.check('wallets')
+    await controls.check('topups')
     accountOwnerOnly(c)
     const input = await body<{ wallet?: WalletRequest; email?: string }>(c)
     const email = (input.email ?? (await emailOf(db, c.var.owner)) ?? '').trim()
@@ -957,6 +999,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
   /** Starts a card top-up: returns Paystack's checkout URL. */
   owner.post('/wallets/:id/topups', async (c) => {
     sessionOnly(c)
+    await controls.check('topups')
     const wallet = await ownedWallet(c.var.owner, c.req.param('id'))
     const input = await body<{ amount?: string; email?: string }>(c)
     const user = await db.prepare('select email from users where subject = ?').get<{ email: string | null }>(c.var.owner)
@@ -1247,7 +1290,7 @@ export function createApp(config: Config, db: Db, chain: Chain, webhooks: Webhoo
   // Agent routes first: the owner sign-in middleware is mounted on all of /v1.
   app.route('/v1/agent', agentApi)
   // Before the owner routes, whose sign-in check would otherwise run on /v1/admin too.
-  const admin = adminApi(config, db, chain)
+  const admin = adminApi(config, db, chain, controls)
   if (admin) app.route('/v1/admin', admin)
   // The job hunt sample, testnet only. Public: it signs in to the API like any owner and agent.
   const jobs = createJobs(config)

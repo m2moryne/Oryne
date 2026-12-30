@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { loadConfig } from './config.ts'
 import { openDb } from './db.ts'
+import { stopGracefully } from './shutdown.ts'
 import { connect } from './stellar.ts'
 import { createWebhooks } from './webhooks.ts'
 
@@ -20,6 +21,10 @@ console.log(`  browsers ${config.corsOrigins.join(', ')}`)
 const webhooks = createWebhooks(db, { allowLocal: config.publicUrl.startsWith('http://localhost') })
 webhooks.start()
 
-serve({ fetch: createApp(config, db, chain, webhooks).fetch, port: config.port, hostname: config.host }, (info) => {
+const server = serve({ fetch: createApp(config, db, chain, webhooks).fetch, port: config.port, hostname: config.host }, (info) => {
   console.log(`Oryne API on http://${config.host ?? 'localhost'}:${info.port}`)
 })
+
+const stop = stopGracefully(server, () => db.close(), (code) => process.exit(code))
+process.on('SIGTERM', () => stop('SIGTERM'))
+process.on('SIGINT', () => stop('SIGINT'))

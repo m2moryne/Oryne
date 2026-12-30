@@ -4,6 +4,7 @@ import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { hashPassword, isPasswordHash, passwordProblem, verifyPassword } from './admin-auth.ts'
 import type { Config } from './config.ts'
+import { createControls, type Controls } from './controls.ts'
 import { newId, now, type Db } from './db.ts'
 import type { Chain } from './stellar.ts'
 
@@ -22,7 +23,7 @@ const SESSION_TTL = 12 * 3600
 
 const digest = (value: string) => createHash('sha256').update(value).digest()
 
-export function adminApi(config: Config, db: Db, chain: Chain) {
+export function adminApi(config: Config, db: Db, chain: Chain, controls: Controls = createControls(db)) {
   const token = config.adminToken
   const accounts = !!config.adminEmail
   if (!token && !accounts) return null
@@ -503,6 +504,18 @@ export function adminApi(config: Config, db: Db, chain: Chain) {
     })
   })
 
+  // ---------------------------------------------------------------- emergency stop
+
+  /** Stops or resumes payments, new wallets or card top-ups. Withdrawals and pausing agents always work. */
+  admin.post('/controls', async (c) => {
+    const who = c.get('who')
+    if (who.role !== 'superadmin') throw new HTTPException(403, { message: 'Only a superadmin can stop or resume Oryne' })
+    const input = (await c.req.json().catch(() => ({}))) as Record<string, unknown>
+    const next = await controls.set(input)
+    console.warn(`Emergency stop changed by ${who.email}: ${JSON.stringify(next)}`)
+    return c.json(next)
+  })
+
   admin.get('/system', async (c) =>
     c.json({
       network: networkId(chain.network),
@@ -525,6 +538,9 @@ export function adminApi(config: Config, db: Db, chain: Chain) {
       multipleWallets: config.multipleWallets,
       /** Network fees the sponsor has paid today (UTC) and the daily cap, in XLM. */
       sponsorFees: await chain.budget.today(),
+      /** Payments that can settle at the same time (CHANNEL_ACCOUNTS), and how many are waiting on each. */
+      channels: chain.channels.status(),
+      stopped: await controls.read(),
       startedAt,
     }),
   )

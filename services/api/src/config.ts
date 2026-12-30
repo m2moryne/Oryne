@@ -24,6 +24,12 @@ export type Config = {
   communityModerators: string[]
   /** Public URL of this API, put in 402 responses as the facilitator. */
   publicUrl: string
+  /** Multiplies the per-address request limits (rate-limit.ts). 0 turns them off. */
+  rateLimitScale: number
+  /** Extra accounts that settle payments in parallel (see channels.ts). 0: the sponsor settles them one at a time. */
+  channelAccounts: number
+  /** XLM each channel account holds after a top-up. */
+  channelFundXlm: number
   /** Secret of the account that pays fees and deploys wallets. Generated on testnet if unset. */
   sponsorSecret?: string
   /** Token contract agents spend. On testnet, a test USDC is created if unset. */
@@ -159,6 +165,9 @@ export function loadConfig(): Config {
       .filter(Boolean),
     publicUrl: env('PUBLIC_URL') ?? `http://localhost:${port}`,
     sponsorSecret: secret('SPONSOR_SECRET'),
+    rateLimitScale: Math.max(0, Number(env('RATE_LIMIT_SCALE') ?? '1') || 0),
+    channelAccounts: Math.max(0, Math.min(100, Math.floor(Number(env('CHANNEL_ACCOUNTS') ?? '0')) || 0)),
+    channelFundXlm: Math.max(2, Number(env('CHANNEL_FUND_XLM') ?? '3') || 3),
     tokenId: env('TOKEN_ID'),
     tokenIssuerSecret: secret('TOKEN_ISSUER_SECRET'),
     walletWasmHash: env('WALLET_WASM_HASH'),

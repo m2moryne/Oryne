@@ -377,4 +377,14 @@ export async function setKv(db: Db, key: string, value: string) {
     .run(key, value)
 }
 
+/** Adds to a counter kept in kv, in one statement, so simultaneous adds are never lost. */
+export async function addKv(db: Db, key: string, amount: bigint) {
+  await db
+    .prepare(
+      `insert into kv (key, value) values (?, ?)
+       on conflict(key) do update set value = cast(cast(kv.value as bigint) + cast(excluded.value as bigint) as text)`,
+    )
+    .run(key, amount.toString())
+}
+
 export const newId = (prefix: string) => `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`

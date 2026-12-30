@@ -59,6 +59,17 @@ const apiCheck = (label: string, url: string, network: string) =>
     return { ok: true, detail: `${network}${info.build?.commit ? ` · ${info.build.commit.slice(0, 7)}` : ''}`, ms }
   })
 
+/** Beyond being up: can it take payments right now? Older builds have no /v1/ready (404), which is fine. */
+const readyCheck = (label: string, url: string) =>
+  check(`${label} ready`, async () => {
+    const { response, ms } = await timed(`${url}/v1/ready`)
+    if (response.ok) return { ok: true, detail: 'database, Stellar, fees and payments', ms }
+    if (response.status === 404 || response.status === 401) return { ok: true, detail: 'not reported by this build', ms }
+    const { checks } = (await response.json().catch(() => ({}))) as { checks?: Record<string, boolean> }
+    const failing = Object.entries(checks ?? {}).filter(([, ok]) => !ok).map(([name]) => name)
+    return { ok: false, detail: failing.length ? `not working: ${failing.join(', ')}` : `HTTP ${response.status}`, ms }
+  })
+
 const sponsorCheck = (label: string, horizon: string, minimum: number) =>
   check(`${label} sponsor XLM`, async () => {
     const sponsor = infos[label]?.sponsor
@@ -86,6 +97,8 @@ const results: Result[] = [
   ...(await Promise.all([
     apiCheck('testnet', TESTNET, 'stellar-testnet'),
     apiCheck('mainnet', MAINNET, 'stellar-mainnet'),
+    readyCheck('testnet', TESTNET),
+    readyCheck('mainnet', MAINNET),
     check('demo merchant', async () => {
       // An unpaid request must get a payment challenge back.
       const { response, ms } = await timed(`${DEMO}/quote`)

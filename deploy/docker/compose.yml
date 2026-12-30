@@ -21,6 +21,8 @@ x-server: &server
     args: { ORYNE_COMMIT: "${ORYNE_COMMIT:-}" }
   restart: unless-stopped
   init: true
+  # A payment in progress gets to finish before a deploy replaces the container (services/api/src/server.ts).
+  stop_grace_period: 80s
   logging:
     driver: json-file
     options: { max-size: 20m, max-file: "5" }
