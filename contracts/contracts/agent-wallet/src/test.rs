@@ -572,7 +572,7 @@ fn recoverable() -> (Env, Address, AgentWalletClient<'static>, Address) {
 fn recovery_replaces_a_lost_passkey_after_seven_days() {
     let (env, wallet, client, recovery) = recoverable();
     client.start_recovery(&None, &Some(uncompressed(&env, 6)));
-    assert_eq!(client.recovery().pending.unwrap().ready_at, 1_000_000 + 7 * DAY);
+    assert_eq!(client.pending_recovery().unwrap().ready_at, 1_000_000 + 7 * DAY);
 
     // Nothing has changed yet, and it can't be hurried.
     let old = PasskeyKey::from_slice(&[3; 32]).unwrap();
@@ -591,7 +591,8 @@ fn recovery_replaces_a_lost_passkey_after_seven_days() {
     // Neither old key works any more, and the recovery address is used up.
     assert!(!accepts(&env, &wallet, &old, false));
     assert!(!accepts(&env, &wallet, &PasskeyKey::from_slice(&[5; 32]).unwrap(), true));
-    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None, pending: None });
+    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None });
+    assert_eq!(client.pending_recovery(), None);
     assert_eq!(client.try_start_recovery(&Some(recovery), &None), Err(Ok(Error::NoRecoveryAddress)));
     assert_eq!(client.try_complete_recovery(), Err(Ok(Error::NoRecoveryAddress)));
 }
@@ -662,13 +663,15 @@ fn changing_the_recovery_address_or_the_owner_stops_a_recovery() {
     client.set_recovery_address(&Some(Address::generate(&env)));
     client.start_recovery(&None, &Some(uncompressed(&env, 6)));
     client.set_passkey(&uncompressed(&env, 9));
-    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None, pending: None });
+    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None });
+    assert_eq!(client.pending_recovery(), None);
 
     client.set_recovery_address(&Some(Address::generate(&env)));
     client.set_backup_passkey(&Some(uncompressed(&env, 5)));
     client.start_recovery(&None, &Some(uncompressed(&env, 6)));
     client.set_owner(&Address::generate(&env));
-    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None, pending: None });
+    assert_eq!(client.recovery(), Recovery { backup_passkey: None, address: None });
+    assert_eq!(client.pending_recovery(), None);
 }
 
 #[test]
@@ -733,7 +736,7 @@ fn the_recovery_address_can_do_nothing_else() {
     refused!(try_set_passkey, "set_passkey", (uncompressed(&s.env, 6)));
     refused!(try_set_backup_passkey, "set_backup_passkey", (Some(uncompressed(&s.env, 6))));
     refused!(try_set_recovery_address, "set_recovery_address", (None::<Address>));
-    refused!(try_set_wallet_cap, "set_wallet_cap", (s.token.clone(), Some(cap)));
+    refused!(try_set_wallet_cap, "set_wallet_cap", (s.token.clone(), Some(cap.clone())));
     refused!(try_cancel_recovery, "cancel_recovery", ());
     // Nor can it sign for the wallet as an agent: its key isn't one.
     let stranger = SigningKey::from_bytes(&[9; 32]);

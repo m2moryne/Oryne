@@ -111,13 +111,12 @@ pub struct PendingRecovery {
     pub ready_at: u64,
 }
 
-/// The ways back into the wallet, and a recovery in progress if there is one.
+/// The ways back into the wallet the owner has set up.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Recovery {
     pub backup_passkey: Option<BytesN<65>>,
     pub address: Option<Address>,
-    pub pending: Option<PendingRecovery>,
 }
 
 /// A one-off approval from the owner for a payment the policy would refuse,
@@ -416,14 +415,18 @@ impl AgentWallet {
         Ok(())
     }
 
-    /// The ways back into the wallet, and a recovery in progress.
+    /// The ways back into the wallet the owner has set up.
     pub fn recovery(env: Env) -> Recovery {
         let store = env.storage().instance();
         Recovery {
             backup_passkey: store.get(&DataKey::BackupPasskey),
             address: store.get(&DataKey::RecoveryAddress),
-            pending: store.get(&DataKey::PendingRecovery),
         }
+    }
+
+    /// The change of owner the recovery address has started, if any.
+    pub fn pending_recovery(env: Env) -> Option<PendingRecovery> {
+        env.storage().instance().get(&DataKey::PendingRecovery)
     }
 
     /// Starts to hand the wallet to a new owner: exactly one of an address or a
