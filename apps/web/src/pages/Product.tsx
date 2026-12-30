@@ -1,18 +1,6 @@
-import {
-  Banknote,
-  BookOpen,
-  ClipboardCheck,
-  Code2,
-  FileCheck2,
-  ShieldCheck,
-  Store,
-  Wallet,
-  type LucideIcon,
-} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CodeBlock } from '../app/dev/devUi'
 import { Button } from '../components/Button'
-import { Icon } from '../components/Icon'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { Container, type Tone } from '../components/Section'
@@ -20,6 +8,14 @@ import { TextLink } from '../components/TextLink'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { publicPages } from '../lib/seo'
 import agent from '../assets/illustrations/agent.webp'
+import approvalsTile from '../assets/modules/approvals.webp'
+import directoryTile from '../assets/modules/directory.webp'
+import integrationsTile from '../assets/modules/integrations.webp'
+import mandatesTile from '../assets/modules/mandates.webp'
+import merchantTile from '../assets/modules/merchant.webp'
+import moneyTile from '../assets/modules/money.webp'
+import receiptsTile from '../assets/modules/receipts.webp'
+import walletTile from '../assets/modules/wallet.webp'
 import activityShot from '../assets/screenshots/activity.webp'
 import agentsShot from '../assets/screenshots/agents.webp'
 import approvalsShot from '../assets/screenshots/approvals.webp'
@@ -28,53 +24,53 @@ import overviewShot from '../assets/screenshots/overview.webp'
 import { ShotTabs, type Shot } from '../components/ShotTabs'
 import { cn } from '../lib/cn'
 
-type Module = { icon: LucideIcon; title: string; body: string; stage: 'MVP' | 'Next' }
+type Module = { image: string; title: string; body: string; stage: 'MVP' | 'Next' }
 
 const modules: Module[] = [
   {
-    icon: Wallet,
+    image: walletTile,
     title: 'Agent wallet',
     body: 'A Soroban smart account you own, unlocked by a passkey. Holds USDC; agents get session keys, never your key.',
     stage: 'MVP',
   },
   {
-    icon: ShieldCheck,
+    image: mandatesTile,
     title: 'Mandates',
     body: 'Budget per window, cap per payment, allowed services, expiry. Checked in __check_auth on every transfer.',
     stage: 'MVP',
   },
   {
-    icon: ClipboardCheck,
+    image: approvalsTile,
     title: 'Approvals',
     body: 'Out-of-policy requests come to you. One tap with your passkey signs a one-time allowance on-chain.',
     stage: 'MVP',
   },
   {
-    icon: FileCheck2,
+    image: receiptsTile,
     title: 'Receipts',
     body: 'Every payment indexed from contract events: which agent, which mandate, which transaction. Exportable.',
     stage: 'MVP',
   },
   {
-    icon: Code2,
+    image: integrationsTile,
     title: 'MCP server and SDKs',
     body: 'A pay tool for any MCP agent, plus TypeScript and Python SDKs that answer 402s automatically.',
     stage: 'MVP',
   },
   {
-    icon: Store,
+    image: merchantTile,
     title: 'Merchant kit',
     body: 'Middleware for Express, Next.js and FastAPI. Price a route; get paid in USDC by agents.',
     stage: 'MVP',
   },
   {
-    icon: BookOpen,
+    image: directoryTile,
     title: 'Directory',
     body: 'Services that accept agent payments, with prices, uptime and reputation, searchable by agents themselves.',
     stage: 'Next',
   },
   {
-    icon: Banknote,
+    image: moneyTile,
     title: 'Local money in and out',
     body: 'Fund wallets and pay out through Stellar anchors: bank transfer, cards and mobile money.',
     stage: 'Next',
@@ -254,22 +250,26 @@ export default function Product() {
         <h2 id="modules-title" className="sr-only">
           What is in it
         </h2>
-        <ul className="grid gap-px border border-line bg-taupe/50 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {modules.map((module) => (
-            <li key={module.title} className="flex flex-col bg-white p-6 md:p-7">
-              <div className="flex items-start justify-between text-muted">
-                <Icon icon={module.icon} size={20} />
-                <span
-                  className={cn(
-                    'border px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em]',
-                    module.stage === 'MVP' ? 'border-charcoal/40 text-charcoal' : 'border-taupe text-muted',
-                  )}
-                >
-                  {module.stage === 'MVP' ? 'In the MVP' : 'Next'}
-                </span>
+            <li key={module.title} className="flex flex-col border border-line bg-white">
+              <div className="relative bg-code">
+                <img src={module.image} alt="" width={800} height={600} loading="lazy" className="block h-auto w-full" />
               </div>
-              <h3 className="mt-10 text-lg tracking-[-0.01em]">{module.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{module.body}</p>
+              <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-lg tracking-[-0.01em]">{module.title}</h3>
+                  <span
+                    className={cn(
+                      'shrink-0 text-[0.6875rem] font-medium uppercase tracking-[0.14em]',
+                      module.stage === 'MVP' ? 'text-charcoal' : 'text-muted',
+                    )}
+                  >
+                    {module.stage === 'MVP' ? 'In the MVP' : 'Next'}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{module.body}</p>
+              </div>
             </li>
           ))}
         </ul>
