@@ -36,7 +36,7 @@ async function setup(extra: Partial<Config> = {}) {
 
 test('a password is only ever kept as a salted hash that verifies', async () => {
   const stored = await hashPassword('a good long password')
-  assert.match(stored, /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/)
+  assert.match(stored, /^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/)
   assert.equal(await verifyPassword('a good long password', stored), true)
   assert.equal(await verifyPassword('another password!', stored), false)
   assert.equal(await verifyPassword('anything', 'not a hash'), false)

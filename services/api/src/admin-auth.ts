@@ -2,7 +2,7 @@ import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 
 /**
  * Passwords for the admin site. Only a salted scrypt hash is kept, in the form
- * scrypt$<salt hex>$<key hex>. It is the same format ADMIN_PASSWORD_HASH takes in the environment
+ * scrypt:<salt hex>:<key hex>. It is the same format ADMIN_PASSWORD_HASH takes in the environment
  * (made by `node scripts/admin-password.ts` in services/api).
  */
 
@@ -13,14 +13,14 @@ const derive = (password: string, salt: Buffer) =>
 
 export async function hashPassword(password: string) {
   const salt = randomBytes(16)
-  return `scrypt$${salt.toString('hex')}$${(await derive(password, salt)).toString('hex')}`
+  return `scrypt:${salt.toString('hex')}:${(await derive(password, salt)).toString('hex')}`
 }
 
-export const isPasswordHash = (value: string) => /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/.test(value)
+export const isPasswordHash = (value: string) => /^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/.test(value)
 
 export async function verifyPassword(password: string, stored: string) {
   if (!isPasswordHash(stored)) return false
-  const [, salt, key] = stored.split('$')
+  const [, salt, key] = stored.split(':')
   const given = await derive(password, Buffer.from(salt, 'hex'))
   return timingSafeEqual(given, Buffer.from(key, 'hex'))
 }
