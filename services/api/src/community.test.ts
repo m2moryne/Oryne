@@ -122,3 +122,13 @@ test('the list shows who took part, counts views once told, finds words, and ran
   assert.equal(cats.categories.find((entry) => entry.id === 'help')!.topics, 1)
   assert.match(cats.categories[0].color, /^#[0-9a-f]{6}$/)
 })
+
+test('moderators added in the admin site take effect without touching the server settings', async () => {
+  const { app, db, sign } = await setup()
+  const grace = await sign('google:grace', 'Grace')
+  assert.equal((await post(app, '/topics', grace, { category: 'announcements', title: 'Big news', body: 'long enough body' })).status, 403)
+  await db.prepare('insert into community_moderators (who, added_at) values (?, ?)').run('grace@example.com', now())
+  // The list is remembered for a few seconds, so use a fresh community for the "after".
+  const again = createCommunity(config, db)
+  assert.equal((await post(again, '/topics', grace, { category: 'announcements', title: 'Big news', body: 'long enough body' })).status, 201)
+})

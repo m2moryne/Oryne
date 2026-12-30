@@ -61,9 +61,22 @@ export function displayName(name: string | null | undefined, subject: string) {
 export function createCommunity(config: Config, db: Db) {
   const app = new Hono()
 
-  const isModerator = (subject: string, email?: string | null) =>
-    config.communityModerators.includes(subject.toLowerCase()) ||
-    (!!email && config.communityModerators.includes(email.toLowerCase()))
+  // Moderators are the COMMUNITY_MODERATORS setting plus the ones added in the admin site (kept a few seconds, so a new one takes effect quickly).
+  let added = { at: 0, who: new Set<string>() }
+  async function refreshModerators() {
+    if (Date.now() - added.at < 5000) return
+    const rows = await db.prepare('select who from community_moderators').all<{ who: string }>()
+    added = { at: Date.now(), who: new Set(rows.map((row) => row.who.toLowerCase())) }
+  }
+  app.use('*', async (_c, next) => {
+    await refreshModerators()
+    await next()
+  })
+
+  const isModerator = (subject: string, email?: string | null) => {
+    const keys = [subject.toLowerCase(), ...(email ? [email.toLowerCase()] : [])]
+    return keys.some((key) => config.communityModerators.includes(key) || added.who.has(key))
+  }
 
   /** Who is signed in, or undefined. Reading never needs it. */
   async function viewer(authorization: string | undefined) {

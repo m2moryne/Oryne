@@ -219,6 +219,10 @@ create table if not exists community_replies (
   created_at ${int} not null, deleted ${int} not null default 0
 );
 create index if not exists community_replies_topic on community_replies(topic, created_at);
+-- Who moderates the community, added in the admin site. An email, or a subject such as google:123.
+create table if not exists community_moderators (
+  who text primary key, added_at ${int} not null
+);
 create table if not exists community_reports (
   id text primary key, kind text not null, target text not null, reporter text not null,
   reason text not null, created_at ${int} not null

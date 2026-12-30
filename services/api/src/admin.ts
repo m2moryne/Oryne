@@ -296,6 +296,58 @@ export function adminApi(config: Config, db: Db, chain: Chain) {
     return c.json({ ok: true, status })
   })
 
+  // ---------------------------------------------------------------- community
+
+  /** Who moderates the community: the ones set in the server's environment, and the ones added here. */
+  admin.get('/community/moderators', async (c) => {
+    const rows = await db.prepare('select who, added_at from community_moderators order by added_at desc').all<{ who: string; added_at: number }>()
+    return c.json({ moderators: rows.map((row) => ({ who: row.who, addedAt: row.added_at })), fromEnvironment: config.communityModerators })
+  })
+
+  /** Adds a moderator by sign-in email, or by account (google:…, github:…, a G… address). */
+  admin.post('/community/moderators', async (c) => {
+    const input = (await c.req.json().catch(() => ({}))) as { who?: unknown }
+    const who = typeof input.who === 'string' ? input.who.trim().toLowerCase() : ''
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who) || /^(google|github|email):\S+$/.test(who) || /^g[a-z2-7]{55}$/.test(who)
+    if (!valid) throw new HTTPException(400, { message: 'Use a sign-in email, or an account like google:123…' })
+    await db.prepare('insert into community_moderators (who, added_at) values (?, ?) on conflict (who) do nothing').run(who, now())
+    return c.json({ ok: true }, 201)
+  })
+
+  admin.post('/community/moderators/remove', async (c) => {
+    const input = (await c.req.json().catch(() => ({}))) as { who?: unknown }
+    const who = typeof input.who === 'string' ? input.who.trim().toLowerCase() : ''
+    await db.prepare('delete from community_moderators where who = ?').run(who)
+    return c.json({ ok: true })
+  })
+
+  /** What members have reported, newest first, with the post it is about. */
+  admin.get('/community/reports', async (c) => {
+    const rows = await db
+      .prepare(
+        `select p.id, p.kind, p.target, p.reason, p.created_at, u.name as reporter,
+           t.id as topic_id, t.title as topic_title, r.body as reply_body
+         from community_reports p
+         left join users u on u.subject = p.reporter
+         left join community_replies r on p.kind = 'reply' and r.id = p.target
+         left join community_topics t on t.id = case when p.kind = 'topic' then p.target else r.topic end
+         order by p.created_at desc limit ${limitOf(c.req.query('limit'), 100)}`,
+      )
+      .all()
+    return c.json({
+      reports: rows.map((row) => ({
+        id: row.id,
+        kind: row.kind,
+        reason: row.reason,
+        reporter: row.reporter ?? null,
+        createdAt: row.created_at,
+        topicId: row.topic_id ?? null,
+        topicTitle: row.topic_title ?? null,
+        excerpt: row.kind === 'reply' ? String(row.reply_body ?? '').slice(0, 200) : null,
+      })),
+    })
+  })
+
   /** Paid first wallets, newest first; `review` ones need a person. */
   admin.get('/activations', async (c) => {
     const rows = await db
