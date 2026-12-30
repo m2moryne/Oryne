@@ -3,10 +3,10 @@ name: contracts
 # Builds and tests the Soroban contracts on Linux, then publishes the wasm
 # (and the test log, pass or fail) to the rolling "contracts-latest" release
 # so the backend and local tooling can download them without a Rust toolchain.
+# Other branches are only tested: the testnet API uses whatever is published.
 
 on:
   push:
-    branches: [master]
     paths: ['contracts/**', '.github/workflows/contracts.yml']
   workflow_dispatch:
 
@@ -54,6 +54,7 @@ jobs:
           sha256sum ../agent_wallet.wasm | tee ../agent_wallet.wasm.sha256
 
       - name: Publish to the contracts-latest release
+        if: github.ref == 'refs/heads/master'
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
